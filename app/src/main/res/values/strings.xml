@@ -225,20 +225,16 @@
     <string name="changelog_latest_title">Novidades da v%1$s</string>
     <string name="changelog_rotation_title">Novos modos de rotação</string>
     <string name="changelog_rotation_desc">Toque no botão de rotação do player para alternar entre estes modos. Sua escolha fica salva:</string>
-    <string-array name="changelog_item_titles">
-        <item>Preview completo nas Tags</item>
-        <item>Capas incorporadas nos vídeos</item>
-        <item>Mais controle sobre as pastas</item>
-        <item>Pastas com .nomedia</item>
-        <item>Navegação e diálogos</item>
-    </string-array>
-    <string-array name="changelog_item_descriptions">
-        <item>O preview toca o vídeo completo com som sem pausar outros áudios. Use a timeline para navegar e o botão de som para silenciar; a escolha fica salva. O layout se adapta ao vídeo, permanece aberto no final e mantém o nome e o botão Fechar próximos das Tags.</item>
-        <item>As miniaturas aproveitam a capa incorporada ao vídeo quando disponível, incluindo arquivos MKV. Se não houver capa, o app continua gerando a miniatura normalmente.</item>
-        <item>Em Visualização, Mostrar todas as pastas inclui pastas comuns sem vídeos na tela inicial e nas subpastas. Com essa opção e as pastas privadas visíveis, pastas com ponto no início também aparecem quando estão vazias.</item>
-        <item>Descubra pastas com .nomedia sem ativar Mostrar todas as pastas. A opção filha permite exigir autenticação das pastas privadas e começa ativada. As pastas realmente protegidas continuam seguindo a própria proteção.</item>
-        <item>As gavetas fecham por arraste apenas pelo puxador no topo; continuar rolando a lista não fecha o diálogo. No seletor de Mover, pastas comuns criadas pelo app usam o ícone azul padrão. As opções de visualização ficam alinhadas.</item>
-    </string-array>
+    <string name="changelog_tags_preview_title">Preview completo nas Tags</string>
+    <string name="changelog_tags_preview_description">O preview toca <b>o vídeo completo com som</b> sem pausar outros áudios. Use a timeline para navegar e o botão de som para silenciar; <i>a escolha fica salva.</i> O layout se adapta ao vídeo, permanece aberto no final e mantém o nome e o botão Fechar próximos das Tags.</string>
+    <string name="changelog_embedded_covers_title">Capas incorporadas nos vídeos</string>
+    <string name="changelog_embedded_covers_description">As miniaturas aproveitam a <b>capa incorporada</b> ao vídeo quando disponível, incluindo arquivos <annotation emphasis="primary">MKV</annotation>. Se não houver capa, o app continua gerando a miniatura normalmente.</string>
+    <string name="changelog_folder_visibility_title">Mais controle sobre as pastas</string>
+    <string name="changelog_folder_visibility_description">Em Visualização, <annotation emphasis="primary">Mostrar todas as pastas</annotation> inclui pastas comuns sem vídeos na tela inicial e nas subpastas. Com essa opção e as pastas privadas visíveis, pastas com ponto no início também aparecem quando estão vazias.</string>
+    <string name="changelog_nomedia_folders_title">Pastas com .nomedia</string>
+    <string name="changelog_nomedia_folders_description">Descubra pastas com <annotation emphasis="primary">.nomedia</annotation> sem ativar Mostrar todas as pastas. A opção filha permite exigir autenticação das pastas privadas e <b>começa ativada</b>. As pastas realmente protegidas continuam seguindo a própria proteção.</string>
+    <string name="changelog_navigation_dialogs_title">Navegação e diálogos</string>
+    <string name="changelog_navigation_dialogs_description">As gavetas fecham por arraste <b>apenas pelo puxador no topo</b>; continuar rolando a lista não fecha o diálogo. No seletor de Mover, pastas comuns criadas pelo app usam o ícone azul padrão. As opções de visualização ficam alinhadas.</string>
     <string name="changelog_pinned_folders_title">Pastas privadas mais rápidas</string>
     <string name="changelog_pinned_folders_desc">Corrigido um problema que podia causar travamentos ao trocar rapidamente entre vídeos de pastas privadas.</string>
     <string name="changelog_continue_watching_title">Miniaturas otimizadas</string>

@@ -220,20 +220,16 @@
     <string name="changelog_latest_title">v%1$s 新功能</string>
     <string name="changelog_rotation_title">新增屏幕旋转模式</string>
     <string name="changelog_rotation_desc">点击播放器中的旋转按钮即可切换以下模式。你的选择会被保存：</string>
-    <string-array name="changelog_item_titles">
-        <item>标签中的完整视频预览</item>
-        <item>视频内嵌封面</item>
-        <item>更多文件夹显示选项</item>
-        <item>含 .nomedia 的文件夹</item>
-        <item>导航与对话框</item>
-    </string-array>
-    <string-array name="changelog_item_descriptions">
-        <item>预览可带声音播放完整视频，不会暂停其他音频。使用时间轴跳转，点击声音按钮静音，应用会记住选择。布局适应视频方向，播放结束后仍保持打开，名称和关闭按钮位于标签附近。</item>
-        <item>缩略图会优先使用视频内嵌封面，包括 MKV 文件中的可用封面。如果没有封面，应用会照常生成缩略图。</item>
-        <item>在显示设置中，显示所有文件夹可在主页和子文件夹中显示不含视频的普通文件夹。同时显示私密文件夹时，以点开头的空文件夹也会出现。</item>
-        <item>无需开启显示所有文件夹，即可发现含 .nomedia 的文件夹。子选项可要求先验证私密文件夹身份，且默认开启。真正受保护的文件夹仍保留其自身保护。</item>
-        <item>底部面板仅能通过拖动顶部把手关闭，继续滚动列表不会关闭对话框。移动选择器中由应用创建的普通文件夹使用标准蓝色图标。显示设置中的选项保持对齐。</item>
-    </string-array>
+    <string name="changelog_tags_preview_title">标签中的完整视频预览</string>
+    <string name="changelog_tags_preview_description">预览可<b>带声音播放完整视频</b>，不会暂停其他音频。使用时间轴跳转，点击声音按钮静音，<i>应用会记住选择。</i>布局适应视频方向，播放结束后仍保持打开，名称和关闭按钮位于标签附近。</string>
+    <string name="changelog_embedded_covers_title">视频内嵌封面</string>
+    <string name="changelog_embedded_covers_description">缩略图会优先使用<b>视频内嵌封面</b>，包括 <annotation emphasis="primary">MKV</annotation> 文件中的可用封面。如果没有封面，应用会照常生成缩略图。</string>
+    <string name="changelog_folder_visibility_title">更多文件夹显示选项</string>
+    <string name="changelog_folder_visibility_description">在显示设置中，<annotation emphasis="primary">显示所有文件夹</annotation>可在主页和子文件夹中显示不含视频的普通文件夹。同时显示私密文件夹时，以点开头的空文件夹也会出现。</string>
+    <string name="changelog_nomedia_folders_title">含 .nomedia 的文件夹</string>
+    <string name="changelog_nomedia_folders_description">无需开启显示所有文件夹，即可发现含 <annotation emphasis="primary">.nomedia</annotation> 的文件夹。子选项可要求先验证私密文件夹身份，且<b>默认开启</b>。真正受保护的文件夹仍保留其自身保护。</string>
+    <string name="changelog_navigation_dialogs_title">导航与对话框</string>
+    <string name="changelog_navigation_dialogs_description">底部面板<b>仅能通过拖动顶部把手关闭</b>，继续滚动列表不会关闭对话框。移动选择器中由应用创建的普通文件夹使用标准蓝色图标。显示设置中的选项保持对齐。</string>
     <string name="changelog_pinned_folders_title">私密文件夹更快</string>
     <string name="changelog_pinned_folders_desc">修复了快速切换私密文件夹中的视频时可能出现卡顿的问题。</string>
     <string name="changelog_continue_watching_title">缩略图已优化</string>

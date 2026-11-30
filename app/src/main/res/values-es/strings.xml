@@ -222,20 +222,16 @@
     <string name="changelog_latest_title">Novedades de v%1$s</string>
     <string name="changelog_rotation_title">Nuevos modos de rotación</string>
     <string name="changelog_rotation_desc">Toca el botón de rotación del reproductor para cambiar entre estos modos. Tu elección se guarda:</string>
-    <string-array name="changelog_item_titles">
-        <item>Vista previa completa en Tags</item>
-        <item>Portadas incorporadas</item>
-        <item>Más control de las carpetas</item>
-        <item>Carpetas con .nomedia</item>
-        <item>Navegación y diálogos</item>
-    </string-array>
-    <string-array name="changelog_item_descriptions">
-        <item>La vista previa reproduce el vídeo completo con sonido sin pausar otros audios. Usa la timeline para navegar y el botón de sonido para silenciar; se guarda tu elección. El diseño se adapta al vídeo, permanece abierto al terminar y mantiene el nombre y Cerrar cerca de Tags.</item>
-        <item>Las miniaturas aprovechan la portada incorporada al vídeo cuando está disponible, incluidos los archivos MKV. Si no hay portada, la aplicación sigue generando la miniatura normalmente.</item>
-        <item>En Visualización, Mostrar todas las carpetas incluye carpetas comunes sin vídeos en el inicio y las subcarpetas. Con esta opción y las carpetas privadas visibles, también aparecen las carpetas vacías cuyo nombre empieza por un punto.</item>
-        <item>Descubre carpetas con .nomedia sin activar Mostrar todas las carpetas. La opción secundaria permite exigir autenticación de carpetas privadas y está activada por defecto. Las carpetas realmente protegidas conservan su protección.</item>
-        <item>Los paneles se cierran al arrastrar únicamente desde el tirador superior; seguir desplazando la lista no cierra el diálogo. Las carpetas comunes creadas por la aplicación usan el icono azul estándar en Mover. Las opciones de visualización están alineadas.</item>
-    </string-array>
+    <string name="changelog_tags_preview_title">Vista previa completa en Tags</string>
+    <string name="changelog_tags_preview_description">La vista previa reproduce <b>el vídeo completo con sonido</b> sin pausar otros audios. Usa la timeline para navegar y el botón de sonido para silenciar; <i>se guarda tu elección.</i> El diseño se adapta al vídeo, permanece abierto al terminar y mantiene el nombre y Cerrar cerca de Tags.</string>
+    <string name="changelog_embedded_covers_title">Portadas incorporadas</string>
+    <string name="changelog_embedded_covers_description">Las miniaturas aprovechan la <b>portada incorporada</b> al vídeo cuando está disponible, incluidos los archivos <annotation emphasis="primary">MKV</annotation>. Si no hay portada, la aplicación sigue generando la miniatura normalmente.</string>
+    <string name="changelog_folder_visibility_title">Más control de las carpetas</string>
+    <string name="changelog_folder_visibility_description">En Visualización, <annotation emphasis="primary">Mostrar todas las carpetas</annotation> incluye carpetas comunes sin vídeos en el inicio y las subcarpetas. Con esta opción y las carpetas privadas visibles, también aparecen las carpetas vacías cuyo nombre empieza por un punto.</string>
+    <string name="changelog_nomedia_folders_title">Carpetas con .nomedia</string>
+    <string name="changelog_nomedia_folders_description">Descubre carpetas con <annotation emphasis="primary">.nomedia</annotation> sin activar Mostrar todas las carpetas. La opción secundaria permite exigir autenticación de carpetas privadas y está <b>activada por defecto</b>. Las carpetas realmente protegidas conservan su protección.</string>
+    <string name="changelog_navigation_dialogs_title">Navegación y diálogos</string>
+    <string name="changelog_navigation_dialogs_description">Los paneles se cierran al arrastrar <b>únicamente desde el tirador superior</b>; seguir desplazando la lista no cierra el diálogo. Las carpetas comunes creadas por la aplicación usan el icono azul estándar en Mover. Las opciones de visualización están alineadas.</string>
     <string name="changelog_pinned_folders_title">Carpetas privadas más rápidas</string>
     <string name="changelog_pinned_folders_desc">Se corrigió un problema que podía causar bloqueos al cambiar rápidamente entre videos de carpetas privadas.</string>
     <string name="changelog_continue_watching_title">Miniaturas optimizadas</string>

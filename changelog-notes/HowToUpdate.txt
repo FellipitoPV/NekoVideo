@@ -109,7 +109,7 @@ Melhorias no Cast/DLNA, avisos de faixas/legendas, areas seguras e acoes da inte
 
 4. Atualizar changelog interno do app
 
-O changelog acessado dentro do app usa strings Android localizadas. Cards comuns sao montados a partir de arrays; cards com icones podem ser definidos na tela.
+O changelog em Configurações mostra um cartão por mudança, com ícone, título e descrição. A ordem dos cartões é a ordem da lista changelogEntries.
 
 Arquivos:
 
@@ -123,38 +123,37 @@ Arquivos:
 - app/src/main/res/values-zh-rCN/strings.xml
 - app/src/main/res/values-zh-rTW/strings.xml
 
-Tela que usa esses arrays:
+Tela e lista de entradas:
 
-app/src/main/java/com/nkls/nekovideo/components/settings/SettingsScreen.kt
+app/src/main/java/com/nkls/nekovideo/components/settings/ChangelogSettingsScreen.kt
 
-Componente:
+Para atualizar os cartões:
 
-ChangelogSettingsScreen()
+- Crie um par de strings por assunto, changelog_<assunto>_title e changelog_<assunto>_description. Use os mesmos nomes em todos os idiomas acima.
+- Registre cada par em changelogEntries com ChangelogEntry(ícone, R.string.changelog_<assunto>_title, R.string.changelog_<assunto>_description).
+- Escolha um ícone do conjunto Material que remeta à mudança, como LocalOffer para tags ou FolderOpen para pastas. A tela aplica a cor principal do tema ao ícone.
+- Coloque primeiro as novidades mais importantes para o usuário. O cabeçalho changelog_latest_title recebe automaticamente a versão do app.
+- Ao substituir os cartões de uma versão, retire as entradas anteriores da lista e remova as strings de cartões que deixaram de ser usados.
 
-Strings/arrays usados na tela:
+Formatação das descrições no XML:
 
-- changelog_latest_title
-- changelog_item_titles
-- changelog_item_descriptions
-- changelog_rotation_title e changelog_rotation_desc (card de rotacao com icones)
-- player_rotation_feedback_* (textos ao lado dos icones de rotacao)
+- <b>trecho</b> coloca em negrito o resultado ou a ação principal.
+- <i>trecho</i> coloca em itálico um detalhe ou uma observação curta.
+- <annotation emphasis="primary">trecho</annotation> usa a cor principal do tema. Reserve para nomes de opções, botões ou formatos que merecem destaque.
+- Use os destaques em trechos curtos. Cada tradução deve marcar o trecho equivalente, mesmo quando a ordem das palavras muda.
+- Use essas marcações XML nas descrições. Elas podem ser combinadas quando necessário, como <b><annotation emphasis="primary">MKV</annotation></b>.
 
-Observacoes importantes:
+Exemplo:
 
-- changelog_item_titles contem os titulos dos cards.
-- changelog_item_descriptions contem as descricoes dos cards.
-- A quantidade de cards exibida vem automaticamente da combinacao desses arrays.
-- Mantenha os dois arrays com a mesma quantidade de itens em todos os idiomas.
-- Para adicionar ou remover cards comuns, edite os arrays nos arquivos strings.xml.
-- Para cards com icones e linhas especiais, atualize ChangelogSettingsScreen()/ChangelogCard() e as strings localizadas correspondentes.
-- O card de rotacao usa os mesmos icones e textos de feedback dos controles do player; revise-o se os modos de rotacao mudarem.
-- A tela usa zip entre titulos e descricoes; se um array tiver menos itens que o outro, os itens extras do maior array nao aparecem.
-- Algumas strings antigas de changelog podem continuar existindo por compatibilidade, mas nao devem ser usadas para novas versoes.
+<string name="changelog_embedded_covers_title">Capas incorporadas nos vídeos</string>
+<string name="changelog_embedded_covers_description">As miniaturas aproveitam a <b>capa incorporada</b> ao vídeo, inclusive em arquivos <annotation emphasis="primary">MKV</annotation>. <i>A miniatura continua sendo gerada quando não há uma capa.</i></string>
+
+ChangelogEntry(Icons.Default.Image, R.string.changelog_embedded_covers_title, R.string.changelog_embedded_covers_description)
 
 Padrao do changelog interno:
 
 - Mais detalhado que o changelog Fastlane.
-- Cada item dos arrays deve ter titulo curto e descricao objetiva.
+- Cada cartão deve ter título curto e descrição objetiva.
 - Atualizar todos os idiomas suportados.
 - Manter o texto amigavel para usuario final.
 - Evitar mencionar contribuidores antigos se a versao atual nao tiver creditos especificos.
@@ -164,7 +163,7 @@ Cuidados com XML strings:
 - Escape apostrofos quando necessario: \'
 - Use &amp; no lugar de &.
 - Evite caracteres XML problematicos sem escape.
-- Depois de editar, rode build para validar resources.
+- Depois de editar, rode a build para validar os recursos e confira em Configurações → Changelog se os ícones e os destaques aparecem corretamente nos temas claro e escuro.
 
 
 5. Atualizar README
@@ -216,7 +215,7 @@ Confirmar que entram apenas arquivos esperados, normalmente:
 - app/build.gradle.kts
 - fastlane/metadata/android/<locale>/changelogs/<versionCode>.txt
 - app/src/main/res/values*/strings.xml
-- app/src/main/java/com/nkls/nekovideo/components/settings/SettingsScreen.kt, se houver card especial
+- app/src/main/java/com/nkls/nekovideo/components/settings/ChangelogSettingsScreen.kt, ao atualizar a lista de cartões
 - changelog-notes/HowToUpdate.txt, quando o fluxo de atualizacao tiver sido ajustado
 - README.md, se a release mudou informacoes publicas do app
 
@@ -234,7 +233,7 @@ git commit -m "feat: prepare X.Y.Z release"
 
 Se changelog interno for feito separado:
 
-git add -- app/src/main/res/values/strings.xml app/src/main/res/values-en/strings.xml app/src/main/res/values-es/strings.xml app/src/main/res/values-de/strings.xml app/src/main/res/values-fr/strings.xml app/src/main/res/values-hi/strings.xml app/src/main/res/values-ru/strings.xml app/src/main/res/values-zh-rCN/strings.xml app/src/main/res/values-zh-rTW/strings.xml
+git add -- app/src/main/java/com/nkls/nekovideo/components/settings/ChangelogSettingsScreen.kt app/src/main/res/values/strings.xml app/src/main/res/values-en/strings.xml app/src/main/res/values-es/strings.xml app/src/main/res/values-de/strings.xml app/src/main/res/values-fr/strings.xml app/src/main/res/values-hi/strings.xml app/src/main/res/values-ru/strings.xml app/src/main/res/values-zh-rCN/strings.xml app/src/main/res/values-zh-rTW/strings.xml
 git commit -m "docs: update in-app changelog for X.Y.Z"
 
 Se README for atualizado separado:

@@ -222,20 +222,16 @@
     <string name="changelog_latest_title">What\'s new in v%1$s</string>
     <string name="changelog_rotation_title">New rotation modes</string>
     <string name="changelog_rotation_desc">Tap the rotation button in the player to switch between these modes. Your choice is saved:</string>
-    <string-array name="changelog_item_titles">
-        <item>Full video previews in Tags</item>
-        <item>Embedded video covers</item>
-        <item>More control over folders</item>
-        <item>Folders with .nomedia</item>
-        <item>Navigation and dialogs</item>
-    </string-array>
-    <string-array name="changelog_item_descriptions">
-        <item>Previews play the full video with sound without pausing other audio. Seek with the timeline and mute with the sound button; your choice is saved. The layout adapts to the video, stays open at the end and keeps the name and Close button near the tags.</item>
-        <item>Thumbnails use an embedded video cover when available, including MKV files. If no cover is available, the app generates a thumbnail as before.</item>
-        <item>In Display, Show all folders includes ordinary folders without videos on the home screen and in subfolders. With this option enabled and private folders visible, empty dot-prefixed folders also appear.</item>
-        <item>Discover folders with .nomedia without enabling Show all folders. Its child option can require private folder authentication and is enabled by default. Genuinely protected folders retain their own protection.</item>
-        <item>Bottom sheets dismiss by dragging only from the top handle; continuing to scroll the list does not close the dialog. Ordinary app-created folders use the standard blue icon in the Move picker. Display options are aligned.</item>
-    </string-array>
+    <string name="changelog_tags_preview_title">Full video previews in Tags</string>
+    <string name="changelog_tags_preview_description">Previews play <b>the full video with sound</b> without pausing other audio. Seek with the timeline and mute with the sound button; <i>your choice is saved.</i> The layout adapts to the video, stays open at the end and keeps the name and Close button near the tags.</string>
+    <string name="changelog_embedded_covers_title">Embedded video covers</string>
+    <string name="changelog_embedded_covers_description">Thumbnails use an <b>embedded video cover</b> when available, including <annotation emphasis="primary">MKV</annotation> files. If no cover is available, the app generates a thumbnail as before.</string>
+    <string name="changelog_folder_visibility_title">More control over folders</string>
+    <string name="changelog_folder_visibility_description">In Display, <annotation emphasis="primary">Show all folders</annotation> includes ordinary folders without videos on the home screen and in subfolders. With this option enabled and private folders visible, empty dot-prefixed folders also appear.</string>
+    <string name="changelog_nomedia_folders_title">Folders with .nomedia</string>
+    <string name="changelog_nomedia_folders_description">Discover folders with <annotation emphasis="primary">.nomedia</annotation> without enabling Show all folders. Its child option can require private folder authentication and is <b>enabled by default</b>. Genuinely protected folders retain their own protection.</string>
+    <string name="changelog_navigation_dialogs_title">Navigation and dialogs</string>
+    <string name="changelog_navigation_dialogs_description">Bottom sheets dismiss by dragging <b>only from the top handle</b>; continuing to scroll the list does not close the dialog. Ordinary app-created folders use the standard blue icon in the Move picker. Display options are aligned.</string>
     <string name="changelog_pinned_folders_title">Faster private folders</string>
     <string name="changelog_pinned_folders_desc">Fixed an issue that could cause stutters when quickly switching between videos in private folders.</string>
     <string name="changelog_continue_watching_title">Optimized thumbnails</string>

@@ -295,12 +295,12 @@ class MainActivity : AppCompatActivity() {
     override fun onUserLeaveHint() {
         val autoPiPEnabled = getSharedPreferences("nekovideo_settings", Context.MODE_PRIVATE)
             .getBoolean("auto_pip", true)
-        val hasActivePlayer = MediaControllerManager.getCurrentController() != null
+        val playWhenReady = MediaControllerManager.getCurrentController()?.playWhenReady == true
 
         if (
             autoPiPEnabled &&
             isPlayerOverlayVisible &&
-            hasActivePlayer &&
+            playWhenReady &&
             !DLNACastManager.getInstance(this).isConnected &&
             !_isInPiPMode.value &&
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.O

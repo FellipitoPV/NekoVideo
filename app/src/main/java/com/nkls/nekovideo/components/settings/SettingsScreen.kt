@@ -113,7 +113,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -377,55 +376,6 @@ fun ConnectionsSettingsScreen(onEmpty: () -> Unit) {
             items(nekoTrimClients, key = { it }) { client ->
                 com.nkls.nekovideo.components.helpers.NekoTrimConnectionSettingsItem(client)
             }
-        }
-    }
-}
-
-@Composable
-fun ChangelogSettingsScreen() {
-    val changelogItems = stringArrayResource(R.array.changelog_item_titles)
-        .zip(stringArrayResource(R.array.changelog_item_descriptions))
-
-    LazyColumn(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        item {
-            Text(
-                text = stringResource(R.string.changelog_latest_title, BuildConfig.VERSION_NAME),
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold
-            )
-        }
-
-        items(changelogItems) { (title, description) ->
-            ChangelogCard(title = title, body = description)
-        }
-    }
-}
-
-@Composable
-private fun ChangelogCard(title: String, body: String) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
-        shape = RoundedCornerShape(16.dp)
-    ) {
-        Column(modifier = Modifier.padding(18.dp)) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold
-            )
-            Spacer(modifier = Modifier.height(6.dp))
-            Text(
-                text = body,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
         }
     }
 }

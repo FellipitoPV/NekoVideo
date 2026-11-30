@@ -4,24 +4,30 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
@@ -35,6 +41,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -43,14 +50,13 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import com.nkls.nekovideo.R
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import androidx.compose.ui.semantics.Role
 import androidx.media3.common.Tracks
 import com.nkls.nekovideo.components.AppBottomSheet
 import kotlin.math.roundToInt
@@ -88,17 +94,11 @@ fun TrackSelectionDialog(
     onClose: () -> Unit = {}
 ) {
     val context = LocalContext.current
-    val configuration = LocalConfiguration.current
-    val isCompact = configuration.screenWidthDp > configuration.screenHeightDp || configuration.screenHeightDp < 560
-    val contentMaxHeight = if (isCompact) {
-        (configuration.screenHeightDp * 0.72f).dp
-    } else {
-        360.dp
-    }
-    val contentMinHeight = if (isCompact) 180.dp else 220.dp
-    val listTopPadding = if (isCompact) 6.dp else 12.dp
-    val listItemSpacing = if (isCompact) 4.dp else 6.dp
-    var selectedTab by remember { mutableIntStateOf(0) }
+    var selectedTab by rememberSaveable { mutableIntStateOf(0) }
+    val subtitleListState = rememberLazyListState()
+    val splitSubtitleListState = rememberLazyListState()
+    val subtitleSettingsListState = rememberLazyListState()
+    val audioListState = rememberLazyListState()
     val bottomSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val initialSubtitleMode = remember(isExternalSubtitleSelected, selectedSubtitleTrack) {
         when {
@@ -176,19 +176,80 @@ fun TrackSelectionDialog(
     AppBottomSheet(
         onDismissRequest = dismissAndClose,
         sheetState = bottomSheetState,
-        contentPadding = if (isCompact) androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 8.dp) else androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp, vertical = 12.dp),
-        navigationBarsPadding = false,
-        title = stringResource(R.string.tracks_title)
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+        navigationBarsPadding = false
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-        ) {
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            val compact = maxHeight < 400.dp
+            val splitSubtitles = compact && maxWidth >= 480.dp
+            val contentMaxHeight = (maxHeight - 12.dp).coerceIn(0.dp, 520.dp)
+            val subtitleTrackRows: LazyListScope.() -> Unit = {
+                item { SectionLabel(title = stringResource(R.string.subtitle_file_video_section)) }
+                item {
+                    TrackOptionRow(
+                        title = stringResource(R.string.subtitles_off),
+                        selected = pendingSubtitleMode == SubtitleSelectionMode.Off,
+                        compact = compact,
+                        onClick = {
+                            pendingSubtitleMode = SubtitleSelectionMode.Off
+                            pendingSubtitleGroup = null
+                            pendingSubtitleTrack = null
+                        }
+                    )
+                }
+                items(subtitleOptions) { option ->
+                    TrackOptionRow(
+                        title = option.title,
+                        selected = pendingSubtitleMode == SubtitleSelectionMode.Internal &&
+                            pendingSubtitleGroup == option.groupIndex &&
+                            (pendingSubtitleTrack == null || pendingSubtitleTrack == option.trackIndex),
+                        compact = compact,
+                        onClick = {
+                            pendingSubtitleMode = SubtitleSelectionMode.Internal
+                            pendingSubtitleGroup = option.groupIndex
+                            pendingSubtitleTrack = option.trackIndex
+                        }
+                    )
+                }
+            }
+            val subtitleSettingsRows: LazyListScope.() -> Unit = {
+                item {
+                    AddSubtitleFileRow(
+                        title = selectedExternalSubtitleName ?: stringResource(R.string.subtitle_file_select),
+                        selected = pendingSubtitleMode == SubtitleSelectionMode.External,
+                        compact = compact,
+                        onClick = {
+                            pendingSubtitleMode = SubtitleSelectionMode.External
+                            onExternalSubtitleClick()
+                        }
+                    )
+                }
+                item {
+                    SubtitleSizeControl(
+                        subtitleSizeLevel = subtitleSizeLevel,
+                        compact = compact,
+                        onSubtitleSizeLevelChanged = onSubtitleSizeLevelChanged
+                    )
+                }
+            }
+
             Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = contentMinHeight, max = contentMaxHeight)
+                modifier = Modifier.fillMaxWidth().heightIn(max = contentMaxHeight)
             ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = stringResource(R.string.tracks_title),
+                        modifier = Modifier.weight(1f),
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Medium
+                    )
+                    IconButton(onClick = dismissAndClose) {
+                        Icon(Icons.Default.Close, contentDescription = stringResource(R.string.close))
+                    }
+                }
                 TabRow(
                     selectedTabIndex = selectedTab,
                     containerColor = Color.Transparent,
@@ -213,103 +274,74 @@ fun TrackSelectionDialog(
                     }
                 }
 
-                if (selectedTab == 0) {
-                    LazyColumn(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(top = listTopPadding),
-                        verticalArrangement = Arrangement.spacedBy(listItemSpacing)
+                val tabContent = Modifier
+                    .weight(1f, fill = false)
+                    .fillMaxWidth()
+                    .padding(top = if (compact) 6.dp else 12.dp)
+                if (selectedTab == 0 && splitSubtitles) {
+                    Row(
+                        modifier = tabContent,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        item {
-                            AddSubtitleFileRow(
-                                title = selectedExternalSubtitleName
-                                    ?: stringResource(R.string.subtitle_file_select),
-                                selected = pendingSubtitleMode == SubtitleSelectionMode.External,
-                                compact = isCompact,
-                                onClick = {
-                                    pendingSubtitleMode = SubtitleSelectionMode.External
-                                    onExternalSubtitleClick()
-                                }
-                            )
-                        }
-
-                        item {
-                            SubtitleSizeControl(
-                                subtitleSizeLevel = subtitleSizeLevel,
-                                compact = isCompact,
-                                onSubtitleSizeLevelChanged = onSubtitleSizeLevelChanged
-                            )
-                        }
-
-                        item {
-                            Spacer(modifier = Modifier.size(2.dp))
-                        }
-
-                        item {
-                            SectionLabel(title = stringResource(R.string.subtitle_file_video_section))
-                        }
-
-                        item {
-                            TrackOptionRow(
-                                title = stringResource(R.string.subtitles_off),
-                                selected = pendingSubtitleMode == SubtitleSelectionMode.Off,
-                                compact = isCompact,
-                                onClick = {
-                                    pendingSubtitleMode = SubtitleSelectionMode.Off
-                                    pendingSubtitleGroup = null
-                                    pendingSubtitleTrack = null
-                                }
-                            )
-                        }
-
-                        items(subtitleOptions) { option ->
+                        TrackPickerList(
+                            modifier = Modifier.weight(1.15f).selectableGroup(),
+                            state = splitSubtitleListState,
+                            compact = compact,
+                            content = subtitleTrackRows
+                        )
+                        TrackPickerList(
+                            modifier = Modifier.weight(1f),
+                            state = subtitleSettingsListState,
+                            compact = compact,
+                            content = subtitleSettingsRows
+                        )
+                    }
+                } else if (selectedTab == 0) {
+                    TrackPickerList(tabContent.selectableGroup(), subtitleListState, compact) {
+                        subtitleSettingsRows()
+                        subtitleTrackRows()
+                    }
+                } else if (audioOptions.isEmpty()) {
+                    Text(
+                        text = stringResource(R.string.no_tracks_available),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = tabContent.padding(start = 4.dp, bottom = 8.dp)
+                    )
+                } else {
+                    TrackPickerList(tabContent.selectableGroup(), audioListState, compact) {
+                        items(audioOptions) { option ->
                             TrackOptionRow(
                                 title = option.title,
-                                selected = pendingSubtitleMode == SubtitleSelectionMode.Internal &&
-                                    pendingSubtitleGroup == option.groupIndex &&
-                                    (pendingSubtitleTrack == null || pendingSubtitleTrack == option.trackIndex),
-                                compact = isCompact,
+                                selected = pendingAudioGroup == option.groupIndex &&
+                                    (pendingAudioTrack == null || pendingAudioTrack == option.trackIndex),
+                                compact = compact,
                                 onClick = {
-                                    pendingSubtitleMode = SubtitleSelectionMode.Internal
-                                    pendingSubtitleGroup = option.groupIndex
-                                    pendingSubtitleTrack = option.trackIndex
+                                    pendingAudioGroup = option.groupIndex
+                                    pendingAudioTrack = option.trackIndex
                                 }
                             )
-                        }
-                    }
-                } else {
-                    if (audioOptions.isEmpty()) {
-                        Text(
-                            text = stringResource(R.string.no_tracks_available),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(top = 24.dp, start = 4.dp)
-                        )
-                    } else {
-                        LazyColumn(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .padding(top = listTopPadding),
-                            verticalArrangement = Arrangement.spacedBy(listItemSpacing)
-                        ) {
-                            items(audioOptions) { option ->
-                                TrackOptionRow(
-                                    title = option.title,
-                                    selected = pendingAudioGroup == option.groupIndex &&
-                                        (pendingAudioTrack == null || pendingAudioTrack == option.trackIndex),
-                                    compact = isCompact,
-                                    onClick = {
-                                        pendingAudioGroup = option.groupIndex
-                                        pendingAudioTrack = option.trackIndex
-                                    }
-                                )
-                            }
                         }
                     }
                 }
             }
         }
     }
+}
+
+@Composable
+private fun TrackPickerList(
+    modifier: Modifier,
+    state: LazyListState,
+    compact: Boolean,
+    content: LazyListScope.() -> Unit
+) {
+    LazyColumn(
+        modifier = modifier,
+        state = state,
+        verticalArrangement = Arrangement.spacedBy(if (compact) 4.dp else 6.dp),
+        content = content
+    )
 }
 
 @Composable
@@ -322,7 +354,6 @@ private fun AddSubtitleFileRow(
     val shape = RoundedCornerShape(10.dp)
     val accentColor = MaterialTheme.colorScheme.primary
     val rowBgSelected = MaterialTheme.colorScheme.primaryContainer
-    val rowBg = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.32f)
     val rowBgUnselected = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.16f)
     val outlineColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.6f)
     val textPrimary = MaterialTheme.colorScheme.onSurface
@@ -331,6 +362,7 @@ private fun AddSubtitleFileRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .heightIn(min = 48.dp)
             .clip(shape)
             .drawBehind {
                 drawRoundRect(
@@ -365,12 +397,13 @@ private fun AddSubtitleFileRow(
 
         Text(
             text = title,
+            modifier = Modifier.weight(1f),
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
             color = if (selected) textSelected else textPrimary,
             style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.Medium
         )
-
-        Spacer(modifier = Modifier.weight(1f))
 
         if (selected) {
             Icon(
@@ -491,9 +524,10 @@ private fun TrackOptionRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .heightIn(min = 48.dp)
             .clip(RoundedCornerShape(10.dp))
             .background(if (selected) rowBgSelected else rowBg)
-            .clickable(onClick = onClick)
+            .selectable(selected = selected, onClick = onClick, role = Role.RadioButton)
             .padding(horizontal = 12.dp, vertical = if (compact) 8.dp else 12.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically

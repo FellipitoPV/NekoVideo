@@ -220,20 +220,16 @@
     <string name="changelog_latest_title">v%1$s में नया</string>
     <string name="changelog_rotation_title">नए रोटेशन मोड</string>
     <string name="changelog_rotation_desc">इन मोड के बीच बदलने के लिए प्लेयर में रोटेशन बटन दबाएँ। आपका चुना हुआ मोड सहेजा जाता है:</string>
-    <string-array name="changelog_item_titles">
-        <item>Tags में पूरे वीडियो का प्रीव्यू</item>
-        <item>वीडियो में एम्बेडेड कवर</item>
-        <item>फ़ोल्डर दृश्यता पर अधिक नियंत्रण</item>
-        <item>.nomedia वाले फ़ोल्डर</item>
-        <item>नेविगेशन और डायलॉग</item>
-    </string-array>
-    <string-array name="changelog_item_descriptions">
-        <item>प्रीव्यू दूसरे ऑडियो को रोके बिना पूरा वीडियो आवाज़ के साथ चलाता है। टाइमलाइन से आगे-पीछे जाएँ और ऑडियो बटन से म्यूट करें; आपकी पसंद याद रखी जाती है। लेआउट वीडियो के अनुसार ढलता है, अंत में खुला रहता है और नाम व बंद करें बटन Tags के पास रखता है।</item>
-        <item>उपलब्ध होने पर थंबनेल वीडियो के एम्बेडेड कवर का उपयोग करते हैं, जिसमें MKV फ़ाइलें भी शामिल हैं। कवर न होने पर ऐप पहले की तरह थंबनेल बनाता है।</item>
-        <item>डिस्प्ले में सभी फ़ोल्डर दिखाएँ चालू करने पर होम स्क्रीन और सबफ़ोल्डर में वीडियो रहित सामान्य फ़ोल्डर दिखते हैं। इस विकल्प और निजी फ़ोल्डर दृश्यता के साथ बिंदु से शुरू होने वाले खाली फ़ोल्डर भी दिखते हैं।</item>
-        <item>सभी फ़ोल्डर दिखाएँ चालू किए बिना .nomedia वाले फ़ोल्डर खोजें। इसके उपविकल्प से निजी फ़ोल्डर का प्रमाणीकरण आवश्यक किया जा सकता है और यह डिफ़ॉल्ट रूप से चालू है। सुरक्षित फ़ोल्डर अपनी सुरक्षा बनाए रखते हैं।</item>
-        <item>पैनल केवल ऊपर के हैंडल से खींचने पर बंद होते हैं; सूची को आगे स्क्रॉल करने से डायलॉग बंद नहीं होता। मूव चयन में ऐप से बने सामान्य फ़ोल्डर मानक नीले आइकन का उपयोग करते हैं। डिस्प्ले विकल्प एक सीध में हैं।</item>
-    </string-array>
+    <string name="changelog_tags_preview_title">Tags में पूरे वीडियो का प्रीव्यू</string>
+    <string name="changelog_tags_preview_description">प्रीव्यू दूसरे ऑडियो को रोके बिना <b>पूरा वीडियो आवाज़ के साथ</b> चलाता है। टाइमलाइन से आगे-पीछे जाएँ और ऑडियो बटन से म्यूट करें; <i>आपकी पसंद याद रखी जाती है।</i> लेआउट वीडियो के अनुसार ढलता है, अंत में खुला रहता है और नाम व बंद करें बटन Tags के पास रखता है।</string>
+    <string name="changelog_embedded_covers_title">वीडियो में एम्बेडेड कवर</string>
+    <string name="changelog_embedded_covers_description">उपलब्ध होने पर थंबनेल वीडियो के <b>एम्बेडेड कवर</b> का उपयोग करते हैं, जिसमें <annotation emphasis="primary">MKV</annotation> फ़ाइलें भी शामिल हैं। कवर न होने पर ऐप पहले की तरह थंबनेल बनाता है।</string>
+    <string name="changelog_folder_visibility_title">फ़ोल्डर दृश्यता पर अधिक नियंत्रण</string>
+    <string name="changelog_folder_visibility_description">डिस्प्ले में <annotation emphasis="primary">सभी फ़ोल्डर दिखाएँ</annotation> चालू करने पर होम स्क्रीन और सबफ़ोल्डर में वीडियो रहित सामान्य फ़ोल्डर दिखते हैं। इस विकल्प और निजी फ़ोल्डर दृश्यता के साथ बिंदु से शुरू होने वाले खाली फ़ोल्डर भी दिखते हैं।</string>
+    <string name="changelog_nomedia_folders_title">.nomedia वाले फ़ोल्डर</string>
+    <string name="changelog_nomedia_folders_description">सभी फ़ोल्डर दिखाएँ चालू किए बिना <annotation emphasis="primary">.nomedia</annotation> वाले फ़ोल्डर खोजें। इसके उपविकल्प से निजी फ़ोल्डर का प्रमाणीकरण आवश्यक किया जा सकता है और यह <b>डिफ़ॉल्ट रूप से चालू</b> है। सुरक्षित फ़ोल्डर अपनी सुरक्षा बनाए रखते हैं।</string>
+    <string name="changelog_navigation_dialogs_title">नेविगेशन और डायलॉग</string>
+    <string name="changelog_navigation_dialogs_description">पैनल <b>केवल ऊपर के हैंडल से</b> खींचने पर बंद होते हैं; सूची को आगे स्क्रॉल करने से डायलॉग बंद नहीं होता। मूव चयन में ऐप से बने सामान्य फ़ोल्डर मानक नीले आइकन का उपयोग करते हैं। डिस्प्ले विकल्प एक सीध में हैं।</string>
     <string name="changelog_pinned_folders_title">तेज़ private folders</string>
     <string name="changelog_pinned_folders_desc">Private folders में videos को जल्दी-जल्दी बदलने पर होने वाली रुकावट की समस्या ठीक की गई।</string>
     <string name="changelog_continue_watching_title">Optimized thumbnails</string>
