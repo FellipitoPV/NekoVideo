@@ -118,6 +118,7 @@ import com.nkls.nekovideo.components.helpers.FolderLockManager
 import com.nkls.nekovideo.components.helpers.LockedPlaybackSession
 import com.nkls.nekovideo.components.helpers.PlaylistManager
 import com.nkls.nekovideo.components.helpers.PlaylistNavigator
+import com.nkls.nekovideo.components.helpers.formatVideoTime
 import com.nkls.nekovideo.components.helpers.DLNACastManager
 import com.nkls.nekovideo.components.helpers.XorMediaDataSource
 import kotlinx.coroutines.Dispatchers
@@ -709,7 +710,7 @@ fun CustomVideoControls(
                                         }
                                     }
                                     Text(
-                                        text = formatTime(tempPosition),
+                                        text = formatVideoTime(tempPosition),
                                         color = Color.White,
                                         fontSize = 11.sp,
                                         textAlign = androidx.compose.ui.text.style.TextAlign.Center,
@@ -731,7 +732,7 @@ fun CustomVideoControls(
                     ) {
                         // Tempo atual
                         Text(
-                            text = formatTime(if (isDragging) tempPosition else currentPosition),
+                            text = formatVideoTime(if (isDragging) tempPosition else currentPosition),
                             color = Color.White.copy(alpha = 0.75f),
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Light
@@ -758,7 +759,7 @@ fun CustomVideoControls(
                         ) {
                             // Duração total
                             Text(
-                                text = formatTime(duration),
+                                text = formatVideoTime(duration),
                                 color = Color.White.copy(alpha = 0.75f),
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.Light
@@ -1402,13 +1403,6 @@ suspend fun deleteCurrentVideo(
             mediaController?.play()
         }
     }
-}
-
-private fun formatTime(timeMs: Long): String {
-    val totalSeconds = timeMs / 1000
-    val minutes = totalSeconds / 60
-    val seconds = totalSeconds % 60
-    return String.format("%02d:%02d", minutes, seconds)
 }
 
 suspend fun deleteRegularFile(context: Context, videoPath: String): Boolean =

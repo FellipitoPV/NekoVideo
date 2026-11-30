@@ -201,11 +201,7 @@ object FolderLockManager {
         return try {
             retriever.setDataSource(videoFile.absolutePath)
             val durationMs = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull()
-            durationMs?.let {
-                val minutes = it / 1000L / 60L
-                val seconds = (it / 1000L) % 60L
-                String.format("%02d:%02d", minutes, seconds)
-            }
+            durationMs?.let(::formatVideoTime)
         } catch (_: Exception) {
             null
         } finally {
@@ -1522,11 +1518,7 @@ object FolderLockManager {
         return try {
             retriever.setDataSource(XorMediaDataSource(file, xorKey))
             val durationMs = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull()
-            durationMs?.let {
-                val minutes = it / 1000L / 60L
-                val seconds = (it / 1000L) % 60L
-                String.format("%02d:%02d", minutes, seconds)
-            }
+            durationMs?.let(::formatVideoTime)
         } catch (_: Exception) {
             null
         } finally {

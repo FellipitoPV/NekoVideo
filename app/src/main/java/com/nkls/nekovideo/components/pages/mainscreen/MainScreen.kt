@@ -493,28 +493,16 @@ fun MainScreen(
                 val titles = videoItems.map { it.displayName }
                 val clickedVideoIndex = videos.indexOf("locked://$itemPath")
                 if (clickedVideoIndex >= 0) {
-                    castManager.castPlaylist(videos, titles, clickedVideoIndex)
-                    if (resumePositionMs > 0L) {
-                        coroutineScope.launch {
-                            delay(1500)
-                            castManager.seekTo(resumePositionMs)
-                        }
-                    }
+                    castManager.castPlaylist(videos, titles, clickedVideoIndex, resumePositionMs)
                 }
             } else {
                 val videos = videoItems.map { "file://${it.path}" }
                 val titles = videoItems.map { it.displayName }
                 val clickedVideoIndex = videos.indexOf("file://$itemPath")
                 if (clickedVideoIndex >= 0) {
-                    castManager.castPlaylist(videos, titles, clickedVideoIndex)
-                    if (resumePositionMs > 0L) {
-                        coroutineScope.launch {
-                            delay(1500)
-                            castManager.seekTo(resumePositionMs)
-                        }
-                    }
+                    castManager.castPlaylist(videos, titles, clickedVideoIndex, resumePositionMs)
                 } else {
-                    castManager.castVideo("file://$itemPath", File(itemPath).nameWithoutExtension)
+                    castManager.castVideo("file://$itemPath", File(itemPath).nameWithoutExtension, resumePositionMs)
                 }
             }
             return

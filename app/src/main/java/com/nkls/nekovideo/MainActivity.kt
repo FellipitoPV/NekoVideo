@@ -28,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.lifecycle.lifecycleScope
 import com.nkls.nekovideo.components.OptimizedThumbnailManager
+import com.nkls.nekovideo.components.helpers.DLNACastManager
 import com.nkls.nekovideo.components.helpers.FilesManager
 import com.nkls.nekovideo.components.helpers.PinnedFoldersStore
 import com.nkls.nekovideo.components.helpers.PlaylistManager
@@ -297,6 +298,7 @@ class MainActivity : AppCompatActivity() {
             autoPiPEnabled &&
             isPlayerOverlayVisible &&
             hasActivePlayer &&
+            !DLNACastManager.getInstance(this).isConnected &&
             !_isInPiPMode.value &&
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
         ) {

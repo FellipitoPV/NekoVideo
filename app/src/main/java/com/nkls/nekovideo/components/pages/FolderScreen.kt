@@ -88,6 +88,8 @@ import com.nkls.nekovideo.components.helpers.LockedPlaybackSession
 import com.nkls.nekovideo.components.helpers.VideoProgressEntry
 import com.nkls.nekovideo.components.helpers.VideoProgressStore
 import com.nkls.nekovideo.components.helpers.PinnedFoldersStore
+import com.nkls.nekovideo.components.helpers.formatStoredVideoDuration
+import com.nkls.nekovideo.components.helpers.formatVideoTime
 import com.nkls.nekovideo.components.helpers.supportedVideoExtensions
 import com.nkls.nekovideo.components.helpers.VideoTagStore
 import com.nkls.nekovideo.components.helpers.VideoTagCountCache
@@ -128,7 +130,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nkls.nekovideo.services.FolderInfo
 import com.nkls.nekovideo.components.helpers.DLNACastManager
 import com.nkls.nekovideo.components.player.MediaControllerManager
-import java.util.concurrent.TimeUnit
 
 enum class SortType { NAME_ASC, NAME_DESC, DATE_NEWEST, DATE_OLDEST, SIZE_LARGEST, SIZE_SMALLEST }
 
@@ -355,7 +356,7 @@ private fun loadSecureContent(
                 displayName = entry.originalName,
                 lastModified = cached?.takeIf { it.displayName == entry.originalName }?.lastModified ?: obfuscatedFile.lastModified(),
                 sizeInBytes = entry.originalSize,
-                durationHint = entry.duration
+                durationHint = entry.duration?.let(::formatStoredVideoDuration)
             )
         })
 
@@ -1998,7 +1999,7 @@ private fun ContinueWatchingCard(
                 Text(
                     text = stringResource(
                         R.string.playback_continue_watching_stopped_at,
-                        formatContinueWatchingTime(entry.positionMs)
+                        formatVideoTime(entry.positionMs)
                     ),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.primary,
@@ -2014,21 +2015,6 @@ private fun ContinueWatchingCard(
                 )
             }
         }
-    }
-}
-
-private fun formatContinueWatchingTime(timeMs: Long): String {
-    if (timeMs <= 0) return "00:00"
-
-    val totalSeconds = TimeUnit.MILLISECONDS.toSeconds(timeMs)
-    val hours = totalSeconds / 3600
-    val minutes = (totalSeconds % 3600) / 60
-    val seconds = totalSeconds % 60
-
-    return if (hours > 0) {
-        String.format("%d:%02d:%02d", hours, minutes, seconds)
-    } else {
-        String.format("%02d:%02d", minutes, seconds)
     }
 }
 
@@ -2729,7 +2715,7 @@ private fun loadSecureContentRecursive(folderPath: String, allItems: MutableList
                     isFolder = false,
                     name = entry.originalName,
                     displayName = entry.originalName,
-                    durationHint = entry.duration
+                    durationHint = entry.duration?.let(::formatStoredVideoDuration)
                 ))
             }
         }

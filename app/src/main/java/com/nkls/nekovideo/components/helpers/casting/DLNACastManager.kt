@@ -4,12 +4,14 @@ import android.content.Context
 import android.content.Intent
 import android.net.wifi.WifiManager
 import android.os.SystemClock
+import android.util.Log
 import com.nkls.nekovideo.MediaPlaybackService
 import kotlinx.coroutines.*
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.io.File
 import java.net.*
+import java.util.Locale
 
 /**
  * DLNA/UPnP cast manager — open-source replacement for Google Cast SDK.
@@ -26,6 +28,10 @@ class DLNACastManager(private val context: Context) {
         private const val RECEIVER_POLL_TIMEOUT_MS = 1_000
         private const val RECEIVER_LOST_TIMEOUT_MS = 5_000L
         private const val MIN_FAILED_POLLS_BEFORE_DISCONNECT = 3
+        private const val START_POSITION_SEEK_ATTEMPTS = 4
+        private const val START_POSITION_POLL_INTERVAL_MS = 750L
+        private const val START_POSITION_READY_TIMEOUT_MS = 30_000L
+        private const val START_POSITION_CONFIRM_TIMEOUT_MS = 5_000L
 
         @Volatile private var instance: DLNACastManager? = null
 
@@ -47,6 +53,8 @@ class DLNACastManager(private val context: Context) {
     private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
     private val seekMutex = Mutex()
     private var pollingJob: Job? = null
+    @Volatile private var trackLoadJob: Job? = null
+    @Volatile private var manualSeekGeneration = 0L
     @Volatile private var connectionGeneration = 0L
 
     // Playlist state
@@ -79,7 +87,7 @@ class DLNACastManager(private val context: Context) {
     var onServiceStateChanged: (() -> Unit)? = null
 
     private var stoppedByUser = false
-    private var isLoadingTrack = false
+    @Volatile private var isLoadingTrack = false
     private var lastProgressPersistAtMs = 0L
 
     private var connectionListener: ((Boolean) -> Unit)? = null
@@ -223,6 +231,7 @@ class DLNACastManager(private val context: Context) {
     // ── Connection ───────────────────────────────────────────────────────────
 
     fun connectToDevice(device: DLNADevice) {
+        cancelTrackLoad()
         pollingJob?.cancel()
         connectionGeneration += 1L
         connectedDevice = device
@@ -345,12 +354,8 @@ class DLNACastManager(private val context: Context) {
 
     // ── Casting ──────────────────────────────────────────────────────────────
 
-    fun castVideo(videoPath: String, videoTitle: String) {
-        playlist = listOf(videoPath)
-        playlistTitles = listOf(videoTitle)
-        currentIndex = 0
-        prepareServer()
-        loadAndPlay(videoPath, videoTitle)
+    fun castVideo(videoPath: String, videoTitle: String, startPositionMs: Long = 0L) {
+        castPlaylist(listOf(videoPath), listOf(videoTitle), startPositionMs = startPositionMs)
     }
 
     fun castPlaylist(
@@ -423,35 +428,102 @@ class DLNACastManager(private val context: Context) {
 
     private fun loadAndPlay(videoPath: String, videoTitle: String, startPositionMs: Long = 0L) {
         val device = connectedDevice ?: return
+        trackLoadJob?.cancel()
+        val seekGeneration = manualSeekGeneration
         currentTitle = videoTitle
         currentVideoPath = videoPath
         lastProgressPersistAtMs = System.currentTimeMillis()
         stoppedByUser = false
         isLoadingTrack = true
-        scope.launch {
+        trackLoadJob = scope.launch(Dispatchers.Main.immediate) {
             try {
-                val url = videoUrlFor(videoPath)
-                val mime = mimeTypeFor(videoPath)
-                val metadata = buildDIDLMetadata(videoTitle, url, mime)
-                sendSoap(device.controlUrl, "SetAVTransportURI",
-                    "<CurrentURI>${url.escapeXml()}</CurrentURI><CurrentURIMetaData>$metadata</CurrentURIMetaData>")
-                delay(500)
-                sendSoap(device.controlUrl, "Play", "<Speed>1</Speed>")
-                isPlaying = true
-                if (startPositionMs > 0L) {
-                    // Some renderers reject Seek until playback has begun after SetAVTransportURI.
-                    delay(700)
-                    seekTo(startPositionMs)
+                withContext(Dispatchers.IO) {
+                    val url = videoUrlFor(videoPath)
+                    val playbackStarted = seekMutex.withLock {
+                        val mime = mimeTypeFor(videoPath)
+                        val metadata = buildDIDLMetadata(videoTitle, url, mime)
+                        val loadResponse = sendSoapDetailed(device.controlUrl, "SetAVTransportURI",
+                            "<CurrentURI>${url.escapeXml()}</CurrentURI><CurrentURIMetaData>$metadata</CurrentURIMetaData>")
+                        if (!loadResponse.successful) return@withLock false
+
+                        delay(500)
+                        val playResponse = sendSoapDetailed(device.controlUrl, "Play", "<Speed>1</Speed>")
+                        ensureActive()
+                        playResponse.successful
+                    }
+                    if (playbackStarted) {
+                        isPlaying = true
+                        if (startPositionMs > 0L) seekToStartPosition(device, url, startPositionMs, seekGeneration)
+                    }
                 }
                 // Keep the flag set until the TV has had time to transition to PLAYING.
                 // Smart TVs briefly report STOPPED during SetAVTransportURI; without this
                 // guard the polling loop would fire next() and skip the intended video.
                 delay(1500)
-                isLoadingTrack = false
-            } catch (_: Exception) {
-                isLoadingTrack = false
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w("DLNACastManager", "Failed to load Cast video", e)
+            } finally {
+                if (isActive) isLoadingTrack = false
             }
         }
+    }
+
+    private suspend fun seekToStartPosition(
+        device: DLNADevice,
+        videoUrl: String,
+        positionMs: Long,
+        seekGeneration: Long
+    ) {
+        // Acknowledging Play does not mean that the receiver has started playback.
+        val ready = awaitCastPosition(device, videoUrl, seekGeneration, START_POSITION_READY_TIMEOUT_MS) { it > 0L }
+        if (!ready) return
+
+        val targetMs = positionMs / 1_000L * 1_000L
+        repeat(START_POSITION_SEEK_ATTEMPTS) {
+            if (manualSeekGeneration != seekGeneration) return
+            val accepted = seekMutex.withLock {
+                manualSeekGeneration == seekGeneration && requestSeek(device, targetMs)
+            }
+            if (accepted) {
+                // Macast can echo the Seek target before its player applies it.
+                val confirmed = awaitCastPosition(device, videoUrl, seekGeneration, START_POSITION_CONFIRM_TIMEOUT_MS) {
+                    it > targetMs && it <= targetMs + START_POSITION_CONFIRM_TIMEOUT_MS
+                }
+                if (confirmed) return
+            } else {
+                delay(START_POSITION_POLL_INTERVAL_MS)
+            }
+        }
+    }
+
+    private suspend fun awaitCastPosition(
+        device: DLNADevice,
+        videoUrl: String,
+        seekGeneration: Long,
+        timeoutMs: Long,
+        matches: (Long) -> Boolean
+    ): Boolean = withTimeoutOrNull(timeoutMs) {
+        while (manualSeekGeneration == seekGeneration) {
+            val response = sendSoapDetailed(device.controlUrl, "GetPositionInfo", "", RECEIVER_POLL_TIMEOUT_MS)
+            val body = response.body
+            val trackUri = body?.let { extractXmlTag(it, "TrackURI") }
+            if (response.successful && body != null &&
+                (trackUri.isNullOrBlank() || trackUri == "NOT_IMPLEMENTED" || trackUri == videoUrl)
+            ) {
+                val position = extractXmlTag(body, "RelTime")?.let(::parseTimeString)
+                if (position != null && matches(position)) return@withTimeoutOrNull true
+            }
+            delay(START_POSITION_POLL_INTERVAL_MS)
+        }
+        false
+    } ?: false
+
+    private fun cancelTrackLoad() {
+        trackLoadJob?.cancel()
+        trackLoadJob = null
+        isLoadingTrack = false
     }
 
     // ── Playback controls ────────────────────────────────────────────────────
@@ -479,8 +551,12 @@ class DLNACastManager(private val context: Context) {
         resumePlaybackIfPaused: Boolean = false
     ) {
         val device = connectedDevice ?: return
+        val targetTrack = trackLoadJob
+        manualSeekGeneration += 1L
         scope.launch {
             seekMutex.withLock {
+                if (targetTrack !== trackLoadJob) return@withLock
+
                 val shouldResumePlayback = !wasPlayingBeforeSeek && resumePlaybackIfPaused
                 if (shouldResumePlayback) {
                     sendSoap(device.controlUrl, "Play", "<Speed>1</Speed>")
@@ -489,9 +565,7 @@ class DLNACastManager(private val context: Context) {
                     delay(500)
                 }
 
-                val response = sendSoap(device.controlUrl, "Seek",
-                    "<Unit>REL_TIME</Unit><Target>${msToTimeString(posMs)}</Target>")
-                if (response == null) {
+                if (!requestSeek(device, posMs)) {
                     return@withLock
                 }
 
@@ -506,6 +580,10 @@ class DLNACastManager(private val context: Context) {
             }
         }
     }
+
+    private fun requestSeek(device: DLNADevice, positionMs: Long): Boolean =
+        sendSoapDetailed(device.controlUrl, "Seek",
+            "<Unit>REL_TIME</Unit><Target>${msToTimeString(positionMs)}</Target>").successful
 
     fun next() {
         if (playlist.isEmpty()) return
@@ -526,6 +604,7 @@ class DLNACastManager(private val context: Context) {
     fun stopPlayback() {
         persistCurrentCastProgress()
         stoppedByUser = true
+        cancelTrackLoad()
         playlist = listOf()
         playlistTitles = listOf()
         currentIndex = 0
@@ -598,6 +677,7 @@ class DLNACastManager(private val context: Context) {
     }
 
     fun disconnect() {
+        cancelTrackLoad()
         connectionGeneration += 1L
         isConnected = false
         pollingJob?.cancel()
@@ -618,6 +698,7 @@ class DLNACastManager(private val context: Context) {
     }
 
     fun destroy() {
+        cancelTrackLoad()
         connectionGeneration += 1L
         isConnected = false
         pollingJob?.cancel()
@@ -635,7 +716,8 @@ class DLNACastManager(private val context: Context) {
 
     private data class SoapResponse(
         val body: String?,
-        val receivedHttpResponse: Boolean
+        val receivedHttpResponse: Boolean,
+        val successful: Boolean
     )
 
     private fun sendSoap(controlUrl: String, action: String, args: String): String? =
@@ -681,9 +763,9 @@ class DLNACastManager(private val context: Context) {
             } catch (_: Exception) {
                 null
             }
-            SoapResponse(response, receivedHttpResponse)
+            SoapResponse(response, receivedHttpResponse, responseCode in 200..299)
         } catch (_: Exception) {
-            SoapResponse(null, receivedHttpResponse)
+            SoapResponse(null, receivedHttpResponse, successful = false)
         } finally {
             connection?.disconnect()
         }
@@ -704,7 +786,7 @@ class DLNACastManager(private val context: Context) {
 
     private fun msToTimeString(ms: Long): String {
         val s = ms / 1000
-        return "%d:%02d:%02d".format(s / 3600, (s % 3600) / 60, s % 60)
+        return String.format(Locale.ROOT, "%d:%02d:%02d", s / 3600, (s % 3600) / 60, s % 60)
     }
 
     private fun parseTimeString(time: String): Long {

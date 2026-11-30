@@ -10,6 +10,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import com.nkls.nekovideo.components.helpers.FolderLockManager
 import com.nkls.nekovideo.components.helpers.LockedPlaybackSession
+import com.nkls.nekovideo.components.helpers.formatStoredVideoDuration
+import com.nkls.nekovideo.components.helpers.formatVideoTime
 import kotlinx.coroutines.*
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
@@ -18,7 +20,6 @@ import java.io.File
 import java.security.MessageDigest
 import java.text.DecimalFormat
 import java.util.concurrent.ConcurrentHashMap
-import java.util.concurrent.TimeUnit
 
 enum class ThumbnailState {
     IDLE, WAITING, LOADING, LOADED, CANCELLED, ERROR
@@ -642,7 +643,7 @@ object OptimizedThumbnailManager {
     private fun getVideoDuration(videoPath: String): String? {
         if (!File(videoPath).exists()) return null
 
-        LockedPlaybackSession.getDurationForFile(videoPath)?.let { return it }
+        LockedPlaybackSession.getDurationForFile(videoPath)?.let { return formatStoredVideoDuration(it) }
 
         if (LockedPlaybackSession.getXorKeyForFile(videoPath) != null) {
             return FolderLockManager.getLockedVideoDuration(videoPath)
@@ -652,11 +653,7 @@ object OptimizedThumbnailManager {
         return try {
             retriever.setDataSource(videoPath)
             val durationMs = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull()
-            durationMs?.let {
-                val minutes = TimeUnit.MILLISECONDS.toMinutes(it)
-                val seconds = TimeUnit.MILLISECONDS.toSeconds(it) % 60
-                String.format("%02d:%02d", minutes, seconds)
-            }
+            durationMs?.let(::formatVideoTime)
         } catch (e: Exception) {
             null
         } finally {

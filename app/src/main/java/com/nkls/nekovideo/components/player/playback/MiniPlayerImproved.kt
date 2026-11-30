@@ -32,12 +32,12 @@ import com.nkls.nekovideo.components.OptimizedThumbnailManager
 import com.nkls.nekovideo.components.helpers.DLNACastManager
 import com.nkls.nekovideo.components.helpers.PlaylistManager
 import com.nkls.nekovideo.components.helpers.PlaylistNavigator
+import com.nkls.nekovideo.components.helpers.formatVideoTime
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
-import java.util.concurrent.TimeUnit
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -381,7 +381,7 @@ fun MiniPlayerImproved(
 
                         Text(
                             text = if (effectiveDuration > 0)
-                                "${formatTime(effectivePosition)} / ${formatTime(effectiveDuration)}"
+                                "${formatVideoTime(effectivePosition)} / ${formatVideoTime(effectiveDuration)}"
                             else if (isCasting) stringResource(R.string.player_casting) else "",
                             style = MaterialTheme.typography.bodySmall,
                             color = if (isCasting) Color(0xFF4CAF50).copy(alpha = 0.8f)
@@ -482,14 +482,6 @@ fun MiniPlayerImproved(
             }
         }
     }
-}
-
-private fun formatTime(timeMs: Long): String {
-    if (timeMs <= 0) return "00:00"
-    val totalSeconds = TimeUnit.MILLISECONDS.toSeconds(timeMs)
-    val minutes = totalSeconds / 60
-    val seconds = totalSeconds % 60
-    return String.format("%02d:%02d", minutes, seconds)
 }
 
 private suspend fun loadExistingThumbnail(context: android.content.Context, videoUri: String): Bitmap? =
