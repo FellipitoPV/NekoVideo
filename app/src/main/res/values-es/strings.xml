@@ -519,6 +519,9 @@
     <string name="video_not_found_title">Vídeo no encontrado</string>
     <string name="video_not_found_message">No se encontró el vídeo "%1$s". Actualiza los vídeos para intentar localizarlo nuevamente.</string>
     <string name="video_not_found_action_refresh">Actualizar vídeos</string>
+    <string name="video_source_error_title">No se pudo reproducir el video</string>
+    <string name="video_source_error_message">No se pudo cargar el video desde su origen. Inténtalo de nuevo.</string>
+    <string name="video_source_error_retry">Volver a intentar</string>
     <string name="player_more_actions">Más acciones</string>
     <string name="player_picture_in_picture">Imagen en imagen</string>
     <string name="player_cast">Transmitir</string>

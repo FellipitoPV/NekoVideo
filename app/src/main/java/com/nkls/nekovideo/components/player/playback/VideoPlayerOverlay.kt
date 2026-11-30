@@ -31,6 +31,7 @@ import androidx.compose.foundation.gestures.calculatePan
 import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.offset
@@ -234,6 +235,7 @@ fun VideoPlayerOverlay(
     var bufferingRecoveryAttempts by remember { mutableIntStateOf(0) }
     var showMissingVideoDialog by remember { mutableStateOf(false) }
     var missingVideoTitle by remember { mutableStateOf("") }
+    var playbackSourceErrorUri by remember { mutableStateOf<String?>(null) }
     var videoZoom by remember { mutableStateOf(1f) }
     var videoOffsetX by remember { mutableStateOf(0f) }
     var videoOffsetY by remember { mutableStateOf(0f) }
@@ -438,15 +440,12 @@ fun VideoPlayerOverlay(
     }
 
     fun resolveMediaFileFromUri(uriString: String): File? {
-        return when {
-            uriString.startsWith("locked://") -> File(uriString.removePrefix("locked://"))
-            uriString.startsWith("file://") -> File(uriString.removePrefix("file://"))
-            else -> Uri.parse(uriString).path?.let(::File)
+        val uri = Uri.parse(uriString)
+        return when (uri.scheme) {
+            "locked" -> File(uriString.removePrefix("locked://"))
+            "file", null -> uri.path?.let(::File)
+            else -> null
         }
-    }
-
-    fun mediaStillExists(uriString: String): Boolean {
-        return resolveMediaFileFromUri(uriString)?.exists() == true
     }
 
     fun showMissingVideoState(uriString: String) {
@@ -947,7 +946,8 @@ fun VideoPlayerOverlay(
             showCastDevicePicker ||
             showTrackSelectionDialog ||
             isSpeedDialogOpen ||
-            showMissingVideoDialog
+            showMissingVideoDialog ||
+            playbackSourceErrorUri != null
     }
 
     LaunchedEffect(mediaController, currentPlaybackState) {
@@ -959,6 +959,7 @@ fun VideoPlayerOverlay(
             bufferingRecoveryAttempts = 0
             showMissingVideoDialog = false
             missingVideoTitle = ""
+            if (playbackSourceErrorUri != mediaUri) playbackSourceErrorUri = null
             hasRenderedFirstFrame = false
         }
 
@@ -996,6 +997,7 @@ fun VideoPlayerOverlay(
         if (!shouldWatchBuffering) {
             return@LaunchedEffect
         }
+        val mediaFile = resolveMediaFileFromUri(mediaUri) ?: return@LaunchedEffect
 
         val startPosition = currentPosition
         delay(BUFFERING_RECOVERY_TIMEOUT_MS)
@@ -1006,7 +1008,7 @@ fun VideoPlayerOverlay(
         if (!controller.playWhenReady || isSeekingActive || isWaitingForRotationGate || isPlaybackBlockedByDialog()) return@LaunchedEffect
         if (abs(currentPosition - startPosition) > 500L) return@LaunchedEffect
 
-        if (!mediaStillExists(mediaUri)) {
+        if (!mediaFile.exists()) {
             showMissingVideoState(mediaUri)
             Log.w("VideoPlayer", "Arquivo nao encontrado durante buffering: $mediaUri")
             return@LaunchedEffect
@@ -1371,6 +1373,30 @@ fun VideoPlayerOverlay(
         }
     }
 
+    playbackSourceErrorUri?.let { failedUri ->
+        AppBottomSheet(
+            onDismissRequest = { playbackSourceErrorUri = null },
+            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+            title = stringResource(R.string.video_source_error_title)
+        ) {
+            Text(text = stringResource(R.string.video_source_error_message))
+            Row(modifier = Modifier.align(Alignment.End)) {
+                TextButton(onClick = { playbackSourceErrorUri = null }) {
+                    Text(text = stringResource(R.string.close))
+                }
+                TextButton(onClick = {
+                    playbackSourceErrorUri = null
+                    mediaController?.takeIf { currentMediaUri(it) == failedUri }?.apply {
+                        prepare()
+                        play()
+                    }
+                }) {
+                    Text(text = stringResource(R.string.video_source_error_retry))
+                }
+            }
+        }
+    }
+
     LaunchedEffect(mediaController, selectedExternalSubtitleUri, selectedExternalSubtitleName) {
         val controller = mediaController ?: return@LaunchedEffect
         syncExternalSubtitleWithCurrentItem(controller)
@@ -1558,7 +1584,10 @@ fun VideoPlayerOverlay(
                     val mediaUri = currentMediaUri(controller) ?: return
                     Log.e("VideoPlayer", "Playback error no overlay: ${error.message}", error)
 
-                    if (!mediaStillExists(mediaUri)) {
+                    val mediaFile = resolveMediaFileFromUri(mediaUri)
+                    if (mediaFile == null) {
+                        playbackSourceErrorUri = mediaUri
+                    } else if (!mediaFile.exists()) {
                         Log.w("VideoPlayer", "Arquivo ausente detectado via onPlayerError: $mediaUri")
                         showMissingVideoState(mediaUri)
                     }
@@ -1571,6 +1600,7 @@ fun VideoPlayerOverlay(
             }
 
             controller.addListener(listener)
+            controller.playerError?.let(listener::onPlayerError)
 
             // Apply rotation immediately — onVideoSizeChanged may have fired before
             // this listener was registered (race between recomposition and ExoPlayer decode)

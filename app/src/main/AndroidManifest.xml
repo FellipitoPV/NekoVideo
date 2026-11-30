@@ -81,14 +81,35 @@
                 <data android:mimeType="video/*" />
             </intent-filter>
 
-            <!-- Intent filter para arquivos locais -->
+            <!-- Links de vídeo de outros apps, inclusive streams sem extensão na URL. -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="file"
-                    android:host="*"
-                    android:pathPattern=".*\\.mp4" />
+                <data android:scheme="http" />
+                <data android:scheme="https" />
+                <data android:mimeType="video/*" />
+            </intent-filter>
+
+            <!-- Em links e arquivos sem MIME, use as extensões de vídeo conhecidas. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="file" />
+                <data android:scheme="http" />
+                <data android:scheme="https" />
+                <data android:host="*" />
+                <!-- Mantém o filtro restrito no Android 11, que não reconhece pathSuffix. -->
+                <data android:pathPattern=".*\\.mp4" android:pathSuffix=".mp4" />
+                <data android:pathPattern=".*\\.mkv" android:pathSuffix=".mkv" />
+                <data android:pathPattern=".*\\.webm" android:pathSuffix=".webm" />
+                <data android:pathPattern=".*\\.avi" android:pathSuffix=".avi" />
+                <data android:pathPattern=".*\\.mov" android:pathSuffix=".mov" />
+                <data android:pathPattern=".*\\.wmv" android:pathSuffix=".wmv" />
+                <data android:pathPattern=".*\\.m4v" android:pathSuffix=".m4v" />
+                <data android:pathPattern=".*\\.3gp" android:pathSuffix=".3gp" />
+                <data android:pathPattern=".*\\.flv" android:pathSuffix=".flv" />
             </intent-filter>
 
             <!-- Intent filter para content provider -->
@@ -99,8 +120,9 @@
                 <data android:scheme="content" />
             </intent-filter>
 
-            <!-- Intent filter para múltiplos vídeos (playlist via "Abrir com") -->
+            <!-- Compartilhamento de um vídeo ou de uma playlist. -->
             <intent-filter>
+                <action android:name="android.intent.action.SEND" />
                 <action android:name="android.intent.action.SEND_MULTIPLE" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="video/*" />

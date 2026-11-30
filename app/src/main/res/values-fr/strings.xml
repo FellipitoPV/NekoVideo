@@ -517,6 +517,9 @@
     <string name="video_not_found_title">Vidéo introuvable</string>
     <string name="video_not_found_message">La vidéo "%1$s" est introuvable. Actualisez les vidéos pour essayer de la localiser à nouveau.</string>
     <string name="video_not_found_action_refresh">Actualiser les vidéos</string>
+    <string name="video_source_error_title">Lecture impossible</string>
+    <string name="video_source_error_message">La vidéo ne se charge pas depuis sa source. Réessayez.</string>
+    <string name="video_source_error_retry">Réessayer</string>
     <string name="player_more_actions">Plus d’actions</string>
     <string name="player_picture_in_picture">Image dans l’image</string>
     <string name="player_cast">Diffuser</string>

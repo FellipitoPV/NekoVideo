@@ -26,6 +26,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.core.content.IntentCompat
 import androidx.lifecycle.lifecycleScope
 import com.nkls.nekovideo.components.OptimizedThumbnailManager
 import com.nkls.nekovideo.components.helpers.DLNACastManager
@@ -140,15 +141,33 @@ class MainActivity : AppCompatActivity() {
         Log.d("MainActivity", "PiP mode: $isInPictureInPictureMode")
     }
 
-    private fun handleExternalVideo(videoUri: Uri) {
-        // Verifica se há múltiplos vídeos via ClipData (alguns file managers enviam assim)
-        val clipData = intent?.clipData
-        val uris = if (clipData != null && clipData.itemCount > 1) {
-            (0 until clipData.itemCount).mapNotNull { clipData.getItemAt(it).uri }
-        } else {
-            listOf(videoUri)
+    private fun handleExternalMediaIntent(intent: Intent) {
+        val clipUris = intent.clipData?.let { clip ->
+            (0 until clip.itemCount).mapNotNull { clip.getItemAt(it).uri }
+        }.orEmpty()
+
+        val uris = when (intent.action) {
+            Intent.ACTION_VIEW -> {
+                if (clipUris.size > 1) clipUris else listOfNotNull(intent.data ?: clipUris.firstOrNull())
+            }
+            Intent.ACTION_SEND -> listOfNotNull(
+                IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java)
+                    ?: clipUris.firstOrNull()
+                    ?: intent.data
+            )
+            Intent.ACTION_SEND_MULTIPLE -> {
+                IntentCompat.getParcelableArrayListExtra(intent, Intent.EXTRA_STREAM, Uri::class.java)
+                    ?.takeIf { it.isNotEmpty() } ?: clipUris
+            }
+            else -> emptyList()
         }
-        handleExternalVideos(uris)
+        val videos = uris.filterIsInstance<Uri>().filter {
+            when (it.scheme) {
+                "content", "file", "http", "https" -> true
+                else -> false
+            }
+        }
+        if (videos.isNotEmpty()) handleExternalVideos(videos)
     }
 
     private fun handleExternalVideos(uris: List<Uri>) {
@@ -178,23 +197,7 @@ class MainActivity : AppCompatActivity() {
             "OPEN_PLAYER" -> {
                 _openPlayerRequestCount.intValue += 1
             }
-            "android.intent.action.VIEW" -> {
-                val videoUri = intent.data
-                if (videoUri != null) {
-                    handleExternalVideo(videoUri)
-                }
-            }
-            "android.intent.action.SEND_MULTIPLE" -> {
-                val uris = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                    intent.getParcelableArrayListExtra(Intent.EXTRA_STREAM, Uri::class.java)
-                } else {
-                    @Suppress("DEPRECATION")
-                    intent.getParcelableArrayListExtra<Uri>(Intent.EXTRA_STREAM)
-                }
-                if (!uris.isNullOrEmpty()) {
-                    handleExternalVideos(uris)
-                }
-            }
+            Intent.ACTION_VIEW, Intent.ACTION_SEND, Intent.ACTION_SEND_MULTIPLE -> handleExternalMediaIntent(intent)
             null -> {
                 Log.d("MainActivity", "   ⚠️ Action NULL")
             }

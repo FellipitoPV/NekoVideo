@@ -18,6 +18,7 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.datasource.DefaultHttpDataSource
 import android.media.AudioFocusRequest
 import android.media.AudioManager
 import java.io.File
@@ -58,6 +59,7 @@ class MediaPlaybackService : MediaSessionService() {
         const val ACTION_PAUSE_FOR_BACKGROUND = "nekovideo.action.PAUSE_FOR_BACKGROUND"
         const val EXTRA_SLEEP_TIMER_DURATION_MS = "sleep_timer_duration_ms"
         private const val PROGRESS_PERSIST_INTERVAL_MS = 10_000L
+        private const val PLAYBACK_HTTP_READ_TIMEOUT_MS = 25_000
         private const val PLAYBACK_ARTWORK_REFRESH_DELAY_MS = 2_500L
         const val BROADCAST_SLEEP_TIMER_STATE_CHANGED = "nekovideo.broadcast.SLEEP_TIMER_STATE_CHANGED"
         const val EXTRA_SLEEP_TIMER_ACTIVE = "sleep_timer_active"
@@ -217,7 +219,10 @@ class MediaPlaybackService : MediaSessionService() {
 
         // Keep the custom datasource on every player recreation so locked:// URIs
         // continue working after refreshes triggered by cast disconnects.
-        val dataSourceFactory = HybridDataSourceFactory(this)
+        val dataSourceFactory = HybridDataSourceFactory(
+            this,
+            DefaultHttpDataSource.Factory().setReadTimeoutMs(PLAYBACK_HTTP_READ_TIMEOUT_MS)
+        )
         val mediaSourceFactory = DefaultMediaSourceFactory(dataSourceFactory)
 
         return ExoPlayer.Builder(this)

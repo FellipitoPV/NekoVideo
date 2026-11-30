@@ -503,6 +503,9 @@
     <string name="video_not_found_title">未找到视频</string>
     <string name="video_not_found_message">未找到视频「%1$s」。请刷新视频列表后重试。</string>
     <string name="video_not_found_action_refresh">刷新视频</string>
+    <string name="video_source_error_title">无法播放视频</string>
+    <string name="video_source_error_message">无法从来源加载视频。请重试。</string>
+    <string name="video_source_error_retry">重试</string>
     <string name="player_more_actions">更多操作</string>
     <string name="player_picture_in_picture">画中画</string>
     <string name="player_cast">投屏</string>

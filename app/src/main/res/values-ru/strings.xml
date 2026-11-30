@@ -525,6 +525,9 @@
     <string name="video_not_found_title">Видео не найдено</string>
     <string name="video_not_found_message">Видео "%1$s" не найдено. Обновите список видео, чтобы попробовать найти его снова.</string>
     <string name="video_not_found_action_refresh">Обновить видео</string>
+    <string name="video_source_error_title">Не удалось воспроизвести видео</string>
+    <string name="video_source_error_message">Не удалось загрузить видео из источника. Попробуйте ещё раз.</string>
+    <string name="video_source_error_retry">Повторить</string>
     <string name="player_more_actions">Другие действия</string>
     <string name="player_picture_in_picture">Картинка в картинке</string>
     <string name="player_cast">Трансляция</string>

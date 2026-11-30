@@ -503,6 +503,9 @@
     <string name="video_not_found_title">未找到影片</string>
     <string name="video_not_found_message">未找到影片「%1$s」。請重新整理影片清單後重試。</string>
     <string name="video_not_found_action_refresh">重新整理影片</string>
+    <string name="video_source_error_title">無法播放影片</string>
+    <string name="video_source_error_message">無法從來源載入影片。請重試。</string>
+    <string name="video_source_error_retry">重試</string>
     <string name="player_more_actions">更多操作</string>
     <string name="player_picture_in_picture">子母畫面</string>
     <string name="player_cast">投放</string>

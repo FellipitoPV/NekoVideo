@@ -521,6 +521,9 @@
     <string name="video_not_found_title">Video not found</string>
     <string name="video_not_found_message">The video "%1$s" was not found. Refresh your videos to try locating it again.</string>
     <string name="video_not_found_action_refresh">Refresh videos</string>
+    <string name="video_source_error_title">Could not play video</string>
+    <string name="video_source_error_message">Could not load the video from its source. Try again.</string>
+    <string name="video_source_error_retry">Try again</string>
     <string name="player_more_actions">More actions</string>
     <string name="player_picture_in_picture">Picture in Picture</string>
     <string name="player_cast">Cast</string>

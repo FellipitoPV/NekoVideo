@@ -8,6 +8,7 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.DataSpec
 import androidx.media3.datasource.DefaultDataSource
+import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.datasource.TransferListener
 import java.io.File
 import java.io.RandomAccessFile
@@ -121,7 +122,8 @@ class LockedFolderDataSourceFactory(
  */
 @OptIn(UnstableApi::class)
 class HybridDataSource(
-    private val context: Context
+    private val context: Context,
+    private val httpDataSourceFactory: DataSource.Factory = DefaultHttpDataSource.Factory()
 ) : DataSource {
 
     private var activeDelegate: DataSource? = null
@@ -147,8 +149,7 @@ class HybridDataSource(
             }
         }
 
-        // Normal file - use default DataSource
-        val defaultDs = DefaultDataSource(context, false)
+        val defaultDs = DefaultDataSource(context, httpDataSourceFactory.createDataSource())
         activeDelegate = defaultDs
         uri = dataSpec.uri
         return defaultDs.open(dataSpec)
@@ -176,10 +177,11 @@ class HybridDataSource(
  */
 @OptIn(UnstableApi::class)
 class HybridDataSourceFactory(
-    private val context: Context
+    private val context: Context,
+    private val httpDataSourceFactory: DataSource.Factory = DefaultHttpDataSource.Factory()
 ) : DataSource.Factory {
 
     override fun createDataSource(): DataSource {
-        return HybridDataSource(context)
+        return HybridDataSource(context, httpDataSourceFactory)
     }
 }
