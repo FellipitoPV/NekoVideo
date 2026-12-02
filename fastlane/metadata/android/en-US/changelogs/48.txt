@@ -1,0 +1,5 @@
+No tags now counts matching videos and subfolders. Add tags from the video shortcut and pause the preview in the tags dialog.
+
+Open more videos from other apps. Cast resumes from the saved position, and automatic PiP stays off while casting or paused.
+
+Audio and subtitle selection adapts to your screen. Durations of an hour or more show hours.

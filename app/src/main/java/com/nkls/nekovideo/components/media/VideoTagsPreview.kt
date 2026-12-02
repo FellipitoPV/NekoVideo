@@ -5,8 +5,10 @@ import android.net.Uri
 import android.view.LayoutInflater
 import androidx.annotation.OptIn
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -17,13 +19,14 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.VolumeOff
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.runtime.Composable
@@ -95,7 +98,6 @@ internal fun VideoTagsPreview(
     }
     val latestOnPreviewError by rememberUpdatedState(onPreviewError)
     var aspectRatio by remember(videoUri) { mutableStateOf(16f / 9f) }
-    var isLoadingPreview by remember(videoUri) { mutableStateOf(true) }
     var videoDurationMs by remember(videoUri) { mutableStateOf(0L) }
     var currentPositionMs by remember(videoUri) { mutableStateOf(0L) }
     var canSeek by remember(videoUri) { mutableStateOf(false) }
@@ -117,6 +119,8 @@ internal fun VideoTagsPreview(
                 playWhenReady = false
             }
     }
+    var isPausedByUser by remember(player) { mutableStateOf(false) }
+    var playbackState by remember(player) { mutableStateOf(Player.STATE_BUFFERING) }
 
     DisposableEffect(player, lifecycle) {
         val listener = object : Player.Listener {
@@ -126,24 +130,18 @@ internal fun VideoTagsPreview(
                 }
             }
 
-            override fun onPlaybackStateChanged(playbackState: Int) {
-                isLoadingPreview = playbackState == Player.STATE_BUFFERING
+            override fun onPlaybackStateChanged(state: Int) {
+                playbackState = state
             }
 
             override fun onPlayerError(error: PlaybackException) {
                 latestOnPreviewError()
             }
-
-            override fun onIsPlayingChanged(isPlaying: Boolean) {
-                if (isPlaying) {
-                    isLoadingPreview = false
-                }
-            }
         }
         player.addListener(listener)
         val lifecycleObserver = LifecycleEventObserver { _, event ->
             when (event) {
-                Lifecycle.Event.ON_RESUME -> player.play()
+                Lifecycle.Event.ON_RESUME -> if (!isPausedByUser) player.play()
                 Lifecycle.Event.ON_PAUSE -> player.pause()
                 else -> Unit
             }
@@ -194,7 +192,7 @@ internal fun VideoTagsPreview(
                     modifier = Modifier.matchParentSize()
                 )
 
-                if (isLoadingPreview) {
+                if (playbackState == Player.STATE_BUFFERING) {
                     Box(
                         modifier = Modifier
                             .matchParentSize()
@@ -215,13 +213,25 @@ internal fun VideoTagsPreview(
                 PreviewPlaybackControls(
                     modifier = Modifier.align(Alignment.BottomCenter),
                     progress = progress,
-                    compact = previewHeight < 84.dp,
+                    compact = previewHeight < 84.dp || previewWidth < 104.dp,
                     canSeek = canSeek,
+                    showPause = !isPausedByUser && playbackState != Player.STATE_ENDED,
                     isMuted = isMuted,
                     onSeek = { fraction ->
                         val position = (videoDurationMs * fraction.toDouble()).roundToLong()
                         player.seekTo(position)
                         currentPositionMs = position
+                    },
+                    onTogglePlayback = {
+                        val hasEnded = player.playbackState == Player.STATE_ENDED
+                        if (isPausedByUser || hasEnded) {
+                            if (hasEnded) player.seekToDefaultPosition()
+                            isPausedByUser = false
+                            player.play()
+                        } else {
+                            isPausedByUser = true
+                            player.pause()
+                        }
                     },
                     onToggleMute = {
                         isMuted = !isMuted
@@ -240,8 +250,10 @@ private fun PreviewPlaybackControls(
     progress: Float,
     compact: Boolean,
     canSeek: Boolean,
+    showPause: Boolean,
     isMuted: Boolean,
     onSeek: (Float) -> Unit,
+    onTogglePlayback: () -> Unit,
     onToggleMute: () -> Unit
 ) {
     var scrubProgress by remember { mutableStateOf<Float?>(null) }
@@ -250,24 +262,42 @@ private fun PreviewPlaybackControls(
         inactiveTrackColor = Color.White.copy(alpha = 0.28f)
     )
     val timelineLabel = stringResource(R.string.video_tags_preview_timeline)
+    val buttonSize = if (compact) 32.dp else 48.dp
+    val iconSize = if (compact) 20.dp else 24.dp
+    val buttonColors = IconButtonDefaults.iconButtonColors(
+        containerColor = Color.Black.copy(alpha = 0.60f),
+        contentColor = Color.White
+    )
 
     Column(modifier.fillMaxWidth()) {
-        IconButton(
-            onClick = onToggleMute,
-            modifier = Modifier.align(Alignment.End).padding(end = 4.dp)
-                .size(if (compact) 32.dp else 48.dp),
-            colors = IconButtonDefaults.iconButtonColors(
-                containerColor = Color.Black.copy(alpha = 0.60f),
-                contentColor = Color.White
-            )
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+            horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Icon(
-                imageVector = if (isMuted) Icons.AutoMirrored.Filled.VolumeOff else Icons.AutoMirrored.Filled.VolumeUp,
-                contentDescription = stringResource(
-                    if (isMuted) R.string.video_tags_preview_unmute else R.string.video_tags_preview_mute
-                ),
-                modifier = Modifier.size(if (compact) 20.dp else 24.dp)
-            )
+            IconButton(
+                onClick = onTogglePlayback,
+                modifier = Modifier.size(buttonSize),
+                colors = buttonColors
+            ) {
+                Icon(
+                    imageVector = if (showPause) Icons.Default.Pause else Icons.Default.PlayArrow,
+                    contentDescription = stringResource(if (showPause) R.string.pause else R.string.play),
+                    modifier = Modifier.size(iconSize)
+                )
+            }
+            IconButton(
+                onClick = onToggleMute,
+                modifier = Modifier.size(buttonSize),
+                colors = buttonColors
+            ) {
+                Icon(
+                    imageVector = if (isMuted) Icons.AutoMirrored.Filled.VolumeOff else Icons.AutoMirrored.Filled.VolumeUp,
+                    contentDescription = stringResource(
+                        if (isMuted) R.string.video_tags_preview_unmute else R.string.video_tags_preview_mute
+                    ),
+                    modifier = Modifier.size(iconSize)
+                )
+            }
         }
         Slider(
             value = scrubProgress ?: progress,

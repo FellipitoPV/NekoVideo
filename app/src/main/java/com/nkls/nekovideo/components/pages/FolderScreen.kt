@@ -104,6 +104,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
@@ -488,6 +489,85 @@ private fun shouldShowNormalSubfolder(
         hasSecureSubfolderInCache(folder.absolutePath, folderCache) -> canShowPrivateFolders
         else -> showAllFolders && canShowOrdinaryFolderWithoutVideos(folder, folderInfo)
     }
+}
+
+private data class UntaggedFolderCount(val videos: Int, val subfolders: Int = 0)
+
+private suspend fun loadVideoPathsForFolderCounts(
+    context: Context,
+    itemsByPath: Map<String, List<MediaItem>>,
+    folderCache: Map<String, FolderInfo>,
+    showPrivateFolders: Boolean,
+    showAllFolders: Boolean,
+    nomediaSettings: NomediaVisibilitySettings
+): Map<String, Set<String>> {
+    val jobContext = kotlin.coroutines.coroutineContext
+    val visibleFolders = itemsByPath.values.asSequence().flatten().filter { it.isFolder }
+        .map { File(it.path) }.toSet()
+    if (visibleFolders.isEmpty()) return emptyMap()
+
+    val cachedChildren = (folderCache.keys.map(::File) + visibleFolders).distinct()
+        .groupBy { it.parent }
+    val policy = FolderVisibilityPolicy(context, showPrivateFolders, nomediaSettings)
+    val password = LockedPlaybackSession.sessionPassword?.takeIf { showPrivateFolders }
+    val videoPathsByFolder = mutableMapOf<String, Set<String>>()
+
+    fun collect(folder: File) {
+        jobContext.ensureActive()
+        val path = folder.path
+        if (path in videoPathsByFolder || !policy.canAccess(folder) || !folder.isDirectory) return
+        val info = folderCache[path]
+        val locked = info?.isLocked == true || FolderLockManager.isLocked(path)
+        if (locked && password == null) return
+        val loadedItems = itemsByPath[path]
+        val manifestPaths = if (locked && loadedItems == null) {
+            val manifest = FolderLockManager.readManifestForLocalEdit(path, checkNotNull(password)) ?: return
+            manifest.files.mapTo(mutableSetOf()) { File(folder, it.obfuscatedName).path }
+        } else emptySet()
+        val privateChildren = if (locked && loadedItems == null) readFolderChildren(folder, manifestPaths) else null
+        val videoPaths = when {
+            loadedItems != null -> loadedItems.asSequence().filterNot { it.isFolder }
+                .map { it.path }.toSet()
+            info != null && !locked -> info.videos.mapTo(mutableSetOf()) { it.path }
+            else -> (privateChildren?.entries ?: folder.listFiles()?.toList().orEmpty()).asSequence().filter { file ->
+                file.path !in manifestPaths && file.extension.lowercase() in supportedVideoExtensions && file.isFile &&
+                    !PortableVideoStore.hasRecoveryRecord(file)
+            }.map { it.path }.toCollection(manifestPaths.toMutableSet())
+        }
+        videoPathsByFolder[path] = videoPaths
+
+        val children = privateChildren?.subfolders ?: cachedChildren[path].orEmpty()
+        children.forEach { child ->
+            val canShow = if (locked) {
+                child.name !in internalFolderNames
+            } else {
+                shouldShowNormalSubfolder(child, folderCache, isRootLevel = false,
+                    showPrivateFolders, showAllFolders, policy)
+            }
+            if (canShow) collect(child)
+        }
+    }
+
+    visibleFolders.forEach(::collect)
+    return videoPathsByFolder
+}
+
+private fun countUntaggedVideosByFolder(
+    videoPathsByFolder: Map<String, Set<String>>,
+    videoTagCounts: Map<String, Int>
+): Map<String, UntaggedFolderCount> {
+    val counts = videoPathsByFolder.mapValuesTo(mutableMapOf()) { (_, videos) ->
+        UntaggedFolderCount(videos.count { videoTagCounts[it] == 0 })
+    }
+    // Each matching branch contributes once to its immediate parent, even for deeper videos.
+    counts.keys.sortedByDescending { it.length }.forEach { path ->
+        val count = counts.getValue(path)
+        if (count.videos == 0 && count.subfolders == 0) return@forEach
+        val parent = File(path).parent ?: return@forEach
+        val parentCount = counts[parent] ?: return@forEach
+        counts[parent] = parentCount.copy(subfolders = parentCount.subfolders + 1)
+    }
+    return counts
 }
 
 private fun loadNormalContentFromCache(
@@ -1456,14 +1536,37 @@ fun FolderScreen(
         if (validateAfterDisplay) refreshCurrentFolderSilently()
     }
 
+    val credentialVersion = LockedPlaybackSession.credentialVersion
+    var folderVideoPaths by remember(showUntaggedOnly, showPrivateFolders, nomediaSettings, credentialVersion) {
+        mutableStateOf<Map<String, Set<String>>>(emptyMap())
+    }
+    LaunchedEffect(showUntaggedOnly, itemsByPath, scannerCache, showPrivateFolders, showAllFolders, nomediaSettings, credentialVersion) {
+        if (!showUntaggedOnly) return@LaunchedEffect
+        folderVideoPaths = withContext(Dispatchers.IO) {
+            loadVideoPathsForFolderCounts(context, itemsByPath, scannerCache,
+                showPrivateFolders, showAllFolders, nomediaSettings)
+        }
+    }
+
+    var untaggedFolderCounts by remember(folderVideoPaths) {
+        mutableStateOf<Map<String, UntaggedFolderCount>>(emptyMap())
+    }
     // Tag edits update only affected counts; the folder contents stay cached.
-    LaunchedEffect(cachedVideoPaths, tagChange) {
+    LaunchedEffect(cachedVideoPaths, folderVideoPaths, tagChange) {
         val currentCache = tagCountCache
-        tagCountCache = withContext(Dispatchers.IO) {
-            currentCache.refresh(cachedVideoPaths, tagChange, 0) { paths ->
+        val currentFolderVideos = folderVideoPaths
+        val (updatedCache, updatedFolderCounts) = withContext(Dispatchers.IO) {
+            val pathsForTagCounts = if (currentFolderVideos.isEmpty()) cachedVideoPaths else buildSet {
+                addAll(cachedVideoPaths)
+                currentFolderVideos.values.forEach { addAll(it) }
+            }
+            val refreshed = currentCache.refresh(pathsForTagCounts, tagChange, 0) { paths ->
                 VideoTagStore.getTagCountsForVideoPaths(context, paths)
             }
+            refreshed to countUntaggedVideosByFolder(currentFolderVideos, refreshed.counts)
         }
+        tagCountCache = updatedCache
+        untaggedFolderCounts = updatedFolderCounts
     }
 
     LaunchedEffect(deletedVideoPath) {
@@ -1804,6 +1907,8 @@ fun FolderScreen(
                                                 isPlayerOverlayVisible = isPlayerOverlayVisible,
                                                 selectedItems = selectedItems,
                                                 showQuickTagAction = showUntaggedOnly && !isMoveMode,
+                                                showUntaggedOnly = showUntaggedOnly,
+                                                untaggedFolderCounts = untaggedFolderCounts,
                                                 showThumbnails = true,
                                                 showDurations = showDurations,
                                                 showFileSizes = showFileSizes,
@@ -1845,6 +1950,8 @@ private fun MediaRow(
     isPlayerOverlayVisible: Boolean,
     selectedItems: MutableList<String>,
     showQuickTagAction: Boolean,
+    showUntaggedOnly: Boolean,
+    untaggedFolderCounts: Map<String, UntaggedFolderCount>,
     showThumbnails: Boolean,
     showDurations: Boolean,
     showFileSizes: Boolean,
@@ -1870,6 +1977,8 @@ private fun MediaRow(
                 isBeingMoved = isMoveMode && item.path in itemsToMove,
                 shouldRevealAnimate = item.path in privateFolderRevealPaths,
                 showQuickTagAction = showQuickTagAction,
+                showUntaggedOnly = showUntaggedOnly,
+                untaggedFolderCount = untaggedFolderCounts[item.path],
                 showThumbnails = showThumbnails,
                 showDurations = showDurations,
                 showFileSizes = showFileSizes,
@@ -2029,6 +2138,8 @@ private fun MediaCard(
     isBeingMoved: Boolean = false,
     shouldRevealAnimate: Boolean = false,
     showQuickTagAction: Boolean,
+    showUntaggedOnly: Boolean,
+    untaggedFolderCount: UntaggedFolderCount?,
     showThumbnails: Boolean,
     showDurations: Boolean,
     showFileSizes: Boolean,
@@ -2219,7 +2330,7 @@ private fun MediaCard(
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
             if (item.isFolder) {
-                FolderContent(item)
+                FolderContent(item, showUntaggedOnly, untaggedFolderCount)
             } else {
                 VideoContent(
                     item = item,
@@ -2248,12 +2359,14 @@ private fun MediaCard(
 
 // SIMPLIFICADO - Conteúdo da pasta
 @Composable
-private fun FolderContent(item: MediaItem) {
+private fun FolderContent(item: MediaItem, showUntaggedOnly: Boolean, untaggedCount: UntaggedFolderCount?) {
     val isSecure = item.name.startsWith(".") || item.isInsidePrivateFolder
     val isLocked = FolderLockManager.isLocked(item.path)
     val pinnedSubtitle = remember(item.path, item.showPinnedPathHint) {
         if (item.showPinnedPathHint) PinnedFoldersStore.resolveSubtitle(item.path) else null
     }
+    val videoCount = if (showUntaggedOnly) untaggedCount?.videos ?: 0 else item.videoCount
+    val subfolderCount = if (showUntaggedOnly) untaggedCount?.subfolders ?: 0 else item.subfolderCount
 
     Column(
         modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.1f)),
@@ -2340,13 +2453,14 @@ private fun FolderContent(item: MediaItem) {
                     .basicMarquee(iterations = Int.MAX_VALUE)
                     .padding(horizontal = 8.dp, vertical = 2.dp)
             )
-        } else if (item.videoCount > 0 || item.subfolderCount > 0) {
+        }
+        if ((showUntaggedOnly || pinnedSubtitle == null) && (videoCount > 0 || subfolderCount > 0)) {
             Row(
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.padding(bottom = 6.dp)
             ) {
-                if (item.videoCount > 0) {
+                if (videoCount > 0) {
                     Icon(
                         Icons.Default.PlayArrow,
                         contentDescription = null,
@@ -2355,12 +2469,12 @@ private fun FolderContent(item: MediaItem) {
                     )
                     Spacer(Modifier.width(2.dp))
                     Text(
-                        "${item.videoCount}",
+                        "$videoCount",
                         style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
                     )
                 }
-                if (item.videoCount > 0 && item.subfolderCount > 0) {
+                if (videoCount > 0 && subfolderCount > 0) {
                     Spacer(Modifier.width(5.dp))
                     Text(
                         "·",
@@ -2369,7 +2483,7 @@ private fun FolderContent(item: MediaItem) {
                     )
                     Spacer(Modifier.width(5.dp))
                 }
-                if (item.subfolderCount > 0) {
+                if (subfolderCount > 0) {
                     Icon(
                         Icons.Default.Folder,
                         contentDescription = null,
@@ -2378,7 +2492,7 @@ private fun FolderContent(item: MediaItem) {
                     )
                     Spacer(Modifier.width(2.dp))
                     Text(
-                        "${item.subfolderCount}",
+                        "$subfolderCount",
                         style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
                     )

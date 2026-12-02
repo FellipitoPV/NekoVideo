@@ -220,16 +220,18 @@
     <string name="changelog_latest_title">Neu in v%1$s</string>
     <string name="changelog_rotation_title">Neue Ausrichtungsmodi</string>
     <string name="changelog_rotation_desc">Tippe im Player auf die Schaltfläche für die Ausrichtung, um zwischen diesen Modi zu wechseln. Deine Auswahl wird gespeichert:</string>
-    <string name="changelog_tags_preview_title">Vollständige Vorschau in Tags</string>
-    <string name="changelog_tags_preview_description">Die Vorschau spielt <b>das ganze Video mit Ton</b>, ohne andere Audiowiedergaben zu pausieren. Nutze die Zeitleiste zum Springen und die Tontaste zum Stummschalten; <i>die Auswahl wird gespeichert.</i> Das Layout passt sich dem Video an, bleibt am Ende geöffnet und zeigt Name und Schließen nahe den Tags.</string>
-    <string name="changelog_embedded_covers_title">Eingebettete Video-Cover</string>
-    <string name="changelog_embedded_covers_description">Vorschaubilder nutzen vorhandene <b>eingebettete Video-Cover</b>, auch bei <annotation emphasis="primary">MKV</annotation>-Dateien. Ohne Cover erstellt die App wie bisher ein Vorschaubild.</string>
-    <string name="changelog_folder_visibility_title">Mehr Kontrolle über Ordner</string>
-    <string name="changelog_folder_visibility_description">Unter Anzeige schließt <annotation emphasis="primary">Alle Ordner anzeigen</annotation> auch normale Ordner ohne Videos auf der Startseite und in Unterordnern ein. Mit dieser Option und sichtbaren privaten Ordnern erscheinen auch leere Ordner mit einem Punkt am Namensanfang.</string>
-    <string name="changelog_nomedia_folders_title">Ordner mit .nomedia</string>
-    <string name="changelog_nomedia_folders_description">Finde Ordner mit <annotation emphasis="primary">.nomedia</annotation>, ohne Alle Ordner anzeigen einzuschalten. Die untergeordnete Option kann die Authentifizierung privater Ordner verlangen und ist <b>standardmäßig aktiviert</b>. Tatsächlich geschützte Ordner behalten ihren eigenen Schutz.</string>
-    <string name="changelog_navigation_dialogs_title">Navigation und Dialoge</string>
-    <string name="changelog_navigation_dialogs_description">Panels lassen sich <b>nur durch Ziehen am oberen Griff</b> schließen; weiteres Scrollen schließt den Dialog nicht. Normale von der App erstellte Ordner verwenden in der Verschiebeauswahl das blaue Standardsymbol. Anzeigeoptionen sind bündig ausgerichtet.</string>
+    <string name="changelog_tag_folder_filter_title">Videos ohne Tags finden</string>
+    <string name="changelog_tag_folder_filter_description">Im Sortiermenü zählt <annotation emphasis="primary">Ohne Tags</annotation> die Videos ohne Tags pro Ordner und die Unterordner, die solche Videos enthalten. Über die <b>Schaltfläche am Video</b> kannst du direkt Tags hinzufügen.</string>
+    <string name="changelog_tag_preview_controls_title">Mehr Kontrolle in der Tag-Vorschau</string>
+    <string name="changelog_tag_preview_controls_description">Pausiere die Vorschau und setze sie <b>an derselben Stelle</b> fort. Sie passt sich dem Videoformat und dem verfügbaren Platz an, <i>auch im Querformat</i>.</string>
+    <string name="changelog_open_shared_video_title">Videos aus anderen Apps öffnen</string>
+    <string name="changelog_open_shared_video_description">NekoVideo erscheint in mehr <annotation emphasis="primary">Öffnen mit</annotation>-Menüs und unterstützt direkte Videolinks sowie einzeln geteilte Videos. Langsame Links haben mehr Zeit zum Laden. Wenn die Quelle nicht lädt, tippe auf <annotation emphasis="primary">Erneut versuchen</annotation>.</string>
+    <string name="changelog_cast_resume_and_pip_title">Wiedergabe mit Cast fortsetzen und automatischer PiP</string>
+    <string name="changelog_cast_resume_and_pip_description"><annotation emphasis="primary">Weiterschauen</annotation> setzt die Wiedergabe mit Cast an der <b>gespeicherten Position</b> fort, auch wenn der Empfänger länger lädt. Der automatische Bild-in-Bild-Modus bleibt bei pausierter Wiedergabe oder einer Cast-Verbindung aus.</string>
+    <string name="changelog_adaptive_track_dialog_title">Flexible Auswahl für Audio und Untertitel</string>
+    <string name="changelog_adaptive_track_dialog_description">Der Dialog für <b>Audio und Untertitel</b> passt sich dem verfügbaren Platz an und lässt lange Listen scrollen. <i>Im Querformat</i> stehen die Untertiteleinstellungen neben der Liste, wenn genug Platz da ist.</string>
+    <string name="changelog_long_video_duration_title">Stunden in der Videodauer</string>
+    <string name="changelog_long_video_duration_description">Videos ab einer Stunde zeigen <b>Stunden, Minuten und Sekunden</b> an, zum Beispiel <annotation emphasis="primary">3:13:42</annotation>. Kürzere Videos zeigen weiterhin Minuten und Sekunden an.</string>
     <string name="changelog_pinned_folders_title">Schnellere private Ordner</string>
     <string name="changelog_pinned_folders_desc">Ein Problem wurde behoben, das beim schnellen Wechseln zwischen Videos in privaten Ordnern zu Rucklern führen konnte.</string>
     <string name="changelog_continue_watching_title">Optimierte Vorschaubilder</string>

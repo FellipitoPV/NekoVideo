@@ -222,16 +222,18 @@
     <string name="changelog_latest_title">What\'s new in v%1$s</string>
     <string name="changelog_rotation_title">New rotation modes</string>
     <string name="changelog_rotation_desc">Tap the rotation button in the player to switch between these modes. Your choice is saved:</string>
-    <string name="changelog_tags_preview_title">Full video previews in Tags</string>
-    <string name="changelog_tags_preview_description">Previews play <b>the full video with sound</b> without pausing other audio. Seek with the timeline and mute with the sound button; <i>your choice is saved.</i> The layout adapts to the video, stays open at the end and keeps the name and Close button near the tags.</string>
-    <string name="changelog_embedded_covers_title">Embedded video covers</string>
-    <string name="changelog_embedded_covers_description">Thumbnails use an <b>embedded video cover</b> when available, including <annotation emphasis="primary">MKV</annotation> files. If no cover is available, the app generates a thumbnail as before.</string>
-    <string name="changelog_folder_visibility_title">More control over folders</string>
-    <string name="changelog_folder_visibility_description">In Display, <annotation emphasis="primary">Show all folders</annotation> includes ordinary folders without videos on the home screen and in subfolders. With this option enabled and private folders visible, empty dot-prefixed folders also appear.</string>
-    <string name="changelog_nomedia_folders_title">Folders with .nomedia</string>
-    <string name="changelog_nomedia_folders_description">Discover folders with <annotation emphasis="primary">.nomedia</annotation> without enabling Show all folders. Its child option can require private folder authentication and is <b>enabled by default</b>. Genuinely protected folders retain their own protection.</string>
-    <string name="changelog_navigation_dialogs_title">Navigation and dialogs</string>
-    <string name="changelog_navigation_dialogs_description">Bottom sheets dismiss by dragging <b>only from the top handle</b>; continuing to scroll the list does not close the dialog. Ordinary app-created folders use the standard blue icon in the Move picker. Display options are aligned.</string>
+    <string name="changelog_tag_folder_filter_title">Find untagged videos</string>
+    <string name="changelog_tag_folder_filter_description">In the sort menu, <annotation emphasis="primary">No tags</annotation> counts untagged videos in each folder and the subfolders that still contain them. Use the <b>shortcut on a video</b> to add tags right there.</string>
+    <string name="changelog_tag_preview_controls_title">More control in the tags preview</string>
+    <string name="changelog_tag_preview_controls_description">Pause and resume the preview <b>where you left off</b>. It adapts to the video shape and available space, <i>including in landscape</i>.</string>
+    <string name="changelog_open_shared_video_title">Open videos from other apps</string>
+    <string name="changelog_open_shared_video_description">NekoVideo appears in more <annotation emphasis="primary">Open with</annotation> menus and accepts direct video links and shared single videos. Slow links have more time to load. If the source fails, tap <annotation emphasis="primary">Try again</annotation>.</string>
+    <string name="changelog_cast_resume_and_pip_title">Resume on Cast and automatic PiP</string>
+    <string name="changelog_cast_resume_and_pip_description"><annotation emphasis="primary">Continue Watching</annotation> resumes from the <b>saved position</b> on Cast, even if the receiver takes a while to load. Automatic Picture-in-Picture stays off while playback is paused or Cast is connected.</string>
+    <string name="changelog_adaptive_track_dialog_title">Track picker adapts to your screen</string>
+    <string name="changelog_adaptive_track_dialog_description">The <b>audio and subtitles</b> dialog adapts to the available space and lets you scroll through long lists. <i>In landscape</i>, subtitle controls appear next to the list when there is room.</string>
+    <string name="changelog_long_video_duration_title">See hours in video durations</string>
+    <string name="changelog_long_video_duration_description">Videos of one hour or longer show <b>hours, minutes, and seconds</b>, such as <annotation emphasis="primary">3:13:42</annotation>. Shorter videos still show minutes and seconds.</string>
     <string name="changelog_pinned_folders_title">Faster private folders</string>
     <string name="changelog_pinned_folders_desc">Fixed an issue that could cause stutters when quickly switching between videos in private folders.</string>
     <string name="changelog_continue_watching_title">Optimized thumbnails</string>

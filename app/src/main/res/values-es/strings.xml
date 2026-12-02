@@ -222,16 +222,18 @@
     <string name="changelog_latest_title">Novedades de v%1$s</string>
     <string name="changelog_rotation_title">Nuevos modos de rotación</string>
     <string name="changelog_rotation_desc">Toca el botón de rotación del reproductor para cambiar entre estos modos. Tu elección se guarda:</string>
-    <string name="changelog_tags_preview_title">Vista previa completa en Tags</string>
-    <string name="changelog_tags_preview_description">La vista previa reproduce <b>el vídeo completo con sonido</b> sin pausar otros audios. Usa la timeline para navegar y el botón de sonido para silenciar; <i>se guarda tu elección.</i> El diseño se adapta al vídeo, permanece abierto al terminar y mantiene el nombre y Cerrar cerca de Tags.</string>
-    <string name="changelog_embedded_covers_title">Portadas incorporadas</string>
-    <string name="changelog_embedded_covers_description">Las miniaturas aprovechan la <b>portada incorporada</b> al vídeo cuando está disponible, incluidos los archivos <annotation emphasis="primary">MKV</annotation>. Si no hay portada, la aplicación sigue generando la miniatura normalmente.</string>
-    <string name="changelog_folder_visibility_title">Más control de las carpetas</string>
-    <string name="changelog_folder_visibility_description">En Visualización, <annotation emphasis="primary">Mostrar todas las carpetas</annotation> incluye carpetas comunes sin vídeos en el inicio y las subcarpetas. Con esta opción y las carpetas privadas visibles, también aparecen las carpetas vacías cuyo nombre empieza por un punto.</string>
-    <string name="changelog_nomedia_folders_title">Carpetas con .nomedia</string>
-    <string name="changelog_nomedia_folders_description">Descubre carpetas con <annotation emphasis="primary">.nomedia</annotation> sin activar Mostrar todas las carpetas. La opción secundaria permite exigir autenticación de carpetas privadas y está <b>activada por defecto</b>. Las carpetas realmente protegidas conservan su protección.</string>
-    <string name="changelog_navigation_dialogs_title">Navegación y diálogos</string>
-    <string name="changelog_navigation_dialogs_description">Los paneles se cierran al arrastrar <b>únicamente desde el tirador superior</b>; seguir desplazando la lista no cierra el diálogo. Las carpetas comunes creadas por la aplicación usan el icono azul estándar en Mover. Las opciones de visualización están alineadas.</string>
+    <string name="changelog_tag_folder_filter_title">Encuentra videos sin tags</string>
+    <string name="changelog_tag_folder_filter_description">En el menú de ordenación, <annotation emphasis="primary">Sin tags</annotation> cuenta los videos sin tags de cada carpeta y las subcarpetas que aún los contienen. Usa el <b>acceso directo del video</b> para añadir tags desde la carpeta.</string>
+    <string name="changelog_tag_preview_controls_title">Más control en la vista previa de tags</string>
+    <string name="changelog_tag_preview_controls_description">Pausa y reanuda la vista previa <b>desde donde la dejaste</b>. Se adapta al formato del video y al espacio disponible, <i>también en horizontal</i>.</string>
+    <string name="changelog_open_shared_video_title">Abre videos de otras apps</string>
+    <string name="changelog_open_shared_video_description">NekoVideo aparece en más menús de <annotation emphasis="primary">Abrir con</annotation> y acepta enlaces directos a videos y videos individuales compartidos. Los enlaces lentos tienen más tiempo para cargar. Si la fuente falla, toca <annotation emphasis="primary">Volver a intentar</annotation>.</string>
+    <string name="changelog_cast_resume_and_pip_title">Reanudación con Cast y PiP automático</string>
+    <string name="changelog_cast_resume_and_pip_description"><annotation emphasis="primary">Continuar viendo</annotation> reanuda el video en Cast desde la <b>posición guardada</b>, aunque el receptor tarde en cargar. El modo Picture-in-Picture automático queda desactivado mientras el video está en pausa o Cast está conectado.</string>
+    <string name="changelog_adaptive_track_dialog_title">Selector de pistas adaptable</string>
+    <string name="changelog_adaptive_track_dialog_description">El diálogo de <b>audio y subtítulos</b> se adapta al espacio disponible y permite desplazarse por listas largas. <i>En horizontal</i>, los controles de subtítulos aparecen al lado de la lista si hay espacio.</string>
+    <string name="changelog_long_video_duration_title">Duración de video con horas</string>
+    <string name="changelog_long_video_duration_description">Los videos de una hora o más muestran <b>horas, minutos y segundos</b>, como <annotation emphasis="primary">3:13:42</annotation>. Los videos más cortos siguen mostrando minutos y segundos.</string>
     <string name="changelog_pinned_folders_title">Carpetas privadas más rápidas</string>
     <string name="changelog_pinned_folders_desc">Se corrigió un problema que podía causar bloqueos al cambiar rápidamente entre videos de carpetas privadas.</string>
     <string name="changelog_continue_watching_title">Miniaturas optimizadas</string>

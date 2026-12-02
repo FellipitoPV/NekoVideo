@@ -220,16 +220,18 @@
     <string name="changelog_latest_title">Nouveautés de la v%1$s</string>
     <string name="changelog_rotation_title">Nouveaux modes de rotation</string>
     <string name="changelog_rotation_desc">Touchez le bouton de rotation du lecteur pour choisir un de ces modes. Votre choix est enregistré :</string>
-    <string name="changelog_tags_preview_title">Aperçu complet dans Tags</string>
-    <string name="changelog_tags_preview_description">Les aperçus lisent <b>la vidéo entière avec son</b> sans interrompre les autres audios. Utilisez la timeline pour naviguer et le bouton audio pour couper le son ; <i>ce choix est mémorisé.</i> La mise en page suit le format de la vidéo, reste ouverte à la fin et garde le nom et Fermer près des tags.</string>
-    <string name="changelog_embedded_covers_title">Pochettes vidéo intégrées</string>
-    <string name="changelog_embedded_covers_description">Les miniatures utilisent la <b>pochette intégrée</b> à la vidéo lorsqu’elle est disponible, y compris pour les fichiers <annotation emphasis="primary">MKV</annotation>. Sans pochette, l’application génère une miniature comme auparavant.</string>
-    <string name="changelog_folder_visibility_title">Plus de contrôle sur les dossiers</string>
-    <string name="changelog_folder_visibility_description">Dans Affichage, <annotation emphasis="primary">Afficher tous les dossiers</annotation> inclut les dossiers ordinaires sans vidéo sur l’accueil et dans les sous-dossiers. Avec cette option et les dossiers privés visibles, les dossiers vides dont le nom commence par un point apparaissent aussi.</string>
-    <string name="changelog_nomedia_folders_title">Dossiers avec .nomedia</string>
-    <string name="changelog_nomedia_folders_description">Découvrez les dossiers avec <annotation emphasis="primary">.nomedia</annotation> sans activer Afficher tous les dossiers. L’option secondaire peut exiger l’authentification des dossiers privés et est <b>activée par défaut</b>. Les dossiers réellement protégés conservent leur protection.</string>
-    <string name="changelog_navigation_dialogs_title">Navigation et dialogues</string>
-    <string name="changelog_navigation_dialogs_description">Les panneaux se ferment par glissement <b>uniquement depuis la poignée supérieure</b> ; poursuivre le défilement ne ferme pas le dialogue. Les dossiers ordinaires créés par l’application utilisent l’icône bleue standard dans Déplacer. Les options d’affichage sont alignées.</string>
+    <string name="changelog_tag_folder_filter_title">Trouvez les vidéos sans tags</string>
+    <string name="changelog_tag_folder_filter_description">Dans le menu de tri, <annotation emphasis="primary">Sans tags</annotation> compte les vidéos sans tags de chaque dossier et les sous-dossiers qui en contiennent. Le <b>raccourci sur la vidéo</b> permet d’ajouter des tags directement.</string>
+    <string name="changelog_tag_preview_controls_title">Plus de contrôle dans l’aperçu des tags</string>
+    <string name="changelog_tag_preview_controls_description">Mettez l’aperçu en pause et reprenez <b>là où vous en étiez</b>. Il s’adapte au format de la vidéo et à l’espace disponible, <i>y compris en mode paysage</i>.</string>
+    <string name="changelog_open_shared_video_title">Ouvrez des vidéos d’autres applications</string>
+    <string name="changelog_open_shared_video_description">NekoVideo apparaît dans davantage de menus <annotation emphasis="primary">Ouvrir avec</annotation> et accepte les liens vidéo directs ainsi que les vidéos partagées individuellement. Les liens lents ont plus de temps pour charger. Si la source échoue, touchez <annotation emphasis="primary">Réessayer</annotation>.</string>
+    <string name="changelog_cast_resume_and_pip_title">Reprise avec Cast et PiP automatique</string>
+    <string name="changelog_cast_resume_and_pip_description">Avec Cast, <annotation emphasis="primary">Continuer à regarder</annotation> reprend la lecture à la <b>position enregistrée</b>, même si le récepteur met du temps à charger. Le Picture-in-Picture automatique reste désactivé pendant une pause ou lorsque Cast est connecté.</string>
+    <string name="changelog_adaptive_track_dialog_title">Choix des pistes adapté à l’écran</string>
+    <string name="changelog_adaptive_track_dialog_description">Le sélecteur <b>audio et sous-titres</b> s’adapte à l’espace disponible et permet de faire défiler les longues listes. <i>En mode paysage</i>, les réglages des sous-titres s’affichent à côté de la liste si la place le permet.</string>
+    <string name="changelog_long_video_duration_title">Durées vidéo avec les heures</string>
+    <string name="changelog_long_video_duration_description">Les vidéos d’au moins une heure affichent les <b>heures, minutes et secondes</b>, par exemple <annotation emphasis="primary">3:13:42</annotation>. Les vidéos plus courtes restent en minutes et secondes.</string>
     <string name="changelog_pinned_folders_title">Dossiers privés plus rapides</string>
     <string name="changelog_pinned_folders_desc">Correction d\'un problème pouvant provoquer des blocages lors du passage rapide entre des vidéos de dossiers privés.</string>
     <string name="changelog_continue_watching_title">Miniatures optimisées</string>

@@ -220,16 +220,18 @@
     <string name="changelog_latest_title">v%1$s में नया</string>
     <string name="changelog_rotation_title">नए रोटेशन मोड</string>
     <string name="changelog_rotation_desc">इन मोड के बीच बदलने के लिए प्लेयर में रोटेशन बटन दबाएँ। आपका चुना हुआ मोड सहेजा जाता है:</string>
-    <string name="changelog_tags_preview_title">Tags में पूरे वीडियो का प्रीव्यू</string>
-    <string name="changelog_tags_preview_description">प्रीव्यू दूसरे ऑडियो को रोके बिना <b>पूरा वीडियो आवाज़ के साथ</b> चलाता है। टाइमलाइन से आगे-पीछे जाएँ और ऑडियो बटन से म्यूट करें; <i>आपकी पसंद याद रखी जाती है।</i> लेआउट वीडियो के अनुसार ढलता है, अंत में खुला रहता है और नाम व बंद करें बटन Tags के पास रखता है।</string>
-    <string name="changelog_embedded_covers_title">वीडियो में एम्बेडेड कवर</string>
-    <string name="changelog_embedded_covers_description">उपलब्ध होने पर थंबनेल वीडियो के <b>एम्बेडेड कवर</b> का उपयोग करते हैं, जिसमें <annotation emphasis="primary">MKV</annotation> फ़ाइलें भी शामिल हैं। कवर न होने पर ऐप पहले की तरह थंबनेल बनाता है।</string>
-    <string name="changelog_folder_visibility_title">फ़ोल्डर दृश्यता पर अधिक नियंत्रण</string>
-    <string name="changelog_folder_visibility_description">डिस्प्ले में <annotation emphasis="primary">सभी फ़ोल्डर दिखाएँ</annotation> चालू करने पर होम स्क्रीन और सबफ़ोल्डर में वीडियो रहित सामान्य फ़ोल्डर दिखते हैं। इस विकल्प और निजी फ़ोल्डर दृश्यता के साथ बिंदु से शुरू होने वाले खाली फ़ोल्डर भी दिखते हैं।</string>
-    <string name="changelog_nomedia_folders_title">.nomedia वाले फ़ोल्डर</string>
-    <string name="changelog_nomedia_folders_description">सभी फ़ोल्डर दिखाएँ चालू किए बिना <annotation emphasis="primary">.nomedia</annotation> वाले फ़ोल्डर खोजें। इसके उपविकल्प से निजी फ़ोल्डर का प्रमाणीकरण आवश्यक किया जा सकता है और यह <b>डिफ़ॉल्ट रूप से चालू</b> है। सुरक्षित फ़ोल्डर अपनी सुरक्षा बनाए रखते हैं।</string>
-    <string name="changelog_navigation_dialogs_title">नेविगेशन और डायलॉग</string>
-    <string name="changelog_navigation_dialogs_description">पैनल <b>केवल ऊपर के हैंडल से</b> खींचने पर बंद होते हैं; सूची को आगे स्क्रॉल करने से डायलॉग बंद नहीं होता। मूव चयन में ऐप से बने सामान्य फ़ोल्डर मानक नीले आइकन का उपयोग करते हैं। डिस्प्ले विकल्प एक सीध में हैं।</string>
+    <string name="changelog_tag_folder_filter_title">बिना टैग वाले वीडियो ढूँढें</string>
+    <string name="changelog_tag_folder_filter_description">क्रम बदलने वाले मेन्यू में <annotation emphasis="primary">बिना टैग</annotation> से हर फ़ोल्डर में बिना टैग वाले वीडियो और ऐसे वीडियो वाले सबफ़ोल्डर की गिनती दिखती है। वहीं टैग जोड़ने के लिए <b>वीडियो पर दिए गए शॉर्टकट</b> का इस्तेमाल करें।</string>
+    <string name="changelog_tag_preview_controls_title">टैग के प्रीव्यू में नए कंट्रोल</string>
+    <string name="changelog_tag_preview_controls_description">प्रीव्यू रोकें और <b>उसी जगह से</b> फिर चलाएँ। यह वीडियो के आकार और उपलब्ध जगह के हिसाब से ढल जाता है, <i>लैंडस्केप मोड में भी</i>।</string>
+    <string name="changelog_open_shared_video_title">दूसरे ऐप्स के वीडियो खोलें</string>
+    <string name="changelog_open_shared_video_description">NekoVideo अब ज़्यादा <annotation emphasis="primary">इनसे खोलें</annotation> मेन्यू में दिखता है और सीधे वीडियो लिंक या अलग से शेयर किए गए वीडियो खोलता है। धीमे लिंक को लोड होने के लिए ज़्यादा समय मिलता है। स्रोत में समस्या हो तो <annotation emphasis="primary">फिर से कोशिश करें</annotation> पर टैप करें।</string>
+    <string name="changelog_cast_resume_and_pip_title">Cast पर वहीं से देखें और ऑटो PiP</string>
+    <string name="changelog_cast_resume_and_pip_description"><annotation emphasis="primary">देखना जारी रखें</annotation> Cast पर <b>सेव की गई जगह</b> से वीडियो चलाता है, भले ही रिसीवर को लोड होने में समय लगे। वीडियो रुका हो या Cast कनेक्ट हो, तो Picture-in-Picture अपने आप चालू नहीं होगा।</string>
+    <string name="changelog_adaptive_track_dialog_title">स्क्रीन के हिसाब से ट्रैक चुनें</string>
+    <string name="changelog_adaptive_track_dialog_description"><b>ऑडियो और सबटाइटल</b> चुनने वाला डायलॉग उपलब्ध जगह के हिसाब से ढलता है और लंबी सूचियों में स्क्रॉल करने देता है। <i>लैंडस्केप मोड में</i> जगह होने पर सबटाइटल की सेटिंग सूची के बगल में दिखती हैं।</string>
+    <string name="changelog_long_video_duration_title">वीडियो की अवधि में घंटे</string>
+    <string name="changelog_long_video_duration_description">एक घंटे या उससे लंबे वीडियो की अवधि <b>घंटे, मिनट और सेकंड</b> में दिखती है, जैसे <annotation emphasis="primary">3:13:42</annotation>। छोटे वीडियो में अब भी मिनट और सेकंड दिखते हैं।</string>
     <string name="changelog_pinned_folders_title">तेज़ private folders</string>
     <string name="changelog_pinned_folders_desc">Private folders में videos को जल्दी-जल्दी बदलने पर होने वाली रुकावट की समस्या ठीक की गई।</string>
     <string name="changelog_continue_watching_title">Optimized thumbnails</string>

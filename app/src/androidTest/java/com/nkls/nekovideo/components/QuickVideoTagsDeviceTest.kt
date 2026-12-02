@@ -169,4 +169,47 @@ class QuickVideoTagsDeviceTest {
         compose.runOnIdle { moving.value = false }
         compose.onNodeWithContentDescription(editDescription(beta)).assertIsDisplayed()
     }
+
+    @Test fun untaggedFilterUpdatesFolderCountsForNestedVideosAndTagEdits() {
+        val folder = File(root, "Collection").apply { check(mkdir()) }
+        val direct = listOf(video(folder, "First.mp4"), video(folder, "Second.mp4"))
+        val directTagged = video(folder, "AlreadyTagged.mp4")
+        val mixed = video(File(folder, "Mixed").apply { check(mkdir()) }, "Mixed.mp4")
+        val deep = File(folder, "Nested/Deep").apply { check(mkdirs()) }
+        val nested = listOf(video(deep, "FirstDeep.mp4"), video(deep, "SecondDeep.mp4"))
+        val childTagged = video(File(folder, "TaggedOnly").apply { check(mkdir()) }, "ChildTagged.mp4")
+        fun tagVideos(vararg files: File) = runBlocking {
+            VideoTagStore.addTagsToVideos(context, files.map { it.path }, setOf(tag.id))
+        }
+        tagVideos(directTagged, childTagged)
+        runBlocking { FolderVideoScanner.reconcileFolderEntry(context, root.path) }
+
+        compose.setContent { MaterialTheme {
+            FolderScreen(root.path, { _, _, _ -> }, selectedItems = mutableStateListOf(),
+                onSelectionChange = {}, renameTrigger = 0)
+        } }
+
+        fun waitForCounts(vararg expected: String) {
+            compose.waitUntil(10_000) {
+                val card = compose.onAllNodes(hasText(folder.name) and hasClickAction())
+                    .fetchSemanticsNodes().singleOrNull() ?: return@waitUntil false
+                card.config[SemanticsProperties.Text].map { it.text }.filter { it.toIntOrNull() != null } ==
+                    expected.toList()
+            }
+        }
+
+        waitForCounts("3", "3")
+        toggleUntaggedFilter()
+        waitForCounts("2", "2")
+        tagVideos(direct.first())
+        waitForCounts("1", "2")
+        tagVideos(*nested.toTypedArray())
+        waitForCounts("1", "1")
+        tagVideos(direct.last())
+        waitForCounts("1")
+        tagVideos(mixed)
+        waitForCounts()
+        toggleUntaggedFilter()
+        waitForCounts("3", "3")
+    }
 }

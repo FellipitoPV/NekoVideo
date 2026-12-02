@@ -220,16 +220,18 @@
     <string name="changelog_latest_title">Что нового в v%1$s</string>
     <string name="changelog_rotation_title">Новые режимы поворота</string>
     <string name="changelog_rotation_desc">Нажмите кнопку поворота в плеере, чтобы переключаться между этими режимами. Выбранный режим сохраняется:</string>
-    <string name="changelog_tags_preview_title">Полный предпросмотр в Tags</string>
-    <string name="changelog_tags_preview_description">Предпросмотр воспроизводит <b>видео целиком со звуком</b>, не прерывая другой звук. Перематывайте по шкале и отключайте звук кнопкой; <i>выбор сохраняется.</i> Вид подстраивается под формат видео, остаётся открытым в конце, а название и кнопка закрытия находятся рядом с тегами.</string>
-    <string name="changelog_embedded_covers_title">Встроенные обложки видео</string>
-    <string name="changelog_embedded_covers_description">Миниатюры используют <b>встроенную обложку</b> видео, если она доступна, в том числе в файлах <annotation emphasis="primary">MKV</annotation>. Если обложки нет, приложение создаёт миниатюру как раньше.</string>
-    <string name="changelog_folder_visibility_title">Больше настроек видимости папок</string>
-    <string name="changelog_folder_visibility_description">В разделе отображения параметр <annotation emphasis="primary">показа всех папок</annotation> добавляет обычные папки без видео на главный экран и в подпапки. Если также видны приватные папки, показываются и пустые папки с точкой в начале имени.</string>
-    <string name="changelog_nomedia_folders_title">Папки с .nomedia</string>
-    <string name="changelog_nomedia_folders_description">Находите папки с <annotation emphasis="primary">.nomedia</annotation> без включения показа всех папок. Вложенная настройка позволяет требовать аутентификацию приватных папок и <b>включена по умолчанию</b>. Защищённые папки сохраняют собственную защиту.</string>
-    <string name="changelog_navigation_dialogs_title">Навигация и диалоги</string>
-    <string name="changelog_navigation_dialogs_description">Панели закрываются перетаскиванием <b>только за верхний ползунок</b>; дальнейшая прокрутка списка не закрывает диалог. Обычные папки, созданные приложением, используют стандартный синий значок при перемещении. Настройки отображения выровнены.</string>
+    <string name="changelog_tag_folder_filter_title">Поиск видео без тегов</string>
+    <string name="changelog_tag_folder_filter_description">В меню сортировки фильтр <annotation emphasis="primary">Без тегов</annotation> показывает число видео без тегов в каждой папке и число вложенных папок с такими видео. Добавляйте теги прямо из папки <b>кнопкой на карточке видео</b>.</string>
+    <string name="changelog_tag_preview_controls_title">Управление предпросмотром в тегах</string>
+    <string name="changelog_tag_preview_controls_description">Ставьте предпросмотр на паузу и продолжайте <b>с того же места</b>. Он подстраивается под формат видео и размер экрана, <i>в том числе в альбомной ориентации</i>.</string>
+    <string name="changelog_open_shared_video_title">Открывайте видео из других приложений</string>
+    <string name="changelog_open_shared_video_description">NekoVideo появляется в большем числе меню <annotation emphasis="primary">Открыть с помощью</annotation> и принимает прямые ссылки на видео и отдельные видео, которыми делятся другие приложения. Медленным ссылкам даётся больше времени на загрузку. Если источник недоступен, нажмите <annotation emphasis="primary">Повторить</annotation>.</string>
+    <string name="changelog_cast_resume_and_pip_title">Продолжение через Cast и автоматический PiP</string>
+    <string name="changelog_cast_resume_and_pip_description"><annotation emphasis="primary">Продолжить просмотр</annotation> возобновляет воспроизведение через Cast с <b>сохранённой позиции</b>, даже если приёмник долго загружается. Режим «картинка в картинке» не включается автоматически на паузе или при подключении к Cast.</string>
+    <string name="changelog_adaptive_track_dialog_title">Удобный выбор дорожек</string>
+    <string name="changelog_adaptive_track_dialog_description">Диалог выбора <b>аудио и субтитров</b> подстраивается под размер экрана и позволяет прокручивать длинные списки. <i>В альбомной ориентации</i> настройки субтитров располагаются рядом со списком, если хватает места.</string>
+    <string name="changelog_long_video_duration_title">Часы в длительности видео</string>
+    <string name="changelog_long_video_duration_description">Для видео длительностью не менее часа отображаются <b>часы, минуты и секунды</b>, например <annotation emphasis="primary">3:13:42</annotation>. Для более коротких видео по-прежнему отображаются минуты и секунды.</string>
     <string name="changelog_pinned_folders_title">Быстрее приватные папки</string>
     <string name="changelog_pinned_folders_desc">Исправлена проблема, из-за которой могли появляться зависания при быстром переключении видео в приватных папках.</string>
     <string name="changelog_continue_watching_title">Оптимизированные миниатюры</string>

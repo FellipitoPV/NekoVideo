@@ -38,11 +38,11 @@ The app focuses on local playback, folder-based organization, private folders, t
 - Discovers folders containing `.nomedia` independently of showing all folders, with optional private-folder authentication enabled by default
 - Lets you search items inside the current folder
 - Supports alphabetical sorting by name (numbers are treated as text), date, and file size, and remembers the selected order
-- Can show video duration and file size in the grid/list
+- Can show video duration and file size in the grid/list, with hours shown for videos of one hour or longer
 - Allows pinning up to 10 folders for quick access from the home screen
 - Allows creating folders, renaming items, moving items, deleting items, and sharing videos
 - Reuses loaded lists after file operations instead of rechecking unchanged videos; privacy changes update the view as each operation completes
-- Supports opening videos from other apps via `VIEW` and `SEND_MULTIPLE` intents
+- Opens supported video files and direct video links from other apps and accepts individual videos or playlists through Android sharing
 
 ### Playback
 
@@ -57,7 +57,7 @@ The app focuses on local playback, folder-based organization, private folders, t
 - Sleep timer that pauses playback after a chosen duration
 - Keep screen on during playback
 - Pinch-to-zoom during playback, with panning while zoomed and a quick reset to 100%
-- Audio track and subtitle track selection
+- Audio and subtitle track selection in a dialog that adapts to landscape and long track lists
 - External subtitle file selection and subtitle size adjustment
 - Player orientation can follow the video or device rotation, or stay fixed in portrait or landscape; the selected mode is remembered
 - Background playback through `MediaSessionService`, configurable in settings
@@ -77,7 +77,7 @@ The app focuses on local playback, folder-based organization, private folders, t
 
 ### Picture-in-Picture
 
-- Supports automatic Android PiP when leaving playback, with an option to disable it in settings
+- Supports automatic Android PiP when leaving active local playback, with an option to disable it in settings
 - Keeps manual PiP available when automatic PiP is disabled
 - Includes previous, play/pause, and next PiP actions
 
@@ -88,6 +88,7 @@ The app focuses on local playback, folder-based organization, private folders, t
 - Supports playlist casting, next/previous navigation, and playback state polling
 - Controls Cast playback from the player overlay, with timeline seeking and thumbnail previews
 - Transfers the active video, playlist, and position when connecting; playback remains paused locally after disconnect
+- Continue Watching resumes at the saved position when starting a video on a connected renderer
 - Detects unavailable receivers and returns to paused local playback at the last known position
 - Works without Google Cast SDK or closed-source casting dependencies
 
@@ -95,8 +96,8 @@ The app focuses on local playback, folder-based organization, private folders, t
 
 - Create, rename, and delete tags
 - Assign tags to one or many videos
-- Filter untagged videos with the No tags toggle in the sort menu; saving tags updates the filtered list without reloading the folder
-- Preview a single selected video directly from the tags dialog, with continuous playback, audio, timeline seeking and a remembered mute setting, without pausing other audio
+- Use No tags in the sort menu to see untagged videos and counts of matching videos and subfolders. The shortcut on a video lets you add tags directly from the folder
+- Preview a single selected video directly from the tags dialog with play/pause, timeline seeking, and a remembered mute setting, without interrupting other audio
 - Adapts the preview to horizontal and vertical videos, keeps it open at the end, and places its name and close control near the tags
 - Keep separate tag scopes for normal content and private content
 - Shuffle videos using tag include/exclude filters
@@ -136,6 +137,7 @@ Important: the current protection model is not full-file encryption for every by
 - Storage settings for clearing the thumbnail cache and continue-watching history
 - Security settings for password changes and biometric unlock
 - Tag management screens with backup and restore for normal and private tags
+- In-app changelog with individual cards for the latest changes
 
 ## Supported Languages
 
@@ -172,7 +174,7 @@ The app currently includes support for:
 
 NekoVideo does not include analytics, ads, or third-party tracking.
 
-Network activity is limited to local-network casting features when you use DLNA discovery or playback control.
+The app uses the network to play direct video links you open and to discover and control DLNA devices on your local network.
 
 Most media processing is done on-device, including thumbnail generation, tag storage, remux operations, and private-folder handling.
 
@@ -192,7 +194,7 @@ Project info:
 
 - `minSdk = 30`
 - `targetSdk = 36`
-- Current app version in the project: `1.11.0` (`versionCode = 47`)
+- Current app version in the project: `1.12.0` (`versionCode = 48`)
 
 ## License
 

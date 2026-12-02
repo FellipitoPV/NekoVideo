@@ -20,11 +20,12 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.DragHandle
+import androidx.compose.material.icons.filled.Cast
 import androidx.compose.material.icons.filled.FolderOpen
-import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.LocalOffer
-import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Subtitles
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -58,29 +59,34 @@ private data class ChangelogEntry(
 
 private val changelogEntries = listOf(
     ChangelogEntry(
-        Icons.Default.LocalOffer,
-        R.string.changelog_tags_preview_title,
-        R.string.changelog_tags_preview_description
-    ),
-    ChangelogEntry(
-        Icons.Default.Image,
-        R.string.changelog_embedded_covers_title,
-        R.string.changelog_embedded_covers_description
-    ),
-    ChangelogEntry(
         Icons.Default.FolderOpen,
-        R.string.changelog_folder_visibility_title,
-        R.string.changelog_folder_visibility_description
+        R.string.changelog_tag_folder_filter_title,
+        R.string.changelog_tag_folder_filter_description
     ),
     ChangelogEntry(
-        Icons.Default.VisibilityOff,
-        R.string.changelog_nomedia_folders_title,
-        R.string.changelog_nomedia_folders_description
+        Icons.Default.LocalOffer,
+        R.string.changelog_tag_preview_controls_title,
+        R.string.changelog_tag_preview_controls_description
     ),
     ChangelogEntry(
-        Icons.Default.DragHandle,
-        R.string.changelog_navigation_dialogs_title,
-        R.string.changelog_navigation_dialogs_description
+        Icons.Default.Share,
+        R.string.changelog_open_shared_video_title,
+        R.string.changelog_open_shared_video_description
+    ),
+    ChangelogEntry(
+        Icons.Default.Cast,
+        R.string.changelog_cast_resume_and_pip_title,
+        R.string.changelog_cast_resume_and_pip_description
+    ),
+    ChangelogEntry(
+        Icons.Default.Subtitles,
+        R.string.changelog_adaptive_track_dialog_title,
+        R.string.changelog_adaptive_track_dialog_description
+    ),
+    ChangelogEntry(
+        Icons.Default.Schedule,
+        R.string.changelog_long_video_duration_title,
+        R.string.changelog_long_video_duration_description
     )
 )
 

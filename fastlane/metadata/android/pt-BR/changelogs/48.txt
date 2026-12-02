@@ -1,0 +1,5 @@
+O filtro Sem tags conta vídeos e subpastas. Adicione tags pelo atalho no vídeo e pause a prévia no diálogo de Tags.
+
+Abra mais vídeos de outros apps. O Cast retoma da posição salva, e o PiP automático fica desativado durante o Cast ou com o vídeo pausado.
+
+O seletor de áudio e legendas se adapta à tela. Vídeos de uma hora ou mais exibem a duração com horas.

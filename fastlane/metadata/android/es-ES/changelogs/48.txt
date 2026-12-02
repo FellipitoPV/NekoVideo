@@ -1,0 +1,5 @@
+Sin tags cuenta los videos y subcarpetas que coinciden. Añade tags desde el video y pausa la vista previa en el diálogo de tags.
+
+Abre más videos de otras apps. Cast reanuda desde la posición guardada y el PiP automático se desactiva al transmitir o al pausar.
+
+El selector de audio y subtítulos se adapta a la pantalla. Los videos de una hora o más muestran la duración con horas.

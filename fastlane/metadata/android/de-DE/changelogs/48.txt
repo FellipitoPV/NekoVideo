@@ -1,0 +1,5 @@
+Ohne Tags zählt passende Videos und Unterordner. Füge Tags direkt am Video hinzu und pausiere die Vorschau im Tag-Dialog.
+
+Öffne mehr Videos aus anderen Apps. Cast setzt an der gespeicherten Position fort. Automatischer PiP bleibt bei Cast oder Pause aus.
+
+Die Audio- und Untertitelauswahl passt sich dem Bildschirm an. Ab einer Stunde werden Stunden angezeigt.

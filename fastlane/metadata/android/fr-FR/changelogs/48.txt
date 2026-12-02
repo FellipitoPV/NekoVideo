@@ -1,0 +1,5 @@
+Sans tags compte les vidéos et sous-dossiers concernés. Ajoutez des tags depuis la vidéo et mettez l’aperçu en pause.
+
+Ouvrez plus de vidéos d’autres apps. Cast reprend à la position enregistrée. Le PiP automatique reste désactivé avec Cast ou en pause.
+
+Le sélecteur audio et sous-titres s’adapte à l’écran. Les durées d’au moins une heure affichent les heures.
