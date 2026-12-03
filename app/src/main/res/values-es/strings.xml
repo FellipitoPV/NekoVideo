@@ -597,4 +597,5 @@
     <string name="display_show_nomedia_folders_desc">Descubre carpetas con el archivo .nomedia sin mostrar todas las carpetas.</string>
     <string name="display_nomedia_require_auth">Exigir autenticación de carpetas privadas</string>
     <string name="display_nomedia_require_auth_desc">Muestra estas carpetas y sus vídeos solo después de autenticar las carpetas privadas.</string>
+    <string name="player_shuffle">Reproducción aleatoria</string>
 </resources>

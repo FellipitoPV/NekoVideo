@@ -1,0 +1,185 @@
+package com.nkls.nekovideo.components
+
+import android.content.ComponentName
+import android.content.Intent
+import android.os.Bundle
+import android.os.SystemClock
+import android.view.MotionEvent
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.performClick
+import androidx.media3.common.Player
+import androidx.media3.session.MediaController
+import androidx.media3.session.SessionCommand
+import androidx.media3.session.SessionToken
+import androidx.test.core.app.ActivityScenario
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import com.nkls.nekovideo.MainActivity
+import com.nkls.nekovideo.MediaPlaybackService
+import com.nkls.nekovideo.R
+import com.nkls.nekovideo.components.helpers.PlaylistManager
+import com.nkls.nekovideo.components.player.PlaybackModeSettings
+import com.nkls.nekovideo.components.player.RepeatMode
+import com.nkls.nekovideo.components.player.RotationMode
+import com.nkls.nekovideo.components.settings.SettingsManager
+import java.io.File
+import java.util.UUID
+import java.util.concurrent.TimeUnit
+import org.junit.Assert.*
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/** Uses only the Debug app and disposable fixture videos; never launches Release. */
+@RunWith(AndroidJUnit4::class)
+@androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
+class PlayerShuffleControlsDeviceTest {
+    @get:Rule val compose = createEmptyComposeRule()
+    private val instrumentation = InstrumentationRegistry.getInstrumentation()
+    private val context = instrumentation.targetContext
+
+    @Test fun existingControlCyclesModesWithoutRestartingVideo() = withPlayer { scenario, player, queue ->
+        showControls(scenario)
+        main { player.seekTo(player.duration / 3) }
+        await { player.playbackState == Player.STATE_READY }
+        val position = mainResult { player.currentPosition }
+        var expectedQueue = queue
+        repeat(2) {
+            listOf(RepeatMode.SHUFFLE, RepeatMode.REPEAT_ALL, RepeatMode.REPEAT_ONE, RepeatMode.NONE).forEach { mode ->
+                val previous = PlaybackModeSettings.get(context)
+                compose.onNodeWithContentDescription(description(previous)).assertIsDisplayed().performClick()
+                await { PlaybackModeSettings.get(context) == mode &&
+                    PlaylistManager.isShuffleEnabled == (mode == RepeatMode.SHUFFLE) }
+                compose.onNodeWithContentDescription(description(mode)).assertIsDisplayed()
+                compose.onNodeWithText(description(mode)).assertIsDisplayed()
+                main {
+                    assertEquals(queue[2], player.currentMediaItem!!.localConfiguration!!.uri.toString())
+                    assertFalse(player.playWhenReady)
+                    assertEquals(position, player.currentPosition)
+                    assertEquals(queue.toSet(), PlaylistManager.getFullPlaylist().toSet())
+                    assertEquals(queue.size, player.mediaItemCount)
+                    assertEquals(PlaylistManager.getCurrentIndex(), player.currentMediaItemIndex)
+                    assertEquals(when (mode) {
+                        RepeatMode.REPEAT_ALL -> Player.REPEAT_MODE_ALL
+                        RepeatMode.REPEAT_ONE -> Player.REPEAT_MODE_ONE
+                        else -> Player.REPEAT_MODE_OFF
+                    }, player.repeatMode)
+                    if (mode == RepeatMode.SHUFFLE) expectedQueue = PlaylistManager.getFullPlaylist()
+                    assertEquals(expectedQueue, PlaylistManager.getFullPlaylist())
+                    assertEquals(expectedQueue, List(player.mediaItemCount) {
+                        player.getMediaItemAt(it).localConfiguration!!.uri.toString()
+                    })
+                }
+            }
+        }
+        compose.waitUntil(5_000) {
+            compose.onAllNodesWithText(description(RepeatMode.NONE)).fetchSemanticsNodes().isEmpty()
+        }
+        // Dispose the fullscreen orientation effect before ActivityScenario finishes the Activity.
+        compose.onNodeWithContentDescription(context.getString(R.string.player_back)).performClick()
+        compose.waitUntil(5_000) {
+            compose.onAllNodesWithContentDescription(context.getString(R.string.player_back)).fetchSemanticsNodes().isEmpty()
+        }
+        instrumentation.uiAutomation.waitForIdle(500, 5_000)
+        SystemClock.sleep(600)
+    }
+
+    @Test fun savedShuffleAppliesToNewPlaylistStartingAtTheSelectedVideo() = withPlayer { _, player, queue ->
+        val command = mainResult {
+            player.sendCustomCommand(
+                SessionCommand(MediaPlaybackService.COMMAND_SET_PLAYBACK_MODE, Bundle.EMPTY),
+                Bundle().apply { putString(MediaPlaybackService.EXTRA_PLAYBACK_MODE, RepeatMode.SHUFFLE.name) }
+            )
+        }
+        assertEquals(0, command.get(10, TimeUnit.SECONDS).resultCode)
+        await { PlaybackModeSettings.get(context) == RepeatMode.SHUFFLE }
+        val selected = queue[1]
+        main { MediaPlaybackService.startWithPlaylist(context, queue, 1, 0, playWhenReady = false) }
+        await { player.currentMediaItem?.localConfiguration?.uri.toString() == selected &&
+            player.playbackState == Player.STATE_READY && PlaylistManager.isShuffleEnabled }
+        main {
+            assertEquals(selected, PlaylistManager.getFullPlaylist().first())
+            assertEquals(0, player.currentMediaItemIndex)
+            assertEquals(queue.toSet(), PlaylistManager.getFullPlaylist().toSet())
+            assertEquals(queue.size, PlaylistManager.getFullPlaylist().distinct().size)
+            assertFalse(player.playWhenReady)
+        }
+    }
+
+    private fun showControls(scenario: ActivityScenario<MainActivity>) {
+        compose.waitUntil(10_000) {
+            compose.onAllNodesWithContentDescription(description(RepeatMode.NONE)).fetchSemanticsNodes().isNotEmpty().also { visible ->
+                if (!visible) scenario.onActivity { activity ->
+                    // Dispatch inside our own instrumented window; no global input permission is required.
+                    val view = activity.window.decorView
+                    val time = SystemClock.uptimeMillis()
+                    listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP).forEach { action ->
+                        val event = MotionEvent.obtain(time, time + action, action, view.width / 2f, view.height / 2f, 0)
+                        view.dispatchTouchEvent(event)
+                        event.recycle()
+                    }
+                }
+            }
+        }
+    }
+
+    private fun withPlayer(block: (ActivityScenario<MainActivity>, MediaController, List<String>) -> Unit) {
+        check(context.packageName == "com.nkls.nekovideo.debug")
+        val savedMode = PlaybackModeSettings.get(context)
+        val savedRotation = SettingsManager.getRotationMode(context)
+        val directory = File(context.cacheDir, "shuffle-controls-${UUID.randomUUID()}").apply { check(mkdir()) }
+        val queue = (0..3).map { index ->
+            val file = File(directory, "shuffle-video-$index.mp4")
+            instrumentation.context.assets.open("embedded-covers/plain.mp4").use { input ->
+                file.outputStream().use { input.copyTo(it) }
+            }
+            android.net.Uri.fromFile(file).toString()
+        }
+        PlaybackModeSettings.set(context, RepeatMode.NONE)
+        SettingsManager.setRotationMode(context, RotationMode.PORTRAIT)
+        try {
+            // Keep the launch Intent unchanged so ActivityScenario can track its full lifecycle.
+            ActivityScenario.launch<MainActivity>(Intent(context, MainActivity::class.java).setAction("OPEN_PLAYER")).use { scenario ->
+                scenario.onActivity { MediaPlaybackService.startWithPlaylist(it, queue, 2, 0, playWhenReady = false) }
+                val future = MediaController.Builder(context, SessionToken(context, ComponentName(context, MediaPlaybackService::class.java))).buildAsync()
+                try {
+                    val player = future.get(10, TimeUnit.SECONDS)
+                    await { player.playbackState == Player.STATE_READY && player.mediaItemCount == queue.size }
+                    main { player.volume = 0f }
+                    block(scenario, player, queue)
+                } finally {
+                    main { MediaController.releaseFuture(future) }
+                    context.stopService(Intent(context, MediaPlaybackService::class.java))
+                }
+            }
+        } finally {
+            PlaybackModeSettings.set(context, savedMode)
+            SettingsManager.setRotationMode(context, savedRotation)
+            check(directory.canonicalFile.parentFile == context.cacheDir.canonicalFile)
+            check(directory.name.startsWith("shuffle-controls-"))
+            check(directory.deleteRecursively())
+        }
+    }
+
+    private fun description(mode: RepeatMode) = context.getString(when (mode) {
+        RepeatMode.NONE -> R.string.player_repeat_normal
+        RepeatMode.SHUFFLE -> R.string.player_shuffle
+        RepeatMode.REPEAT_ALL -> R.string.player_repeat_all
+        RepeatMode.REPEAT_ONE -> R.string.player_repeat_one
+    })
+
+    private fun main(block: () -> Unit) = instrumentation.runOnMainSync(block)
+    private fun <T> mainResult(block: () -> T): T {
+        var result: T? = null
+        main { result = block() }
+        return checkNotNull(result)
+    }
+    private fun await(condition: () -> Boolean) {
+        compose.waitUntil(15_000) { mainResult(condition) }
+    }
+}

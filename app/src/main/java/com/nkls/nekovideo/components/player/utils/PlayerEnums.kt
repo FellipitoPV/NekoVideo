@@ -1,12 +1,15 @@
 package com.nkls.nekovideo.components.player
 
 /**
- * Modos de repetição do player
+ * Modos de reprodução do player, na ordem do controle.
  */
 enum class RepeatMode {
     NONE,
+    SHUFFLE,
     REPEAT_ALL,
-    REPEAT_ONE
+    REPEAT_ONE;
+
+    fun next(): RepeatMode = entries[(ordinal + 1) % entries.size]
 }
 
 /**

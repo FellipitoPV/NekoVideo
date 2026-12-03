@@ -582,4 +582,5 @@
     <string name="display_show_nomedia_folders_desc">无需显示所有文件夹，即可发现含 .nomedia 文件的文件夹。</string>
     <string name="display_nomedia_require_auth">要求私密文件夹身份验证</string>
     <string name="display_nomedia_require_auth_desc">仅在私密文件夹身份验证后显示这些文件夹及其中的视频。</string>
+    <string name="player_shuffle">随机播放</string>
 </resources>

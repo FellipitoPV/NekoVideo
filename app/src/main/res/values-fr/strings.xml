@@ -597,4 +597,5 @@
     <string name="display_show_nomedia_folders_desc">Découvre les dossiers contenant un fichier .nomedia sans afficher tous les dossiers.</string>
     <string name="display_nomedia_require_auth">Exiger une authentification des dossiers privés</string>
     <string name="display_nomedia_require_auth_desc">Affiche ces dossiers et leurs vidéos uniquement après authentification des dossiers privés.</string>
+    <string name="player_shuffle">Lecture aléatoire</string>
 </resources>

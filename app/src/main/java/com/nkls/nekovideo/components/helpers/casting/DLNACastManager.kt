@@ -6,6 +6,8 @@ import android.net.wifi.WifiManager
 import android.os.SystemClock
 import android.util.Log
 import com.nkls.nekovideo.MediaPlaybackService
+import com.nkls.nekovideo.components.player.PlaybackModeSettings
+import com.nkls.nekovideo.components.player.RepeatMode
 import kotlinx.coroutines.*
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -60,6 +62,7 @@ class DLNACastManager(private val context: Context) {
     // Playlist state
     private var playlist = listOf<String>()
     private var playlistTitles = listOf<String>()
+    private var playbackMode = PlaybackModeSettings.get(context)
     private var currentIndex = 0
 
     // Playback state (updated via polling)
@@ -324,10 +327,16 @@ class DLNACastManager(private val context: Context) {
                         }
 
                         // Only a real transport-state response can represent normal playback completion.
-                        if (wasPlaying && !isPlaying && !stoppedByUser && !isLoadingTrack && playlist.size > 1
+                        if (wasPlaying && !isPlaying && !stoppedByUser && !isLoadingTrack && playlist.isNotEmpty()
                             && transportState != "PAUSED_PLAYBACK") {
                             withContext(Dispatchers.Main.immediate) {
-                                if (isCurrentConnection(device, generation)) next()
+                                if (isCurrentConnection(device, generation)) {
+                                    when {
+                                        playbackMode == RepeatMode.REPEAT_ONE ->
+                                            loadAndPlay(playlist[currentIndex], playlistTitles.getOrElse(currentIndex) { currentTitle })
+                                        currentIndex < playlist.lastIndex || playbackMode == RepeatMode.REPEAT_ALL -> next()
+                                    }
+                                }
                             }
                         }
 
@@ -364,13 +373,32 @@ class DLNACastManager(private val context: Context) {
         startIndex: Int = 0,
         startPositionMs: Long = 0L
     ) {
-        playlist = videosPaths
-        playlistTitles = videosTitles
-        currentIndex = startIndex
+        playlist = videosPaths.toList()
+        playlistTitles = videosTitles.toList()
+        currentIndex = startIndex.coerceIn(0, videosPaths.lastIndex.coerceAtLeast(0))
+        playbackMode = PlaybackModeSettings.get(context)
+        if (playbackMode == RepeatMode.SHUFFLE) shufflePlaylist()
         prepareServer()
-        val path = videosPaths.getOrElse(startIndex) { return }
-        val title = videosTitles.getOrElse(startIndex) { File(path.removePrefix("file://")).nameWithoutExtension }
+        val path = playlist.getOrElse(currentIndex) { return }
+        val title = playlistTitles.getOrElse(currentIndex) { File(path.removePrefix("file://")).nameWithoutExtension }
         loadAndPlay(path, title, startPositionMs)
+    }
+
+    fun setPlaybackMode(mode: RepeatMode) {
+        if (mode == RepeatMode.SHUFFLE && playbackMode != RepeatMode.SHUFFLE) {
+            shufflePlaylist()
+        }
+        playbackMode = mode
+        PlaybackModeSettings.set(context, mode)
+        onStateChanged?.invoke()
+    }
+
+    private fun shufflePlaylist() {
+        if (playlist.isEmpty()) return
+        val order = listOf(currentIndex) + playlist.indices.filter { it != currentIndex }.shuffled()
+        playlistTitles = order.map { playlistTitles.getOrElse(it) { File(playlist[it].removePrefix("file://")).nameWithoutExtension } }
+        playlist = order.map { playlist[it] }
+        currentIndex = 0
     }
 
     private fun prepareServer() {

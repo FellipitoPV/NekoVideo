@@ -64,6 +64,7 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.PlaylistPlay
 import androidx.compose.material.icons.filled.Repeat
 import androidx.compose.material.icons.filled.RepeatOne
+import androidx.compose.material.icons.filled.Shuffle
 import androidx.compose.material.icons.filled.ScreenRotation
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SkipPrevious
@@ -913,17 +914,13 @@ fun CustomVideoControls(
                             // Repeat mode
                             val (repIcon, repDesc, repActive) = when (repeatMode) {
                                 RepeatMode.NONE -> Triple(Icons.Default.PlaylistPlay, stringResource(R.string.player_repeat_normal), false)
+                                RepeatMode.SHUFFLE -> Triple(Icons.Default.Shuffle, stringResource(R.string.player_shuffle), true)
                                 RepeatMode.REPEAT_ALL -> Triple(Icons.Default.Repeat, stringResource(R.string.player_repeat_all), true)
                                 RepeatMode.REPEAT_ONE -> Triple(Icons.Default.RepeatOne, stringResource(R.string.player_repeat_one), true)
                             }
                             IconButton(
                                 onClick = {
-                                    val nextMode = when (repeatMode) {
-                                        RepeatMode.NONE -> RepeatMode.REPEAT_ALL
-                                        RepeatMode.REPEAT_ALL -> RepeatMode.REPEAT_ONE
-                                        RepeatMode.REPEAT_ONE -> RepeatMode.NONE
-                                    }
-                                    onRepeatModeChange(nextMode)
+                                    onRepeatModeChange(repeatMode.next())
                                     resetUITimer()
                                 },
                                 modifier = Modifier

@@ -598,4 +598,5 @@
     <string name="display_show_nomedia_folders_desc">Descobre pastas com o arquivo .nomedia sem precisar mostrar todas as pastas.</string>
     <string name="display_nomedia_require_auth">Exigir autenticação de pastas privadas</string>
     <string name="display_nomedia_require_auth_desc">Mostra essas pastas e seus vídeos somente após autenticar as pastas privadas.</string>
+    <string name="player_shuffle">Reprodução aleatória</string>
 </resources>

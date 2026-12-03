@@ -228,7 +228,7 @@ fun VideoPlayerOverlay(
     var duration by remember { mutableStateOf(0L) }
     var currentVideoTitle by remember { mutableStateOf("") }
     var isSeekingActive by remember { mutableStateOf(false) }
-    var repeatMode by remember { mutableStateOf(RepeatMode.NONE) }
+    var repeatMode by remember { mutableStateOf(PlaybackModeSettings.get(context)) }
     var playbackSpeed by remember { mutableStateOf(PlaybackSpeed.SPEED_1_00) }
     var currentPlaybackState by remember { mutableStateOf(Player.STATE_IDLE) }
     var bufferingRecoveryUri by remember { mutableStateOf<String?>(null) }
@@ -252,6 +252,8 @@ fun VideoPlayerOverlay(
     var lastRotationFeedbackMode by rememberSaveable { mutableStateOf(rotationMode) }
     var rotationFeedbackTarget by rememberSaveable { mutableIntStateOf(Configuration.ORIENTATION_UNDEFINED) }
     var rotationFeedbackVisible by remember { mutableStateOf(false) }
+    var playbackFeedbackMode by remember { mutableStateOf<RepeatMode?>(null) }
+    var playbackFeedbackVisible by remember { mutableStateOf(false) }
     val screenOrientation = LocalConfiguration.current.orientation
     var lastValidOrientation by remember { mutableStateOf<Int?>(null) }
     var lastKnownVideoSize by remember { mutableStateOf<VideoSize?>(null) }
@@ -281,6 +283,18 @@ fun VideoPlayerOverlay(
         rotationFeedbackMode = null
     }
 
+
+    LaunchedEffect(playbackFeedbackMode, isVisible) {
+        playbackFeedbackVisible = false
+        if (!isVisible) {
+            playbackFeedbackMode = null
+            return@LaunchedEffect
+        }
+        if (playbackFeedbackMode == null) return@LaunchedEffect
+        playbackFeedbackVisible = true
+        delay(2200)
+        playbackFeedbackVisible = false
+    }
 
     // Timer regressivo para UI (em segundos)
     var uiTimer by remember { mutableStateOf(0) }
@@ -841,11 +855,7 @@ fun VideoPlayerOverlay(
         currentPlaybackState = controller.playbackState
         hasLoadedVideo = controller.currentMediaItem != null
         pendingAutoPlayOnReady = controller.playWhenReady && controller.playbackState != Player.STATE_READY
-        repeatMode = when (controller.repeatMode) {
-            Player.REPEAT_MODE_ALL -> RepeatMode.REPEAT_ALL
-            Player.REPEAT_MODE_ONE -> RepeatMode.REPEAT_ONE
-            else -> RepeatMode.NONE
-        }
+        repeatMode = PlaybackModeSettings.get(context)
         controller.setPlaybackSpeed(playbackSpeed.value)
 
         controller.currentMediaItem?.localConfiguration?.uri?.let { uri ->
@@ -2203,13 +2213,18 @@ fun VideoPlayerOverlay(
                         repeatMode = repeatMode,
                         onRepeatModeChange = { newMode ->
                             repeatMode = newMode
-
-                            mediaController?.let { controller ->
-                                controller.repeatMode = when (newMode) {
-                                    RepeatMode.NONE -> Player.REPEAT_MODE_OFF
-                                    RepeatMode.REPEAT_ALL -> Player.REPEAT_MODE_ALL
-                                    RepeatMode.REPEAT_ONE -> Player.REPEAT_MODE_ONE
-                                }
+                            rotationFeedbackMode = null
+                            rotationFeedbackVisible = false
+                            playbackFeedbackMode = newMode
+                            if (isCasting) {
+                                castManager.setPlaybackMode(newMode)
+                            } else {
+                                mediaController?.sendCustomCommand(
+                                    SessionCommand(MediaPlaybackService.COMMAND_SET_PLAYBACK_MODE, Bundle.EMPTY),
+                                    Bundle().apply {
+                                        putString(MediaPlaybackService.EXTRA_PLAYBACK_MODE, newMode.name)
+                                    }
+                                )
                             }
                         },
                         playbackSpeed = playbackSpeed,
@@ -2256,6 +2271,8 @@ fun VideoPlayerOverlay(
                         },
                         rotationMode = rotationMode,
                         onRotationModeChange = { newMode ->
+                            playbackFeedbackMode = null
+                            playbackFeedbackVisible = false
                             val wasWaitingForRotation = isWaitingForRotationGate
                             val videoSize = mediaController?.videoSize
                             rotationFeedbackTarget = when (newMode) {
@@ -2320,7 +2337,7 @@ fun VideoPlayerOverlay(
                 }
 
                 AnimatedVisibility(
-                    visible = rotationFeedbackVisible && !isInPiPMode,
+                    visible = (rotationFeedbackVisible || playbackFeedbackVisible) && !isInPiPMode,
                     modifier = Modifier
                         .align(Alignment.Center)
                         .offset(y = 64.dp)
@@ -2328,7 +2345,15 @@ fun VideoPlayerOverlay(
                     enter = fadeIn(animationSpec = tween(160)),
                     exit = fadeOut(animationSpec = tween(160))
                 ) {
-                    val message = when (lastRotationFeedbackMode) {
+                    val message = if (playbackFeedbackMode != null && (playbackFeedbackVisible || !rotationFeedbackVisible)) {
+                        when (playbackFeedbackMode) {
+                            RepeatMode.NONE -> R.string.player_repeat_normal
+                            RepeatMode.SHUFFLE -> R.string.player_shuffle
+                            RepeatMode.REPEAT_ALL -> R.string.player_repeat_all
+                            RepeatMode.REPEAT_ONE -> R.string.player_repeat_one
+                            null -> R.string.player_repeat_normal
+                        }
+                    } else when (lastRotationFeedbackMode) {
                         RotationMode.VIDEO -> R.string.player_rotation_feedback_video
                         RotationMode.SENSOR -> R.string.player_rotation_feedback_sensor
                         RotationMode.PORTRAIT -> R.string.player_rotation_feedback_portrait

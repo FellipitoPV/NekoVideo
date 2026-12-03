@@ -11,17 +11,14 @@ object PlaylistManager {
     var isShuffleEnabled = false
         private set
 
-    private var originalPlaylist: List<String> = emptyList()
-
-
     fun setPlaylist(playlist: List<String>, startIndex: Int = 0, shuffle: Boolean = false) {
         if (playlist.isEmpty()) {
             clear()
             return
         }
 
-        originalPlaylist = playlist
         fullPlaylist = playlist.toMutableList()
+        isShuffleEnabled = shuffle
 
         if (shuffle) {
             isShuffleEnabled = true
@@ -35,9 +32,23 @@ object PlaylistManager {
 
     }
 
+    /** Returns the new queue as indices into the previous queue, preserving the playing item. */
+    fun setShuffleEnabled(enabled: Boolean): List<Int> {
+        if (isShuffleEnabled == enabled) return fullPlaylist.indices.toList()
+        isShuffleEnabled = enabled
+        // Leaving shuffle changes playback behavior; the shuffled queue remains the playlist.
+        if (!enabled || fullPlaylist.isEmpty()) return fullPlaylist.indices.toList()
+        val playingIndex = currentIndex
+        val order = listOf(playingIndex) + fullPlaylist.indices.filter { it != playingIndex }.shuffled()
+        fullPlaylist = order.map { fullPlaylist[it] }.toMutableList()
+        currentIndex = order.indexOf(playingIndex).coerceAtLeast(0)
+        requestedIndex = currentIndex
+        isShuffleEnabled = enabled
+        return order
+    }
+
     fun clear() {
         fullPlaylist.clear()
-        originalPlaylist = emptyList()
         currentIndex = 0
         requestedIndex = 0
         isShuffleEnabled = false
@@ -111,10 +122,7 @@ object PlaylistManager {
     fun removeCurrent(): RemovalResult {
         if (fullPlaylist.isEmpty()) return RemovalResult.Empty
 
-        val removedPath = fullPlaylist[currentIndex]
         fullPlaylist.removeAt(currentIndex)
-
-        originalPlaylist = originalPlaylist.filter { it != removedPath }
 
         if (fullPlaylist.isEmpty()) {
             currentIndex = 0

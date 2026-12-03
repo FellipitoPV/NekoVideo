@@ -582,4 +582,5 @@
     <string name="display_show_nomedia_folders_desc">無需顯示所有資料夾，即可探索含 .nomedia 檔案的資料夾。</string>
     <string name="display_nomedia_require_auth">要求私人資料夾身分驗證</string>
     <string name="display_nomedia_require_auth_desc">僅在私人資料夾身分驗證後顯示這些資料夾及其中的影片。</string>
+    <string name="player_shuffle">隨機播放</string>
 </resources>

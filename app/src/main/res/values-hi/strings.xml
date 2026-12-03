@@ -597,4 +597,5 @@
     <string name="display_show_nomedia_folders_desc">सभी फ़ोल्डर दिखाए बिना .nomedia फ़ाइल वाले फ़ोल्डर खोजें।</string>
     <string name="display_nomedia_require_auth">निजी फ़ोल्डर का प्रमाणीकरण आवश्यक करें</string>
     <string name="display_nomedia_require_auth_desc">इन फ़ोल्डर और उनके वीडियो को निजी फ़ोल्डर के प्रमाणीकरण के बाद ही दिखाएँ।</string>
+    <string name="player_shuffle">रैंडम प्लेबैक</string>
 </resources>

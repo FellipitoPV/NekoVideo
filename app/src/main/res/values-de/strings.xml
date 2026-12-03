@@ -597,4 +597,5 @@
     <string name="display_show_nomedia_folders_desc">Findet Ordner mit einer .nomedia-Datei, ohne alle Ordner anzuzeigen.</string>
     <string name="display_nomedia_require_auth">Authentifizierung für private Ordner verlangen</string>
     <string name="display_nomedia_require_auth_desc">Diese Ordner und ihre Videos erst nach der Authentifizierung privater Ordner anzeigen.</string>
+    <string name="player_shuffle">Zufällige Wiedergabe</string>
 </resources>

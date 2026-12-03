@@ -36,6 +36,9 @@ import androidx.media3.session.SessionResult
 import com.nkls.nekovideo.components.helpers.HybridDataSourceFactory
 import com.nkls.nekovideo.components.helpers.LockedPlaybackSession
 import com.nkls.nekovideo.components.helpers.PlaylistManager
+import com.nkls.nekovideo.components.helpers.PlaylistPlaybackOrder
+import com.nkls.nekovideo.components.player.PlaybackModeSettings
+import com.nkls.nekovideo.components.player.RepeatMode
 import com.nkls.nekovideo.components.helpers.VideoProgressStore
 import com.nkls.nekovideo.components.helpers.PlaylistNavigator
 import com.nkls.nekovideo.components.helpers.ContinueWatchingStore
@@ -49,6 +52,8 @@ class MediaPlaybackService : MediaSessionService() {
         private const val DISABLE_PLAYBACK_ARTWORK_REFRESH_FOR_DEBUG = false
         const val COMMAND_APPLY_EXTERNAL_SUBTITLE = "nekovideo.apply_external_subtitle"
         const val COMMAND_CLEAR_EXTERNAL_SUBTITLE = "nekovideo.clear_external_subtitle"
+        const val COMMAND_SET_PLAYBACK_MODE = "nekovideo.set_playback_mode"
+        const val EXTRA_PLAYBACK_MODE = "playback_mode"
         const val EXTRA_SUBTITLE_URI = "subtitle_uri"
         const val EXTRA_SUBTITLE_NAME = "subtitle_name"
         const val ACTION_START_SLEEP_TIMER = "nekovideo.action.START_SLEEP_TIMER"
@@ -275,6 +280,7 @@ class MediaPlaybackService : MediaSessionService() {
                         .buildUpon()
                         .add(SessionCommand(COMMAND_APPLY_EXTERNAL_SUBTITLE, Bundle.EMPTY))
                         .add(SessionCommand(COMMAND_CLEAR_EXTERNAL_SUBTITLE, Bundle.EMPTY))
+                        .add(SessionCommand(COMMAND_SET_PLAYBACK_MODE, Bundle.EMPTY))
                         .build()
                 )
                 .setAvailablePlayerCommands(availableCommands)
@@ -323,6 +329,13 @@ class MediaPlaybackService : MediaSessionService() {
             args: Bundle
         ): ListenableFuture<SessionResult> {
             when (customCommand.customAction) {
+                COMMAND_SET_PLAYBACK_MODE -> {
+                    val mode = RepeatMode.entries.firstOrNull { it.name == args.getString(EXTRA_PLAYBACK_MODE) }
+                        ?: return Futures.immediateFuture(SessionResult(SessionError.ERROR_BAD_VALUE))
+                    applyPlaybackMode(mode)
+                    PlaybackModeSettings.set(this@MediaPlaybackService, mode)
+                    return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
+                }
                 COMMAND_APPLY_EXTERNAL_SUBTITLE -> {
                     val subtitleUri = args.getString(EXTRA_SUBTITLE_URI)?.let(Uri::parse)
                     val subtitleName = args.getString(EXTRA_SUBTITLE_NAME)
@@ -744,6 +757,7 @@ class MediaPlaybackService : MediaSessionService() {
         isUpdatingMetadata = true // ✅ Evita processamento de onMediaItemTransition
         pendingSeekIndex = null
         activeSeekIndex = null
+        PlaylistManager.setPlaylist(playlist, initialIndex)
         ContinueWatchingStore.setPlaybackActive(playlist.isNotEmpty())
         pendingContinueWatchingRestore = buildPendingContinueWatchingRestore(
             playlist = playlist,
@@ -758,17 +772,32 @@ class MediaPlaybackService : MediaSessionService() {
                 initialIndex,
                 initialPositionMs.coerceAtLeast(0L)
             )
+            PlaylistPlaybackOrder.apply(this, PlaybackModeSettings.get(this@MediaPlaybackService))
             trackedMediaItemUri = currentMediaItem?.localConfiguration?.uri?.toString()
             prepare()
             this.playWhenReady = playWhenReady
         }
 
-        PlaylistManager.syncLoadedWindow(initialIndex)
+        PlaylistManager.syncLoadedWindow(player?.currentMediaItemIndex ?: initialIndex)
 
         isUpdatingMetadata = false
 
         updateNotificationIntent()
 
+    }
+
+    private fun applyPlaybackMode(mode: RepeatMode) {
+        val currentPlayer = player ?: return
+        // Reordering must not be mistaken for a requested next/previous operation.
+        pendingSeekIndex = null
+        activeSeekIndex = null
+        isUpdatingMetadata = true
+        try {
+            PlaylistPlaybackOrder.apply(currentPlayer, mode)
+        } finally {
+            isUpdatingMetadata = false
+        }
+        updateNotificationIntent()
     }
 
     private fun updatePlaylistAfterDeletion(playlist: List<String>, nextIndex: Int) {

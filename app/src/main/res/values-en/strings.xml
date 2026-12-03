@@ -598,4 +598,5 @@
     <string name="display_show_nomedia_folders_desc">Discover folders containing a .nomedia file without showing all folders.</string>
     <string name="display_nomedia_require_auth">Require private folder authentication</string>
     <string name="display_nomedia_require_auth_desc">Show these folders and their videos only after authenticating private folders.</string>
+    <string name="player_shuffle">Shuffle playlist</string>
 </resources>

@@ -607,4 +607,5 @@
     <string name="display_show_nomedia_folders_desc">Находит папки с файлом .nomedia без показа всех папок.</string>
     <string name="display_nomedia_require_auth">Требовать аутентификацию приватных папок</string>
     <string name="display_nomedia_require_auth_desc">Показывать эти папки и их видео только после аутентификации приватных папок.</string>
+    <string name="player_shuffle">Случайное воспроизведение</string>
 </resources>
