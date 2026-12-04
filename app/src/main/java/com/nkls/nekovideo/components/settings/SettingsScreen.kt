@@ -651,7 +651,7 @@ private fun RenderInterfaceSettingItem(
 }
 
 @Composable
-fun DisplaySettingsScreen() {
+fun DisplaySettingsScreen(onHiddenItemsClick: () -> Unit) {
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences("nekovideo_settings", Context.MODE_PRIVATE) }
 
@@ -734,6 +734,15 @@ fun DisplaySettingsScreen() {
                 ) {
                     RenderDisplaySettingItem(settingItem, isCompact)
                 }
+            }
+            item {
+                SettingsClickableItem(
+                    icon = Icons.Default.VisibilityOff,
+                    title = stringResource(R.string.hidden_items_title),
+                    subtitle = stringResource(R.string.hidden_items_description),
+                    onClick = onHiddenItemsClick,
+                    isCompact = isCompact
+                )
             }
         }
     }

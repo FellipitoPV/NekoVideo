@@ -19,7 +19,9 @@ internal data class NomediaVisibilitySettings(val enabled: Boolean = true, val r
 
 /** A per-listing policy; ancestor checks are shared by folders, counts and pinned shortcuts. */
 internal class FolderVisibilityPolicy(context: Context, private val privateVisible: Boolean,
-                                      val settings: NomediaVisibilitySettings = NomediaVisibilitySettings.read(context)) {
+                                      val settings: NomediaVisibilitySettings = NomediaVisibilitySettings.read(context),
+                                      val overrides: FolderVisibilityOverrides = HiddenItemsStore.observe(context).value) {
+    val hiddenPaths: Set<String> get() = overrides.hiddenPaths
     private val authenticated = privateVisible && LockedPlaybackSession.sessionPassword != null
     private val privateRoots = listOf(FilesManager.SecureStorage.getSecureFolderPath(context),
         FilesManager.SecureStorage.getNekoPrivateFolderPath())
@@ -35,11 +37,26 @@ internal class FolderVisibilityPolicy(context: Context, private val privateVisib
 
     fun isPlainNomedia(folder: File): Boolean = boundary(folder).let { !it.first && it.second }
 
+    fun isPrivate(folder: File): Boolean = boundary(folder).first
+
+    fun isExplicitlyShown(folder: File): Boolean = folder.path in overrides.shownFolders && canOrganize(folder)
+
+    fun canOrganize(folder: File): Boolean {
+        val (privateBoundary, nomedia) = boundary(folder)
+        val hiddenAppFolder = folder.name.startsWith(".") && File(folder, ".nekovideo").exists()
+        if (privateBoundary || hiddenAppFolder) return authenticated
+        return !nomedia || !settings.requireAuthentication || authenticated
+    }
+
     fun canAccess(folder: File): Boolean {
+        if (hiddenPaths.hides(folder.path)) return false
         val (privateBoundary, nomedia) = boundary(folder)
         return when {
             privateBoundary -> privateVisible
-            nomedia -> settings.enabled && (!settings.requireAuthentication || authenticated)
+            nomedia -> (!settings.requireAuthentication || authenticated) &&
+                (settings.enabled || generateSequence(folder) { it.parentFile }.any {
+                    it.path in overrides.shownFolders && boundary(it).second
+                })
             else -> true
         }
     }

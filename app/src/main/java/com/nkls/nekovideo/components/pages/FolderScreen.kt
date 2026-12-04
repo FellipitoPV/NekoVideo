@@ -46,6 +46,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -69,14 +70,18 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.sp
 import com.nkls.nekovideo.components.helpers.ContinueWatchingEntry
 import com.nkls.nekovideo.components.helpers.ContinueWatchingStore
 import com.nkls.nekovideo.components.helpers.FolderVisibilityPolicy
+import com.nkls.nekovideo.components.helpers.HiddenItemsStore
+import com.nkls.nekovideo.components.helpers.hides
 import com.nkls.nekovideo.components.helpers.NomediaVisibilitySettings
 import com.nkls.nekovideo.components.helpers.SHOW_NOMEDIA_FOLDERS_KEY
 import com.nkls.nekovideo.components.helpers.NOMEDIA_REQUIRE_AUTH_KEY
@@ -275,7 +280,7 @@ internal fun loadFolderContent(
     val revision = LocalFolderUpdates.revision(folderPath)
     val includeAllFolders = showAllFolders && (!isSecureMode || plainNomedia)
     val previous = if (reuseLoadedContent) {
-        FolderContentCache.find(folderPath, showPrivateFolders, isSecureMode, includeAllFolders, nomediaSettings)
+        FolderContentCache.find(folderPath, showPrivateFolders, isSecureMode, includeAllFolders, nomediaSettings, policy.overrides)
     } else null
     val localEdit = previous != null && revision > previous.localRevision
     if (previous != null && !localEdit && previous.stamp == FolderContentCache.stamp(folderPath)) {
@@ -290,8 +295,9 @@ internal fun loadFolderContent(
     } else {
         loadNormalContentFromCache(context, folderPath, sortType, isRootLevel, showPrivateFolders,
             includeAllFolders, policy, restored.isNotEmpty(), unchangedItems, changedFolders)
-    }
-    FolderContentCache.save(folderPath, items, showPrivateFolders, isSecureMode, credential, revision, includeAllFolders, nomediaSettings)
+    }.filterNot { policy.hiddenPaths.hides(it.path) }
+    FolderContentCache.save(folderPath, items, showPrivateFolders, isSecureMode, credential, revision,
+        includeAllFolders, nomediaSettings, policy.overrides)
     return items
 }
 
@@ -344,9 +350,11 @@ private fun loadSecureContent(
         val manifest = LockedPlaybackSession.getManifestForFolder(folderPath) ?: return emptyList()
         val items = mutableListOf<MediaItem>()
         val previous = previousItems.orEmpty().associateBy { it.path }
+        val directoryEntries = folder.listFiles().orEmpty()
+        val namesOnDisk = directoryEntries.mapTo(HashSet()) { it.name }
 
         // Add videos from manifest
-        items.addAll(manifest.files.map { entry ->
+        items.addAll(manifest.files.filter { it.obfuscatedName in namesOnDisk }.map { entry ->
             val obfuscatedFile = File(folder, entry.obfuscatedName)
             val cached = previous[obfuscatedFile.path]
             MediaItem(
@@ -363,7 +371,7 @@ private fun loadSecureContent(
 
         // External plaintext arrivals stay ordinary files and receive no private playback key.
         val indexedNames = manifest.files.mapTo(HashSet()) { it.obfuscatedName }
-        folder.listFiles().orEmpty().filter {
+        directoryEntries.filter {
             it.name !in indexedNames && it.extension.lowercase() in supportedVideoExtensions && it.isFile &&
                 !com.nkls.nekovideo.components.helpers.PortableVideoStore.hasRecoveryRecord(it)
         }.forEach { plain ->
@@ -372,8 +380,8 @@ private fun loadSecureContent(
 
         // Add subdirectories using manifest subfolder entries for display names
         val knownVideoPaths = items.mapTo(HashSet()) { it.path }
-        readFolderChildren(folder, knownVideoPaths).subfolders.forEach { file ->
-            if (file.name in internalFolderNames) return@forEach
+        directoryEntries.forEach { file ->
+            if (file.path in knownVideoPaths || file.name in internalFolderNames || !file.isDirectory) return@forEach
             val subEntry = manifest.subfolders.orEmpty().find { it.obfuscatedName != null && it.obfuscatedName == file.name }
             val displayName = subEntry?.originalName ?: file.name
             val subIsLocked = FolderLockManager.isLocked(file.absolutePath)
@@ -470,6 +478,7 @@ private fun shouldShowNormalSubfolder(
 ): Boolean {
     if (!policy.canAccess(folder) || folder.name in internalFolderNames) return false
     if (isRootLevel && folder.name == "Android") return false
+    if (policy.isExplicitlyShown(folder)) return true
 
     val folderInfo = folderCache[folder.absolutePath]
     val hasVideos = folderInfo?.hasVideos == true
@@ -489,6 +498,58 @@ private fun shouldShowNormalSubfolder(
         hasSecureSubfolderInCache(folder.absolutePath, folderCache) -> canShowPrivateFolders
         else -> showAllFolders && canShowOrdinaryFolderWithoutVideos(folder, folderInfo)
     }
+}
+
+internal data class OrganizableFolder(val item: MediaItem, val visible: Boolean)
+
+internal fun folderGridColumns(width: Dp): Int = (width.value.toInt() / 130).coerceAtLeast(2)
+
+internal fun loadOrganizableFolders(
+    context: Context,
+    folderPath: String,
+    isRootLevel: Boolean,
+    isSecureMode: Boolean,
+    showPrivateFolders: Boolean
+): List<OrganizableFolder> {
+    val parent = File(folderPath)
+    val policy = FolderVisibilityPolicy(context, showPrivateFolders)
+    if (!policy.canAccess(parent) || !policy.canOrganize(parent)) return emptyList()
+
+    val locked = FolderLockManager.isLocked(folderPath)
+    val manifest = if (locked) {
+        val password = LockedPlaybackSession.sessionPassword ?: return emptyList()
+        FolderLockManager.readManifestForLocalEdit(folderPath, password) ?: return emptyList()
+    } else null
+    val originalNames = manifest?.subfolders.orEmpty().associate { it.obfuscatedName to it.originalName }
+    val usesSecureListing = locked || (isSecureMode && !policy.isPlainNomedia(parent))
+    val showAllFolders = context.getSharedPreferences("nekovideo_settings", Context.MODE_PRIVATE)
+        .getBoolean(SHOW_ALL_FOLDERS_KEY, false)
+    val folderCache = FolderVideoScanner.cache.value
+    val loadedFolders = FolderContentCache.loadedItems(folderPath).orEmpty()
+        .filter { it.isFolder }.associateBy { it.path }
+    return parent.listFiles().orEmpty().asSequence()
+        .filter { it.isDirectory && it.name !in internalFolderNames && !(isRootLevel && it.name == "Android") }
+        .filter(policy::canOrganize)
+        .map { folder ->
+            val visible = if (usesSecureListing) !policy.hiddenPaths.hides(folder.path) else {
+                shouldShowNormalSubfolder(folder, folderCache, isRootLevel, showPrivateFolders, showAllFolders, policy)
+            }
+            val item = loadedFolders[folder.path] ?: run {
+                val originalName = originalNames[folder.name]
+                    ?: FolderLockManager.getRegistryEntry(context, folder.path)?.originalFolderName
+                MediaItem(
+                    path = folder.path, uri = null, isFolder = true,
+                    name = originalName ?: folder.name,
+                    displayName = originalName ?: folder.name.removePrefix("."),
+                    videoCount = folderCache[folder.path]?.videoCount ?: 0,
+                    isInsidePrivateFolder = usesSecureListing,
+                    isPinned = PinnedFoldersStore.isPinned(folder.path)
+                )
+            }
+            OrganizableFolder(item, visible)
+        }
+        .sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.item.displayName })
+        .toList()
 }
 
 private data class UntaggedFolderCount(val videos: Int, val subfolders: Int = 0)
@@ -534,7 +595,7 @@ private suspend fun loadVideoPathsForFolderCounts(
                     !PortableVideoStore.hasRecoveryRecord(file)
             }.map { it.path }.toCollection(manifestPaths.toMutableSet())
         }
-        videoPathsByFolder[path] = videoPaths
+        videoPathsByFolder[path] = videoPaths.filterNotTo(mutableSetOf(), policy.hiddenPaths::hides)
 
         val children = privateChildren?.subfolders ?: cachedChildren[path].orEmpty()
         children.forEach { child ->
@@ -781,6 +842,7 @@ private fun buildPinnedFolderItem(
     val hasSecureSubfolders = hasSecureSubfolderInCache(path, folderCache)
 
     val shouldShow = when {
+        policy.isExplicitlyShown(folder) -> true
         isLocked -> showPrivateFolders
         policy.isPlainNomedia(folder) && isSecure -> true
         isAppManagedFolder -> if (folder.name.startsWith(".")) showPrivateFolders else true
@@ -1304,7 +1366,9 @@ fun FolderScreen(
     isPlayerOverlayVisible: Boolean = false,
     isMoveMode: Boolean = false,
     itemsToMove: List<String> = emptyList(),
-    onEditVideoTags: (String) -> Unit = {}
+    onEditVideoTags: (String) -> Unit = {},
+    organizingFolders: Boolean = false,
+    onCloseFolderOrganizer: () -> Unit = {}
 ) {
     var hasPermission by remember { mutableStateOf(hasManageExternalStoragePermission()) }
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -1325,6 +1389,8 @@ fun FolderScreen(
     val continueWatchingEntry by ContinueWatchingStore.entry.collectAsStateWithLifecycle()
     val hasActivePlayback by ContinueWatchingStore.hasActivePlayback.collectAsStateWithLifecycle()
     val pinnedFolders by PinnedFoldersStore.entries.collectAsStateWithLifecycle()
+    val visibility by remember(context) { HiddenItemsStore.observe(context) }.collectAsStateWithLifecycle()
+    val hiddenPaths = visibility.hiddenPaths
     val videoProgressVersion by VideoProgressStore.changeVersion.collectAsStateWithLifecycle()
     val tagChange by VideoTagStore.tagChanges.collectAsStateWithLifecycle()
     val castManager = remember { DLNACastManager.getInstance(context) }
@@ -1367,6 +1433,7 @@ fun FolderScreen(
     val localVersion by LocalFolderUpdates.version.collectAsState()
     val folderContentRevision = remember(folderPath, localVersion) { LocalFolderUpdates.revision(folderPath) }
     val fullScanVersion by FolderVideoScanner.fullScanVersion.collectAsState()
+    val rootRefreshVersion by FolderVideoScanner.rootRefreshVersion.collectAsState()
     val isScanning by FolderVideoScanner.isScanning.collectAsState()
     var showDurations by remember { mutableStateOf(displayPrefs.getBoolean("show_durations", true)) }
     var showFileSizes by remember { mutableStateOf(displayPrefs.getBoolean("show_file_sizes", false)) }
@@ -1390,9 +1457,10 @@ fun FolderScreen(
         onDispose { displayPrefs.unregisterOnSharedPreferenceChangeListener(listener) }
     }
 
-    val visibleContinueWatchingEntry = remember(continueWatchingEntry, nomediaSettings, showPrivateFolders) {
+    val visibleContinueWatchingEntry = remember(continueWatchingEntry, nomediaSettings, showPrivateFolders, visibility) {
         continueWatchingEntry?.takeIf {
-            FolderVisibilityPolicy(context, showPrivateFolders, nomediaSettings).canAccess(File(it.folderPath))
+            !hiddenPaths.hides(it.videoPath.removePrefix("locked://").removePrefix("file://")) &&
+                FolderVisibilityPolicy(context, showPrivateFolders, nomediaSettings, visibility).canAccess(File(it.folderPath))
         }
     }
     var searchQuery by remember { mutableStateOf("") }
@@ -1437,7 +1505,11 @@ fun FolderScreen(
     var silentRefreshVersion by remember { mutableIntStateOf(0) }
     suspend fun refreshCurrentFolderSilently() {
         if (!hasPermission) return
-        if (FolderVideoScanner.reconcileFolderEntry(context, folderPath)) silentRefreshVersion++
+        if (isRootLevel) {
+            FolderVideoScanner.reconcileRootEntry(context, File(folderPath))
+        } else if (FolderVideoScanner.reconcileFolderEntry(context, folderPath)) {
+            silentRefreshVersion++
+        }
     }
 
     LaunchedEffect(lifecycleOwner, folderPath, isRootLevel, hasPermission) {
@@ -1482,10 +1554,17 @@ fun FolderScreen(
         return
     }
 
+    if (organizingFolders) {
+        OrganizeFoldersContent(folderPath, isRootLevel, isSecureMode, showPrivateFolders, onCloseFolderOrganizer)
+        return
+    }
+
     // Carrega items para a pasta atual e mantém cache das anteriores
     var loadedFolderPath by remember { mutableStateOf<String?>(null) }
     var loadedStorageVersion by remember { mutableIntStateOf(-1) }
-    LaunchedEffect(folderPath, isSecureMode, showPrivateFolders, showAllFolders, nomediaSettings, folderContentRevision, fullScanVersion, storageVolumesVersion, silentRefreshVersion) {
+    LaunchedEffect(folderPath, isSecureMode, showPrivateFolders, showAllFolders, nomediaSettings, visibility,
+        folderContentRevision, fullScanVersion, if (isRootLevel) rootRefreshVersion else 0L,
+        storageVolumesVersion, silentRefreshVersion) {
         val validateAfterDisplay = loadedFolderPath != folderPath || loadedStorageVersion != storageVolumesVersion
         // Keep the current list/empty state visible during a silent revalidation.
         if (folderPath !in itemsByPath) loadingPaths = loadingPaths + folderPath
@@ -1540,7 +1619,8 @@ fun FolderScreen(
     var folderVideoPaths by remember(showUntaggedOnly, showPrivateFolders, nomediaSettings, credentialVersion) {
         mutableStateOf<Map<String, Set<String>>>(emptyMap())
     }
-    LaunchedEffect(showUntaggedOnly, itemsByPath, scannerCache, showPrivateFolders, showAllFolders, nomediaSettings, credentialVersion) {
+    LaunchedEffect(showUntaggedOnly, itemsByPath, scannerCache, showPrivateFolders, showAllFolders, nomediaSettings,
+        visibility, credentialVersion) {
         if (!showUntaggedOnly) return@LaunchedEffect
         folderVideoPaths = withContext(Dispatchers.IO) {
             loadVideoPathsForFolderCounts(context, itemsByPath, scannerCache,
@@ -1581,11 +1661,15 @@ fun FolderScreen(
     }
 
     // Root shortcuts change independently of the directory's physical contents.
-    LaunchedEffect(folderPath, pinnedFolders, showPrivateFolders, showAllFolders, nomediaSettings, itemsByPath[folderPath]?.map { it.path }) {
+    LaunchedEffect(folderPath, pinnedFolders, showPrivateFolders, showAllFolders, nomediaSettings, visibility, folderContentRevision,
+        itemsByPath[folderPath]?.map { it.path }) {
         if (!isRootLevel) return@LaunchedEffect
         val current = itemsByPath[folderPath] ?: return@LaunchedEffect
         val pinnedPaths = pinnedFolders.mapTo(HashSet()) { it.path }
-        val retained = current.filter { !it.showPinnedPathHint || it.path in pinnedPaths }
+        fun retain(items: List<MediaItem>) = items.filter {
+            !hiddenPaths.hides(it.path) && (!it.showPinnedPathHint || it.path in pinnedPaths)
+        }
+        val retained = retain(current)
         val existing = retained.mapTo(HashSet()) { it.path }
         val additions = withContext(Dispatchers.IO) {
             val policy = FolderVisibilityPolicy(context, showPrivateFolders, nomediaSettings)
@@ -1593,8 +1677,12 @@ fun FolderScreen(
                 buildPinnedFolderItem(context, it.path, scannerCache, existing, showPrivateFolders, showAllFolders, policy)
             }
         }
-        val updated = additions + retained
-        if (updated != current) itemsByPath = itemsByPath + (folderPath to updated)
+        if (LocalFolderUpdates.revision(folderPath) != folderContentRevision) return@LaunchedEffect
+        val latest = itemsByPath[folderPath] ?: return@LaunchedEffect
+        val latestRetained = retain(latest)
+        val latestPaths = latestRetained.mapTo(HashSet()) { it.path }
+        val updated = additions.filterNot { it.path in latestPaths } + latestRetained
+        if (updated != latest) itemsByPath = itemsByPath + (folderPath to updated)
     }
 
     // ✅ Loading inicial grande (primeira vez)
@@ -1622,7 +1710,7 @@ fun FolderScreen(
     } else {
         BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
             @Suppress("UnusedBoxWithConstraintsScope")
-            val gridColumns = (this.maxWidth.value.toInt() / 130).coerceAtLeast(2)
+            val gridColumns = folderGridColumns(maxWidth)
             Log.d("FolderGrid", "maxWidth=${this.maxWidth}, gridColumns=$gridColumns")
 
             Column(modifier = Modifier.fillMaxSize()) {
@@ -1674,9 +1762,10 @@ fun FolderScreen(
                     label = "FolderTransition"
                 ) { targetPath ->
                     val cachedItems = itemsByPath[targetPath].orEmpty()
-                    val pathItems = remember(cachedItems, showUntaggedOnly, tagCountCache.counts, sortType, searchQuery, pinnedFolders) {
+                    val pathItems = remember(cachedItems, showUntaggedOnly, tagCountCache.counts, sortType, searchQuery, pinnedFolders, hiddenPaths) {
                         val visible = cachedItems.filter { item ->
-                            (!showUntaggedOnly || item.isFolder || tagCountCache.counts[item.path] == 0) &&
+                            !hiddenPaths.hides(item.path) &&
+                                (!showUntaggedOnly || item.isFolder || tagCountCache.counts[item.path] == 0) &&
                                 (searchQuery.isEmpty() || item.name.contains(searchQuery, ignoreCase = true)) &&
                                 (!item.showPinnedPathHint || pinnedFolders.any { it.path == item.path })
                         }.map { item -> if (item.isFolder) item.copy(isPinned = pinnedFolders.any { it.path == item.path }) else item }
@@ -2306,7 +2395,7 @@ private fun MediaCard(
         }
     }
 
-    Card(
+    MediaTile(
         modifier = modifier
             .aspectRatio(1f)
             .scale(revealScale.value)
@@ -2324,9 +2413,7 @@ private fun MediaCard(
                     else -> Color.Transparent
                 },
                 shape = RoundedCornerShape(12.dp)
-            ),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+            )
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
             if (item.isFolder) {
@@ -2357,9 +2444,38 @@ private fun MediaCard(
     }
 }
 
+@Composable
+private fun MediaTile(modifier: Modifier, content: @Composable () -> Unit) {
+    Card(
+        modifier = modifier,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+    ) { content() }
+}
+
+@Composable
+internal fun OrganizableFolderCard(item: MediaItem, checked: Boolean, enabled: Boolean, onChange: (Boolean) -> Unit) {
+    MediaTile(Modifier.aspectRatio(1f).toggleable(checked, enabled = enabled, role = Role.Checkbox, onValueChange = onChange)) {
+        Box(modifier = Modifier.fillMaxSize()) {
+            FolderContent(item, showUntaggedOnly = false, untaggedCount = null, contentAlpha = if (checked) 1f else 0.65f)
+            Checkbox(
+                checked = checked,
+                onCheckedChange = null,
+                enabled = enabled,
+                modifier = Modifier.align(Alignment.TopEnd).padding(4.dp).size(24.dp)
+            )
+        }
+    }
+}
+
 // SIMPLIFICADO - Conteúdo da pasta
 @Composable
-private fun FolderContent(item: MediaItem, showUntaggedOnly: Boolean, untaggedCount: UntaggedFolderCount?) {
+private fun FolderContent(
+    item: MediaItem,
+    showUntaggedOnly: Boolean,
+    untaggedCount: UntaggedFolderCount?,
+    contentAlpha: Float = 1f
+) {
     val isSecure = item.name.startsWith(".") || item.isInsidePrivateFolder
     val isLocked = FolderLockManager.isLocked(item.path)
     val pinnedSubtitle = remember(item.path, item.showPinnedPathHint) {
@@ -2374,7 +2490,7 @@ private fun FolderContent(item: MediaItem, showUntaggedOnly: Boolean, untaggedCo
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Box(
-            modifier = Modifier.size(40.dp).weight(1f),
+            modifier = Modifier.size(40.dp).weight(1f).alpha(contentAlpha),
             contentAlignment = Alignment.Center
         ) {
             if (isLocked) {
@@ -2437,7 +2553,7 @@ private fun FolderContent(item: MediaItem, showUntaggedOnly: Boolean, untaggedCo
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 2.dp)
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 2.dp).alpha(contentAlpha)
         )
 
         if (item.showPinnedPathHint && pinnedSubtitle != null) {

@@ -598,4 +598,19 @@
     <string name="display_nomedia_require_auth">Exiger une authentification des dossiers privés</string>
     <string name="display_nomedia_require_auth_desc">Affiche ces dossiers et leurs vidéos uniquement après authentification des dossiers privés.</string>
     <string name="player_shuffle">Lecture aléatoire</string>
+    <string name="removal_choose_title">Que voulez-vous faire ?</string>
+    <string name="removal_hide">Masquer dans l’application</string>
+    <string name="removal_delete">Supprimer définitivement de l’appareil</string>
+    <string name="removal_hide_message">Masquer %1$d élément(s) dans NekoVideo ? Les fichiers resteront sur votre appareil. Vous pouvez les réafficher dans Affichage &gt; Éléments masqués.</string>
+    <string name="removal_delete_message">Supprimer %1$d élément(s) de votre appareil ? Tous les fichiers et sous-dossiers des dossiers sélectionnés seront aussi supprimés. Cette action est définitive et ne peut pas être annulée.</string>
+    <string name="removal_hidden_success">Éléments masqués dans NekoVideo.</string>
+    <string name="hidden_items_title">Éléments masqués</string>
+    <string name="hidden_items_description">Consultez et réaffichez les fichiers et dossiers masqués dans NekoVideo.</string>
+    <string name="hidden_items_empty">Aucun élément masqué à afficher.</string>
+    <string name="hidden_items_restore">Réafficher</string>
+    <string name="hidden_items_save_error">Impossible d’enregistrer la modification de visibilité.</string>
+    <string name="action_organize_folders">Visibilité des dossiers</string>
+    <string name="organize_folders_description">Cochez les dossiers que vous souhaitez afficher ici.</string>
+    <string name="organize_folders_empty">Aucun sous-dossier disponible.</string>
+    <string name="organize_folders_apply">Appliquer</string>
 </resources>

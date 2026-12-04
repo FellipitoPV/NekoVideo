@@ -164,7 +164,7 @@ class NomediaFolderVisibilityDeviceTest {
     }
 
     @Test fun settingsChildFollowsParentAndPersistsItsOwnChoice() {
-        compose.setContent { MaterialTheme { DisplaySettingsScreen() } }
+        compose.setContent { MaterialTheme { DisplaySettingsScreen(onHiddenItemsClick = {}) } }
         val parent = context.getString(R.string.display_show_nomedia_folders)
         val child = context.getString(R.string.display_nomedia_require_auth)
         compose.onNodeWithText(child).performScrollTo().performClick()

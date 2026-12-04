@@ -4,7 +4,9 @@ import android.os.Environment
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.nkls.nekovideo.services.FolderVideoScanner
+import java.io.File
 import java.security.MessageDigest
+import java.util.UUID
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.first
 import org.junit.Assert.*
@@ -23,9 +25,17 @@ class InitialScanDeviceTest {
         assertTrue(Environment.isExternalStorageManager())
         LockedPlaybackSession.clear()
         assertNull(LockedPlaybackSession.sessionPassword)
-        FolderVideoScanner.loadCacheFromDisk(context)
-        FolderVideoScanner.startScan(context, forceRefresh = true)
+        val fullVersion = FolderVideoScanner.fullScanVersion.value
+        if (args.getString("scanMode") == "startup") {
+            FolderVideoScanner.startStartupScan(context)
+        } else {
+            FolderVideoScanner.loadCacheFromDisk(context)
+            FolderVideoScanner.startScan(context, forceRefresh = true)
+        }
         withTimeout(240_000) { FolderVideoScanner.isScanning.first { !it } }
+        if (args.getString("scanMode") == "startup") {
+            assertEquals("A populated disk cache should avoid a full scan", fullVersion, FolderVideoScanner.fullScanVersion.value)
+        }
         val folders = FolderVideoScanner.cache.value
         val signatureInput = folders.toSortedMap().entries.joinToString("\n") { (path, info) ->
             "$path:${info.videoCount}:${info.isLocked}:${info.isSecure}:${info.hasVideos}:" +
@@ -38,6 +48,38 @@ class InitialScanDeviceTest {
         })
         args.getString("expectedSignature")?.let { assertEquals(it, signature) }
         assertNull(LockedPlaybackSession.sessionPassword)
+    }
+
+    @Test fun rootRefreshLeavesDeepVideosForFolderEntry() = runBlocking<Unit> {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        check(context.packageName == "com.nkls.nekovideo.debug")
+        val root = File(context.cacheDir, "shallow-scan-${UUID.randomUUID()}").apply { check(mkdir()) }
+        try {
+            val folder = File(root, "open-me").apply { check(mkdir()) }
+            val nested = File(folder, "nested").apply { check(mkdir()) }
+            File(root, "root.mp4").writeBytes(byteArrayOf(1))
+            val directVideo = File(folder, "direct.mp4").apply { writeBytes(byteArrayOf(2)) }
+            val nestedVideo = File(nested, "nested.mp4").apply { writeBytes(byteArrayOf(3)) }
+            val fullVersion = FolderVideoScanner.fullScanVersion.value
+
+            assertTrue(FolderVideoScanner.reconcileRootEntry(context, root))
+            assertEquals(listOf(directVideo.path), FolderVideoScanner.cache.value[folder.path]?.videos?.map { it.path })
+            assertFalse(FolderVideoScanner.cache.value.containsKey(nested.path))
+            assertFalse(FolderVideoScanner.reconcileRootEntry(context, root))
+
+            assertTrue(FolderVideoScanner.reconcileFolderEntry(context, folder.path))
+            assertEquals(listOf(nestedVideo.path), FolderVideoScanner.cache.value[nested.path]?.videos?.map { it.path })
+            assertEquals(fullVersion, FolderVideoScanner.fullScanVersion.value)
+
+            check(directVideo.delete())
+            assertTrue(FolderVideoScanner.reconcileRootEntry(context, root))
+            assertTrue(FolderVideoScanner.cache.value[folder.path]?.videos.orEmpty().isEmpty())
+            assertTrue(FolderVideoScanner.cache.value[folder.path]?.hasVideos == true)
+        } finally {
+            check(root.parentFile == context.cacheDir && root.name.startsWith("shallow-scan-"))
+            check(root.deleteRecursively())
+            FolderVideoScanner.refreshLocalPaths(context, listOf(root.path)).join()
+        }
     }
 
     @Test fun cachedPrivateCountAvoidsReadsAndExternalAdditionIsStillDetected() = runBlocking<Unit> {

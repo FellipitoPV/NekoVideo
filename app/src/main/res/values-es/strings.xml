@@ -598,4 +598,19 @@
     <string name="display_nomedia_require_auth">Exigir autenticación de carpetas privadas</string>
     <string name="display_nomedia_require_auth_desc">Muestra estas carpetas y sus vídeos solo después de autenticar las carpetas privadas.</string>
     <string name="player_shuffle">Reproducción aleatoria</string>
+    <string name="removal_choose_title">¿Qué quieres hacer?</string>
+    <string name="removal_hide">Ocultar en la aplicación</string>
+    <string name="removal_delete">Eliminar del dispositivo permanentemente</string>
+    <string name="removal_hide_message">¿Ocultar %1$d elemento(s) de NekoVideo? Los archivos se conservarán en el dispositivo. Puedes volver a mostrarlos en Pantalla &gt; Elementos ocultos.</string>
+    <string name="removal_delete_message">¿Eliminar %1$d elemento(s) del dispositivo? También se eliminarán todos los archivos y subcarpetas de las carpetas seleccionadas. Esta acción es permanente y no se puede deshacer.</string>
+    <string name="removal_hidden_success">Elementos ocultos en NekoVideo.</string>
+    <string name="hidden_items_title">Elementos ocultos</string>
+    <string name="hidden_items_description">Consulta y vuelve a mostrar los archivos y carpetas ocultos en NekoVideo.</string>
+    <string name="hidden_items_empty">No hay elementos ocultos que mostrar.</string>
+    <string name="hidden_items_restore">Volver a mostrar</string>
+    <string name="hidden_items_save_error">No se pudo guardar el cambio de visibilidad.</string>
+    <string name="action_organize_folders">Visibilidad de carpetas</string>
+    <string name="organize_folders_description">Marca las carpetas que quieres ver aquí.</string>
+    <string name="organize_folders_empty">No hay subcarpetas disponibles.</string>
+    <string name="organize_folders_apply">Aplicar</string>
 </resources>

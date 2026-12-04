@@ -599,4 +599,19 @@
     <string name="display_nomedia_require_auth">Require private folder authentication</string>
     <string name="display_nomedia_require_auth_desc">Show these folders and their videos only after authenticating private folders.</string>
     <string name="player_shuffle">Shuffle playlist</string>
+    <string name="removal_choose_title">What would you like to do?</string>
+    <string name="removal_hide">Hide from the app</string>
+    <string name="removal_delete">Permanently delete from device</string>
+    <string name="removal_hide_message">Hide %1$d selected item(s) from NekoVideo? The files will stay on your device. You can show them again in Display &gt; Hidden items.</string>
+    <string name="removal_delete_message">Delete %1$d selected item(s) from your device? This also deletes all files and subfolders inside any selected folder. This is permanent and cannot be undone.</string>
+    <string name="removal_hidden_success">Items hidden from NekoVideo.</string>
+    <string name="hidden_items_title">Hidden items</string>
+    <string name="hidden_items_description">View and show files and folders hidden from NekoVideo.</string>
+    <string name="hidden_items_empty">No hidden items to show.</string>
+    <string name="hidden_items_restore">Show again</string>
+    <string name="hidden_items_save_error">Could not save the visibility change.</string>
+    <string name="action_organize_folders">Folder visibility</string>
+    <string name="organize_folders_description">Check the folders you want to see here.</string>
+    <string name="organize_folders_empty">No subfolders available.</string>
+    <string name="organize_folders_apply">Apply</string>
 </resources>

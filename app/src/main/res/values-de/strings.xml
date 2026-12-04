@@ -598,4 +598,19 @@
     <string name="display_nomedia_require_auth">Authentifizierung für private Ordner verlangen</string>
     <string name="display_nomedia_require_auth_desc">Diese Ordner und ihre Videos erst nach der Authentifizierung privater Ordner anzeigen.</string>
     <string name="player_shuffle">Zufällige Wiedergabe</string>
+    <string name="removal_choose_title">Was möchtest du tun?</string>
+    <string name="removal_hide">In der App ausblenden</string>
+    <string name="removal_delete">Dauerhaft vom Gerät löschen</string>
+    <string name="removal_hide_message">%1$d ausgewählte Elemente in NekoVideo ausblenden? Die Dateien bleiben auf dem Gerät. Unter Anzeige &gt; Ausgeblendete Elemente kannst du sie wieder einblenden.</string>
+    <string name="removal_delete_message">%1$d ausgewählte Elemente vom Gerät löschen? Alle Dateien und Unterordner in ausgewählten Ordnern werden ebenfalls gelöscht. Das lässt sich nicht rückgängig machen.</string>
+    <string name="removal_hidden_success">Elemente in NekoVideo ausgeblendet.</string>
+    <string name="hidden_items_title">Ausgeblendete Elemente</string>
+    <string name="hidden_items_description">In NekoVideo ausgeblendete Dateien und Ordner ansehen und wieder einblenden.</string>
+    <string name="hidden_items_empty">Keine ausgeblendeten Elemente zum Anzeigen.</string>
+    <string name="hidden_items_restore">Wieder einblenden</string>
+    <string name="hidden_items_save_error">Die Änderung der Sichtbarkeit konnte nicht gespeichert werden.</string>
+    <string name="action_organize_folders">Ordner-Sichtbarkeit</string>
+    <string name="organize_folders_description">Markiere die Ordner, die hier angezeigt werden sollen.</string>
+    <string name="organize_folders_empty">Keine Unterordner verfügbar.</string>
+    <string name="organize_folders_apply">Anwenden</string>
 </resources>

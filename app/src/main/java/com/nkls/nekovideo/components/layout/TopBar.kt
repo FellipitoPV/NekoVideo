@@ -231,6 +231,13 @@ fun TopBar(
                         fontWeight = FontWeight.Medium
                     )
                 }
+                currentRoute == "settings/display/hidden" -> {
+                    Text(
+                        text = stringResource(R.string.hidden_items_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Medium
+                    )
+                }
                 currentRoute == "settings/storage" -> {
                     Text(
                         text = stringResource(R.string.settings_storage),

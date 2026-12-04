@@ -223,13 +223,7 @@ class MainActivity : AppCompatActivity() {
         _lastIntentAction.value = lastIntentAction
         _lastIntentTime.value = lastIntentTime
 
-        // 🚀 Carrega cache e inicia scan se necessário
-        FolderVideoScanner.loadCacheFromDisk(this)
         PinnedFoldersStore.load(this)
-
-        lifecycleScope.launch {
-            FolderVideoScanner.startScan(this@MainActivity, forceRefresh = true)
-        }
 
         setContent {
             val currentTheme by themeManager.themeMode.collectAsState()
@@ -357,6 +351,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        FolderVideoScanner.startStartupScan(this)
         Log.d("BackDebug", "📱 onResume - App em primeiro plano")
     }
 

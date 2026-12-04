@@ -92,7 +92,9 @@ import com.nkls.nekovideo.MediaPlaybackService
 import com.nkls.nekovideo.R
 import com.nkls.nekovideo.components.CreateFolderDialog
 import com.nkls.nekovideo.components.AppBottomSheet
-import com.nkls.nekovideo.components.DeleteConfirmationDialog
+import com.nkls.nekovideo.components.ChooseRemovalActionDialog
+import com.nkls.nekovideo.components.ConfirmRemovalActionDialog
+import com.nkls.nekovideo.components.RemovalAction
 import com.nkls.nekovideo.components.NewPlaylistConfirmDialog
 import com.nkls.nekovideo.components.UnpinFolderConfirmationDialog
 import com.nkls.nekovideo.components.EnableBiometricDialog
@@ -113,6 +115,8 @@ import com.nkls.nekovideo.components.SortType
 import com.nkls.nekovideo.components.FolderScreen
 import com.nkls.nekovideo.components.InlineStatusMessage
 import com.nkls.nekovideo.components.helpers.FilesManager
+import com.nkls.nekovideo.components.helpers.HiddenItemsStore
+import com.nkls.nekovideo.components.helpers.hides
 import com.nkls.nekovideo.components.helpers.FolderLockManager
 import com.nkls.nekovideo.components.helpers.LockedFolderOperations
 import com.nkls.nekovideo.components.helpers.LockedPlaybackSession
@@ -141,6 +145,7 @@ import com.nkls.nekovideo.components.settings.ChangelogSettingsScreen
 import com.nkls.nekovideo.components.settings.StorageSettingsScreen
 import com.nkls.nekovideo.components.settings.TagsSettingsScreen
 import com.nkls.nekovideo.components.settings.DisplaySettingsScreen
+import com.nkls.nekovideo.components.settings.HiddenItemsSettingsScreen
 import com.nkls.nekovideo.components.settings.SHOW_ALL_FOLDERS_KEY
 import com.nkls.nekovideo.components.settings.InterfaceSettingsScreen
 import com.nkls.nekovideo.components.settings.PlaybackSettingsScreen
@@ -182,11 +187,14 @@ fun MainScreen(
     // Estado de navegação de pastas (gerencia pilha internamente)
     val folderNavState = rememberFolderNavigationState()
     val folderPath = folderNavState.currentPath
+    val context = androidx.compose.ui.platform.LocalContext.current
 
     // Abre a pasta dos cortes ao clicar na notificação de conclusão
     LaunchedEffect(openFolderPath) {
         if (openFolderPath != null) {
-            folderNavState.navigateToPath(openFolderPath)
+            if (!HiddenItemsStore.observe(context).value.hiddenPaths.hides(openFolderPath)) {
+                folderNavState.navigateToPath(openFolderPath)
+            }
             onFolderPathConsumed()  // reseta para null → próxima notificação volta a disparar
         }
     }
@@ -198,7 +206,6 @@ fun MainScreen(
     var showPasswordDialog by remember { mutableStateOf(false) }
     var renameTrigger by remember { mutableStateOf(0) }
     val coroutineScope = rememberCoroutineScope()
-    val context = androidx.compose.ui.platform.LocalContext.current
     val pinnedFolders by PinnedFoldersStore.entries.collectAsState()
     val nekoTrimClients = rememberConnectedNekoTrimClients()
     val nekoTrimVideoStatuses = rememberNekoTrimVideoStatuses(nekoTrimClients)
@@ -255,7 +262,8 @@ fun MainScreen(
     val castManager = remember { DLNACastManager.getInstance(context) }
     var isExternalPlayerSession by rememberSaveable { mutableStateOf(false) }
     var deletedVideoPath by remember { mutableStateOf<String?>(null) }
-    var showDeleteConfirmDialog by remember { mutableStateOf(false) }
+    var pendingRemoval by remember(folderPath, currentRoute) { mutableStateOf<List<String>>(emptyList()) }
+    var removalAction by remember(folderPath, currentRoute) { mutableStateOf<RemovalAction?>(null) }
     var pendingUnpinPaths by remember { mutableStateOf<List<String>>(emptyList()) }
     var selectedExternalSubtitleUri by remember { mutableStateOf<Uri?>(null) }
     var selectedExternalSubtitleName by remember { mutableStateOf<String?>(null) }
@@ -302,6 +310,7 @@ fun MainScreen(
     var showPrivateFolders by remember {
         mutableStateOf(FilesManager.SecureFoldersVisibility.areSecureFoldersVisible(context))
     }
+    var showOrganizeFolders by remember(folderPath, currentRoute, showPrivateFolders) { mutableStateOf(false) }
 
     var isMoveMode by remember { mutableStateOf(false) }
     var itemsToMove by remember { mutableStateOf<List<String>>(emptyList()) }
@@ -466,6 +475,7 @@ fun MainScreen(
         sortType: SortType,
         resumePositionMs: Long
     ) {
+        if (HiddenItemsStore.observe(context).value.hiddenPaths.hides(itemPath)) return
         val targetIsSecure = isSecureFolder(targetFolderPath)
         val targetIsRootLevel = targetFolderPath == FolderNavigationState.ROOT_PATH
         val items = withContext(Dispatchers.IO) { loadFolderContent(
@@ -639,7 +649,7 @@ fun MainScreen(
     }
 
 
-    fun refreshAffectedPaths(paths: List<String>) {
+    fun refreshAffectedPaths(paths: List<String>, changedItems: List<String> = emptyList()) {
         val affectedPaths = paths
             .map { File(it).absolutePath }
             .filter { it.isNotBlank() }
@@ -649,7 +659,7 @@ fun MainScreen(
             return
         }
 
-        FolderVideoScanner.refreshLocalPaths(context, affectedPaths)
+        FolderVideoScanner.refreshLocalPaths(context, affectedPaths, changedItems)
     }
 
     fun launchFolderLockAction(folders: List<String>, isUnlock: Boolean, password: String) {
@@ -706,7 +716,8 @@ fun MainScreen(
                     SortRowMessageCenter.showSuccess(context.getString(R.string.files_secured))
                     selectedItems.clear()
                     renameTrigger++
-                    refreshAffectedPaths(itemsToSecure.mapNotNull { File(it).parent } + securePath)
+                    refreshAffectedPaths(itemsToSecure.mapNotNull { File(it).parent } + securePath,
+                        itemsToSecure + folderPath)
                 }
             )
         }
@@ -1013,7 +1024,8 @@ fun MainScreen(
     PrivateMigrationCoordinator(sessionPassword, showPrivateFolders,
         busy = showPasswordDialog || showLockPasswordDialog || showSecurePasswordDialog ||
             isLocking || isUnlocking || isMoving || isDeleting || showPlayerOverlay || showRenameDialog ||
-            showCreateFolderDialog || showDeleteConfirmDialog || showVideoTagsDialog || showShuffleTagsDialog || showMoveDestinationDialog,
+            showCreateFolderDialog || showOrganizeFolders || pendingRemoval.isNotEmpty() || showVideoTagsDialog ||
+            showShuffleTagsDialog || showMoveDestinationDialog,
         onCompleted = { paths -> renameTrigger++; refreshAffectedPaths(paths) })
 
     // Lock/Unlock password dialog (when sessionPassword is not available)
@@ -1157,7 +1169,8 @@ fun MainScreen(
                     renameTrigger++
 
                     // A failed batch can still contain confirmed moves or extracted originals.
-                    refreshAffectedPaths(movedItems.mapNotNull { File(it).parent } + destinationPath)
+                    refreshAffectedPaths(movedItems.mapNotNull { File(it).parent } + destinationPath,
+                        movedItems + folderPath)
                 }
             }
         )
@@ -1211,20 +1224,45 @@ fun MainScreen(
     }
 
 
-    if (showDeleteConfirmDialog) {
-        DeleteConfirmationDialog(
-            itemCount = selectedItems.size,
-            onDismiss = { showDeleteConfirmDialog = false },
-            onConfirm = {
-                showDeleteConfirmDialog = false
+    val actionToConfirm = removalAction
+    if (pendingRemoval.isNotEmpty() && actionToConfirm == null) {
+        ChooseRemovalActionDialog(
+            onDismiss = { if (removalAction == null) pendingRemoval = emptyList() },
+            onChoose = { if (removalAction == null) removalAction = it }
+        )
+    } else if (pendingRemoval.isNotEmpty() && actionToConfirm != null) {
+        ConfirmRemovalActionDialog(
+            action = actionToConfirm,
+            itemCount = pendingRemoval.size,
+            onDismiss = {
+                pendingRemoval = emptyList()
+                removalAction = null
+            },
+            onConfirm = confirm@{
+                val itemsToRemove = pendingRemoval
+                if (itemsToRemove.isEmpty() || removalAction != actionToConfirm) return@confirm
+                pendingRemoval = emptyList()
+                removalAction = null
                 coroutineScope.launch {
-                    val itemsToDelete = selectedItems.toList()
-                    val totalItemsToDelete = itemsToDelete.size
-                    if (totalItemsToDelete == 0) return@launch
+                    if (actionToConfirm == RemovalAction.HIDE) {
+                        if (withContext(Dispatchers.IO) { HiddenItemsStore.hide(context, itemsToRemove) }) {
+                            selectedItems.clear()
+                            showFabMenu = false
+                            SortRowMessageCenter.showSuccess(context.getString(R.string.removal_hidden_success))
+                        } else {
+                            SortRowMessageCenter.showError(context.getString(R.string.hidden_items_save_error))
+                        }
+                        return@launch
+                    }
 
-                    val isInsideLocked = FolderLockManager.isLocked(folderPath) &&
-                            LockedPlaybackSession.isActive &&
-                            LockedPlaybackSession.hasSessionForFolder(folderPath)
+                    val itemsToDelete = itemsToRemove
+                    val totalItemsToDelete = itemsToDelete.size
+
+                    val isInsideLocked = FolderLockManager.isLocked(folderPath)
+                    if (isInsideLocked && !LockedPlaybackSession.hasSessionForFolder(folderPath)) {
+                        SortRowMessageCenter.showError(context.getString(R.string.invalid_password_or_corrupted))
+                        return@launch
+                    }
 
                     isDeleting = true
                     deleteProgress = "0/$totalItemsToDelete"
@@ -1262,7 +1300,6 @@ fun MainScreen(
                         selectedItems.clear()
                         showFabMenu = false
                         renameTrigger++
-                        refreshAffectedPaths(listOf(folderPath))
                     } else if (currentRoute == "secure_folder") {
                         FilesManager.deleteSecureSelectedItems(
                             context = context,
@@ -1283,7 +1320,6 @@ fun MainScreen(
                                 selectedItems.clear()
                                 showFabMenu = false
                                 renameTrigger++
-                                refreshAffectedPaths(listOf(folderPath))
                             }
                         )
                     } else {
@@ -1305,10 +1341,11 @@ fun MainScreen(
                                 selectedItems.clear()
                                 showFabMenu = false
                                 renameTrigger++
-                                refreshAffectedPaths(listOf(folderPath))
                             }
                         )
                     }
+                    // Check every affected parent after the batch, including partial removals and pinned folders.
+                    refreshAffectedPaths(itemsToDelete.mapNotNull { File(it).parent }, itemsToDelete + folderPath)
                 }
             }
         )
@@ -1372,8 +1409,12 @@ fun MainScreen(
                             folderNavState.navigateToPath(path)
                         },
                         onNavigateBack = {
-                            selectedItems.clear()
-                            folderNavState.navigateBack()
+                            if (showOrganizeFolders) {
+                                showOrganizeFolders = false
+                            } else {
+                                selectedItems.clear()
+                                folderNavState.navigateBack()
+                            }
                         },
                         onCastConnected = {
                             showPlayerOverlay = true
@@ -1383,7 +1424,8 @@ fun MainScreen(
             }
         },
         floatingActionButton = {
-            if (currentRoute != "video_player" && currentRoute?.startsWith("settings") != true && !showPlayerOverlay) {
+            if (currentRoute != "video_player" && currentRoute?.startsWith("settings") != true &&
+                !showPlayerOverlay && !showOrganizeFolders) {
                 Box(modifier = Modifier.windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Horizontal))) {
                 ActionFAB(
                     hasSelectedItems = selectedItems.isNotEmpty(),
@@ -1423,6 +1465,7 @@ fun MainScreen(
                             ActionType.SETTINGS -> {
                                 navController.navigate("settings")
                             }
+                            ActionType.ORGANIZE_FOLDERS -> showOrganizeFolders = true
                             ActionType.UNLOCK -> { /* Removed - use MOVE instead */ }
                             ActionType.SECURE -> {
                                 val itemsToSecure = selectedItems.toList()
@@ -1502,7 +1545,10 @@ fun MainScreen(
                             ActionType.TAGS -> {
                                 openVideoTags(selectedItems.filter { File(it).isFile }, clearSelectionOnSave = true)
                             }
-                            ActionType.DELETE -> showDeleteConfirmDialog = true
+                            ActionType.DELETE -> {
+                                pendingRemoval = selectedItems.toList()
+                                removalAction = null
+                            }
                             ActionType.RENAME -> showRenameDialog = true
                             ActionType.MOVE -> {
                                 val isFromLocked = FolderLockManager.isLocked(folderPath) &&
@@ -1556,7 +1602,7 @@ fun MainScreen(
                                     moveSourceLockedFolder = null
                                     renameTrigger++
 
-                                    refreshAffectedPaths(movedItems.mapNotNull { File(it).parent } + folderPath)
+                                    refreshAffectedPaths(movedItems.mapNotNull { File(it).parent } + folderPath, movedItems)
                                 }
                             }
                             ActionType.PIN_FOLDER -> {
@@ -1658,6 +1704,8 @@ fun MainScreen(
                         isSecureMode = isSecure,
                         isRootLevel = isAtRootLevel,
                         showPrivateFolders = showPrivateFolders,
+                        organizingFolders = showOrganizeFolders,
+                        onCloseFolderOrganizer = { showOrganizeFolders = false },
                         isPlayerOverlayVisible = showPlayerOverlay,
                         isMoveMode = isMoveMode,
                         itemsToMove = itemsToMove,
@@ -1727,7 +1775,10 @@ fun MainScreen(
                     ChangelogSettingsScreen()
                 }
                 composable("settings/display") {
-                    DisplaySettingsScreen()
+                    DisplaySettingsScreen(onHiddenItemsClick = { navController.navigate("settings/display/hidden") })
+                }
+                composable("settings/display/hidden") {
+                    HiddenItemsSettingsScreen(showPrivateFolders)
                 }
                 composable("settings/security") {
                     SecuritySettingsScreen()
@@ -1780,6 +1831,10 @@ fun MainScreen(
                 lastRootBackPressTime = now
                 SortRowMessageCenter.showInfo(context.getString(R.string.press_back_again_to_exit), durationMs = 2500L)
             }
+        }
+
+        BackHandler(enabled = showOrganizeFolders && !showPlayerOverlay && currentRoute == "folder") {
+            showOrganizeFolders = false
         }
 
         // BackHandler para o overlay - PRIORIDADE MÁXIMA (registrado por último)

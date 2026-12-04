@@ -49,7 +49,7 @@ import com.nkls.nekovideo.components.helpers.FolderLockManager
 enum class ActionType {
     UNLOCK, SECURE, DELETE, RENAME, MOVE, SHUFFLE_PLAY, CREATE_FOLDER, SETTINGS, PASTE,
     PRIVATIZE, UNPRIVATIZE, CANCEL_MOVE, SHARE, TAGS,
-    PIN_FOLDER, UNPIN_FOLDER, QUICK_TRIM, QUICK_CONVERT
+    PIN_FOLDER, UNPIN_FOLDER, QUICK_TRIM, QUICK_CONVERT, ORGANIZE_FOLDERS
 }
 
 data class ActionItem(
@@ -102,6 +102,7 @@ fun ActionFAB(
     val moveText = stringResource(R.string.action_move)
     val shufflePlayText = stringResource(R.string.action_shuffle_play)
     val createFolderText = stringResource(R.string.action_create_folder)
+    val organizeFoldersText = stringResource(R.string.action_organize_folders)
     val settingsText = stringResource(R.string.action_settings)
     val shareText = stringResource(R.string.action_share)
     val tagsText = stringResource(R.string.action_tags)
@@ -162,7 +163,11 @@ fun ActionFAB(
         selectedItems.any { path -> java.io.File(path).absolutePath == nekoPrivatePath }
     }
 
-    val actions = remember(hasSelectedItems, isSecureMode, hasLockedFolders, hasLockableFolders, isMoveMode, moveItemsText, isRootDirectory, selectedItems, isInsideLockedFolder, hasOnlyFiles, tagsText, areAllSelectedItemsFolders, areAllSelectedFoldersPinned, areAllSelectedFoldersUnpinned, pinFolderText, unpinFolderText, hasNekoPrivateFolderSelected, hasNekoTrimConnection, quickTrimText, quickConvertText) {
+    val shuffleEnabled = hasSelectedItems || !isRootDirectory || isInsideLockedFolder
+    val showShuffleHint = showShuffleLongPressHint && shuffleEnabled && !isMoveMode
+    val actions = remember(hasSelectedItems, isSecureMode, hasLockedFolders, hasLockableFolders, isMoveMode, moveItemsText, isRootDirectory, selectedItems, isInsideLockedFolder, hasOnlyFiles, tagsText, areAllSelectedItemsFolders, areAllSelectedFoldersPinned, areAllSelectedFoldersUnpinned, pinFolderText, unpinFolderText, hasNekoPrivateFolderSelected, hasNekoTrimConnection, quickTrimText, quickConvertText, organizeFoldersText, shufflePlayText, createFolderText) {
+        val shuffle = ActionItem(ActionType.SHUFFLE_PLAY, Icons.Default.Shuffle, shufflePlayText, isEnabled = shuffleEnabled)
+        val createFolder = ActionItem(ActionType.CREATE_FOLDER, Icons.Default.CreateNewFolder, createFolderText)
         when {
             isMoveMode -> {
                 listOf(
@@ -171,15 +176,7 @@ fun ActionFAB(
                 )
             }
             hasSelectedItems -> {
-                val actionsList = mutableListOf<ActionItem>()
-
-                actionsList.add(
-                    ActionItem(
-                        ActionType.SHUFFLE_PLAY,
-                        Icons.Default.Shuffle,
-                        shufflePlayText
-                    )
-                )
+                val actionsList = mutableListOf(shuffle, createFolder)
 
                 if (isInsideLockedFolder) {
                     // Inside locked folder: delete, rename, move
@@ -213,7 +210,7 @@ fun ActionFAB(
 
                     // All actions available in non-locked folders (even inside secure_videos)
                     if (!isSecureMode && !hasNekoPrivateFolderSelected) {
-                        actionsList.add(ActionItem(ActionType.SECURE, Icons.Default.Lock, protectText))
+                        actionsList.add(ActionItem(ActionType.SECURE, Icons.AutoMirrored.Filled.DriveFileMove, protectText))
                     }
 
                     // Lock/Unlock available in both secure and normal mode
@@ -243,32 +240,12 @@ fun ActionFAB(
                 }
                 actionsList
             }
-            else -> {
-                if (isInsideLockedFolder) {
-                    // Inside locked/encrypted folder: shuffle + create folder + settings
-                    buildList {
-                        add(ActionItem(
-                            ActionType.SHUFFLE_PLAY,
-                            Icons.Default.Shuffle,
-                            shufflePlayText
-                        ))
-                        add(ActionItem(ActionType.CREATE_FOLDER, Icons.Default.CreateNewFolder, createFolderText))
-                        add(ActionItem(ActionType.SETTINGS, Icons.Default.Settings, settingsText))
-                    }
-                } else {
-                    // Normal folder (including non-locked folders inside secure_videos)
-                    buildList {
-                        add(ActionItem(
-                            ActionType.SHUFFLE_PLAY,
-                            Icons.Default.Shuffle,
-                            shufflePlayText,
-                            isEnabled = !isRootDirectory
-                        ))
-                        add(ActionItem(ActionType.CREATE_FOLDER, Icons.Default.CreateNewFolder, createFolderText))
-                        add(ActionItem(ActionType.SETTINGS, Icons.Default.Settings, settingsText))
-                    }
-                }
-            }
+            else -> listOf(
+                shuffle,
+                createFolder,
+                ActionItem(ActionType.ORGANIZE_FOLDERS, Icons.Default.Visibility, organizeFoldersText),
+                ActionItem(ActionType.SETTINGS, Icons.Default.Settings, settingsText)
+            )
         }
     }
     Box(
@@ -434,7 +411,7 @@ fun ActionFAB(
 
                 Spacer(modifier = Modifier.height(if (isWide) 8.dp else 16.dp))
 
-                if (showShuffleLongPressHint) {
+                if (showShuffleHint) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -460,32 +437,25 @@ fun ActionFAB(
                     Spacer(modifier = Modifier.height(12.dp))
                 }
 
-                // Grid de ações - mais colunas em landscape
-                val gridCols = when {
-                    isMoveMode -> 2
-                    isWide -> 5
-                    else -> 3
-                }
-
                 LazyVerticalGrid(
-                    columns = GridCells.Fixed(gridCols),
-                    contentPadding = PaddingValues(horizontal = 16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(if (isWide) 8.dp else 12.dp),
-                    verticalArrangement = Arrangement.spacedBy(if (isWide) 8.dp else 12.dp)
+                    columns = GridCells.Fixed(if (isMoveMode) 2 else 4),
+                    contentPadding = PaddingValues(horizontal = if (isMoveMode) 16.dp else 12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(if (isMoveMode && !isWide) 12.dp else 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(if (isMoveMode && !isWide) 12.dp else 8.dp)
                 ) {
                     items(actions) { action ->
                         ActionGridItem(
                             action = action,
                             isMoveMode = isMoveMode,
                             isCompact = isWide,
-                            showHighlight = showShuffleLongPressHint && action.type == ActionType.SHUFFLE_PLAY,
+                            showHighlight = showShuffleHint && action.type == ActionType.SHUFFLE_PLAY,
                             onClick = {
                                 onActionClick(action.type)
                                 showBottomSheet = false
                             },
                             onLongClick = {
                                 onActionLongClick(action.type)
-                                if (showShuffleLongPressHint && action.type == ActionType.SHUFFLE_PLAY) {
+                                if (showShuffleHint && action.type == ActionType.SHUFFLE_PLAY) {
                                     onShuffleLongPressHintShown()
                                 }
                                 showBottomSheet = false
@@ -513,7 +483,7 @@ private fun ActionGridItem(
     val itemHeight = when {
         isCompact -> 76.dp
         isMoveMode -> 110.dp
-        else -> 100.dp
+        else -> 88.dp
     }
     val iconSurfaceSize = if (isCompact) 36.dp else 40.dp
     val iconSize = if (isCompact) 18.dp else 20.dp
@@ -524,7 +494,7 @@ private fun ActionGridItem(
     Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .height(itemHeight)
+            .heightIn(min = itemHeight)
             .combinedClickable(
                 enabled = action.isEnabled,
                 onClick = {
@@ -541,7 +511,7 @@ private fun ActionGridItem(
             modifier = Modifier
                 .fillMaxSize()
                 .border(width = 1.dp, color = outlineColor, shape = RoundedCornerShape(12.dp))
-                .padding(if (isCompact) 4.dp else 8.dp),
+                .padding(if (isMoveMode && !isCompact) 8.dp else 4.dp),
             contentAlignment = Alignment.Center
         ) {
             Column(
@@ -581,7 +551,20 @@ private fun ActionGridItem(
                         )
                     }
                 }
-                if (action.type == ActionType.QUICK_TRIM || action.type == ActionType.QUICK_CONVERT) {
+                if (action.type == ActionType.SECURE) {
+                    Surface(
+                        modifier = Modifier.align(Alignment.BottomEnd).size(14.dp),
+                        color = MaterialTheme.colorScheme.surface,
+                        shape = RoundedCornerShape(4.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Lock,
+                            contentDescription = null,
+                            tint = iconTint,
+                            modifier = Modifier.padding(1.dp)
+                        )
+                    }
+                } else if (action.type == ActionType.QUICK_TRIM || action.type == ActionType.QUICK_CONVERT) {
                     Image(
                         painter = painterResource(R.drawable.ic_nekotrim),
                         contentDescription = "NekoTrim",
@@ -594,7 +577,7 @@ private fun ActionGridItem(
                 }
                 }
 
-                Spacer(modifier = Modifier.height(if (isCompact) 4.dp else 8.dp))
+                Spacer(modifier = Modifier.height(if (isMoveMode && !isCompact) 8.dp else 6.dp))
 
                 Text(
                     text = action.title,
@@ -604,11 +587,12 @@ private fun ActionGridItem(
                         lineHeight = if (isCompact) 12.sp else 13.sp
                     ),
                     textAlign = TextAlign.Center,
+                    minLines = 2,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 4.dp),
+                        .padding(horizontal = if (isMoveMode) 4.dp else 2.dp),
                     color = if (action.isEnabled) {
                         if (showHighlight) {
                             MaterialTheme.colorScheme.onSurface

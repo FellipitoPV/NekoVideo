@@ -583,4 +583,19 @@
     <string name="display_nomedia_require_auth">要求私密文件夹身份验证</string>
     <string name="display_nomedia_require_auth_desc">仅在私密文件夹身份验证后显示这些文件夹及其中的视频。</string>
     <string name="player_shuffle">随机播放</string>
+    <string name="removal_choose_title">你想执行哪项操作？</string>
+    <string name="removal_hide">在应用中隐藏</string>
+    <string name="removal_delete">从设备中永久删除</string>
+    <string name="removal_hide_message">要在 NekoVideo 中隐藏选中的 %1$d 个项目吗？文件会保留在设备上。你可以在“显示 &gt; 隐藏项目”中重新显示它们。</string>
+    <string name="removal_delete_message">要从设备中删除选中的 %1$d 个项目吗？选中文件夹内的所有文件和子文件夹也会被删除。此操作无法撤销。</string>
+    <string name="removal_hidden_success">已在 NekoVideo 中隐藏所选项目。</string>
+    <string name="hidden_items_title">隐藏项目</string>
+    <string name="hidden_items_description">查看并重新显示在 NekoVideo 中隐藏的文件和文件夹。</string>
+    <string name="hidden_items_empty">没有可显示的隐藏项目。</string>
+    <string name="hidden_items_restore">重新显示</string>
+    <string name="hidden_items_save_error">无法保存可见性设置。</string>
+    <string name="action_organize_folders">文件夹可见性</string>
+    <string name="organize_folders_description">勾选要在此处显示的文件夹。</string>
+    <string name="organize_folders_empty">没有可用的子文件夹。</string>
+    <string name="organize_folders_apply">应用</string>
 </resources>

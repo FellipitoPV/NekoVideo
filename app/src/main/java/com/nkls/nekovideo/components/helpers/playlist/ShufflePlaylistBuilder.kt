@@ -23,10 +23,13 @@ internal object ShufflePlaylistBuilder {
         }
         val credential = LockedPlaybackSession.credentialVersion
         val visibility = FilesManager.SecureFoldersVisibility.visibilityVersion
+        val folderVisibility = HiddenItemsStore.observe(context)
+        val overrides = folderVisibility.value
         fun checkSession() {
             coroutineContext.ensureActive()
             if (credential != LockedPlaybackSession.credentialVersion ||
                 visibility != FilesManager.SecureFoldersVisibility.visibilityVersion ||
+                overrides != folderVisibility.value ||
                 (password != null && LockedPlaybackSession.sessionPassword != password)) throw CancellationException("Shuffle session changed")
         }
         checkSession()

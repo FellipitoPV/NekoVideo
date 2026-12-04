@@ -1184,66 +1184,64 @@ fun ChangePasswordDialog(
     }
 }
 
+internal enum class RemovalAction { HIDE, DELETE }
+
 @Composable
-fun DeleteConfirmationDialog(
+internal fun ChooseRemovalActionDialog(onDismiss: () -> Unit, onChoose: (RemovalAction) -> Unit) {
+    AppBottomSheet(onDismiss, rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        title = stringResource(R.string.removal_choose_title)) {
+        OutlinedButton(onClick = { onChoose(RemovalAction.HIDE) }, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.removal_hide))
+        }
+        PermanentDeleteButton(onClick = { onChoose(RemovalAction.DELETE) })
+        TextButton(onClick = onDismiss, modifier = Modifier.align(Alignment.End)) {
+            Text(stringResource(R.string.cancel))
+        }
+    }
+}
+
+@Composable
+internal fun ConfirmRemovalActionDialog(
+    action: RemovalAction,
     itemCount: Int,
     onDismiss: () -> Unit,
     onConfirm: () -> Unit
 ) {
-    val bottomSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-
-    HandleDragModalBottomSheet(
+    val hide = action == RemovalAction.HIDE
+    AppBottomSheet(
         onDismissRequest = onDismiss,
-        sheetState = bottomSheetState
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        title = stringResource(if (hide) R.string.removal_hide else R.string.confirm_deletion)
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .navigationBarsPadding()
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            Text(
-                text = stringResource(R.string.confirm_deletion),
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Medium,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-
-            HorizontalDivider()
-
-            Text(
-                text = stringResource(R.string.delete_confirmation_message, itemCount),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                lineHeight = 20.sp
-            )
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)
-            ) {
-                TextButton(
-                    onClick = onDismiss,
-                    shape = RoundedCornerShape(8.dp),
-                    colors = ButtonDefaults.textButtonColors(
-                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                ) {
-                    Text(stringResource(R.string.cancel))
-                }
-                Button(
-                    onClick = onConfirm,
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.error,
-                        contentColor = MaterialTheme.colorScheme.onError
-                    ),
-                    shape = RoundedCornerShape(8.dp)
-                ) {
-                    Text(stringResource(R.string.delete))
-                }
+        Text(
+            text = stringResource(if (hide) R.string.removal_hide_message else R.string.removal_delete_message, itemCount),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        if (hide) {
+            Button(onClick = onConfirm, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.removal_hide))
             }
+        } else {
+            PermanentDeleteButton(onClick = onConfirm)
         }
+        TextButton(onClick = onDismiss, modifier = Modifier.align(Alignment.End)) {
+            Text(stringResource(R.string.cancel))
+        }
+    }
+}
+
+@Composable
+private fun PermanentDeleteButton(onClick: () -> Unit) {
+    Button(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth(),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = MaterialTheme.colorScheme.error,
+            contentColor = MaterialTheme.colorScheme.onError
+        )
+    ) {
+        Text(stringResource(R.string.removal_delete))
     }
 }
 

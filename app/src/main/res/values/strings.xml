@@ -599,4 +599,19 @@
     <string name="display_nomedia_require_auth">Exigir autenticação de pastas privadas</string>
     <string name="display_nomedia_require_auth_desc">Mostra essas pastas e seus vídeos somente após autenticar as pastas privadas.</string>
     <string name="player_shuffle">Reprodução aleatória</string>
+    <string name="removal_choose_title">O que você quer fazer?</string>
+    <string name="removal_hide">Ocultar do aplicativo</string>
+    <string name="removal_delete">Excluir permanentemente do dispositivo</string>
+    <string name="removal_hide_message">Ocultar %1$d item(ns) do NekoVideo? Os arquivos serão mantidos no dispositivo. Você pode voltar a exibi-los em Visualização &gt; Itens ocultos.</string>
+    <string name="removal_delete_message">Excluir %1$d item(ns) do dispositivo? Isso apaga todos os arquivos e subpastas dentro das pastas selecionadas. A exclusão é permanente e não pode ser desfeita.</string>
+    <string name="removal_hidden_success">Itens ocultados do NekoVideo.</string>
+    <string name="hidden_items_title">Itens ocultos</string>
+    <string name="hidden_items_description">Veja e volte a exibir arquivos e pastas ocultados no NekoVideo.</string>
+    <string name="hidden_items_empty">Nenhum item oculto para mostrar.</string>
+    <string name="hidden_items_restore">Voltar a exibir</string>
+    <string name="hidden_items_save_error">Não foi possível salvar a alteração de visibilidade.</string>
+    <string name="action_organize_folders">Visibilidade de pastas</string>
+    <string name="organize_folders_description">Marque as pastas que devem aparecer aqui.</string>
+    <string name="organize_folders_empty">Nenhuma subpasta disponível.</string>
+    <string name="organize_folders_apply">Aplicar</string>
 </resources>

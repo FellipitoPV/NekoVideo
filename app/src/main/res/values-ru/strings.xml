@@ -608,4 +608,19 @@
     <string name="display_nomedia_require_auth">Требовать аутентификацию приватных папок</string>
     <string name="display_nomedia_require_auth_desc">Показывать эти папки и их видео только после аутентификации приватных папок.</string>
     <string name="player_shuffle">Случайное воспроизведение</string>
+    <string name="removal_choose_title">Что вы хотите сделать?</string>
+    <string name="removal_hide">Скрыть в приложении</string>
+    <string name="removal_delete">Удалить с устройства навсегда</string>
+    <string name="removal_hide_message">Скрыть выбранные элементы (%1$d) в NekoVideo? Файлы останутся на устройстве. Их можно снова показать в разделе «Отображение &gt; Скрытые элементы».</string>
+    <string name="removal_delete_message">Удалить выбранные элементы (%1$d) с устройства? Все файлы и вложенные папки в выбранных папках также будут удалены. Это действие нельзя отменить.</string>
+    <string name="removal_hidden_success">Элементы скрыты в NekoVideo.</string>
+    <string name="hidden_items_title">Скрытые элементы</string>
+    <string name="hidden_items_description">Просматривайте и снова показывайте файлы и папки, скрытые в NekoVideo.</string>
+    <string name="hidden_items_empty">Нет скрытых элементов для отображения.</string>
+    <string name="hidden_items_restore">Показать снова</string>
+    <string name="hidden_items_save_error">Не удалось сохранить изменение видимости.</string>
+    <string name="action_organize_folders">Видимость папок</string>
+    <string name="organize_folders_description">Отметьте папки, которые хотите видеть здесь.</string>
+    <string name="organize_folders_empty">Нет доступных вложенных папок.</string>
+    <string name="organize_folders_apply">Применить</string>
 </resources>

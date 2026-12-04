@@ -3,7 +3,6 @@ package com.nkls.nekovideo.components.helpers
 import android.content.Context
 import android.widget.Toast
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.security.MessageDigest
@@ -11,7 +10,6 @@ import javax.crypto.Cipher
 import javax.crypto.spec.SecretKeySpec
 import android.util.Base64
 import com.nkls.nekovideo.R
-import kotlin.coroutines.resume
 
 object FilesManager {
 
@@ -201,19 +199,11 @@ object FilesManager {
         onProgress: (current: Int, total: Int) -> Unit = { _, _ -> },
         onError: (message: String) -> Unit = { _ -> },
         onSuccess: (message: String) -> Unit = { _ -> },
-        onConfirmRequired: (onConfirm: () -> Unit) -> Unit = { it() },
         onRefresh: (() -> Unit)? = null // ✅ NOVO: Callback de refresh
     ) {
         if (selectedItems.isEmpty()) {
             onError(context.getString(R.string.delete_no_items_selected))
             return
-        }
-
-        val prefs = context.getSharedPreferences("nekovideo_settings", Context.MODE_PRIVATE)
-        val confirmDelete = prefs.getBoolean("confirm_delete", true)
-
-        if (confirmDelete) {
-            awaitConfirmation(onConfirmRequired)
         }
 
         performDelete(context, selectedItems, onProgress, onError) { message ->
@@ -269,7 +259,6 @@ object FilesManager {
         onProgress: (current: Int, total: Int) -> Unit = { _, _ -> },
         onError: (message: String) -> Unit = { _ -> },
         onSuccess: (message: String) -> Unit = { _ -> },
-        onConfirmRequired: (onConfirm: () -> Unit) -> Unit = { it() },
         onRefresh: (() -> Unit)? = null // ✅ NOVO: Callback de refresh
     ) {
         if (selectedItems.isEmpty()) {
@@ -281,13 +270,6 @@ object FilesManager {
         if (invalidItems.isNotEmpty()) {
             notifyMessage(onError, context.getString(R.string.delete_secure_items_invalid_folder))
             return
-        }
-
-        val prefs = context.getSharedPreferences("nekovideo_settings", Context.MODE_PRIVATE)
-        val confirmDelete = prefs.getBoolean("confirm_delete", true)
-
-        if (confirmDelete) {
-            awaitConfirmation(onConfirmRequired)
         }
 
         performSecureDelete(context, selectedItems, onProgress, onError) { message ->
@@ -357,18 +339,6 @@ object FilesManager {
     private suspend fun notifyRefresh(onRefresh: (() -> Unit)?) {
         withContext(Dispatchers.Main) {
             onRefresh?.invoke()
-        }
-    }
-
-    private suspend fun awaitConfirmation(onConfirmRequired: (onConfirm: () -> Unit) -> Unit) {
-        withContext(Dispatchers.Main) {
-            suspendCancellableCoroutine { continuation ->
-                onConfirmRequired {
-                    if (continuation.isActive) {
-                        continuation.resume(Unit)
-                    }
-                }
-            }
         }
     }
 
@@ -548,7 +518,9 @@ object FilesManager {
         onFolderCollected: (Int, Int) -> Unit = { _, _ -> }
     ): List<String> = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
         if (includedPaths?.isEmpty() == true) return@withContext emptyList()
-        fun accepts(path: String) = (includedPaths == null || path in includedPaths) && path !in excludedPaths
+        val visibilityPolicy = FolderVisibilityPolicy(context, showPrivateFolders)
+        fun accepts(path: String) = (includedPaths == null || path in includedPaths) &&
+            path !in excludedPaths && !visibilityPolicy.hiddenPaths.hides(path)
         val candidateDirectories = includedPaths?.flatMapTo(HashSet()) { path ->
             generateSequence(File(path).parentFile) { it.parentFile }.map { it.path }.toList()
         }
@@ -561,10 +533,10 @@ object FilesManager {
                     File(folderPath, ".secure").exists()
         }
 
-        val visibilityPolicy = FolderVisibilityPolicy(context, showPrivateFolders)
         fun canEnterPrivateFolder(directory: File, isSecure: Boolean): Boolean {
             if (!visibilityPolicy.canAccess(directory)) return false
-            if (visibilityPolicy.isPlainNomedia(directory) && File(directory, ".nomedia").exists()) return true
+            if (visibilityPolicy.isExplicitlyShown(directory) ||
+                (visibilityPolicy.isPlainNomedia(directory) && File(directory, ".nomedia").exists())) return true
             return showPrivateFolders || isSecure ||
                 !(directory.name.startsWith(".") || File(directory, ".nekovideo").exists() ||
                     FolderLockManager.isLocked(directory.absolutePath))
@@ -607,7 +579,9 @@ object FilesManager {
         var collected = 0
 
         fun getLockedVideos(path: String, password: String): List<String> {
-            val cached = if (preparePlayback) com.nkls.nekovideo.components.FolderContentCache.reusable(path, showPrivateFolders, true) else null
+            val cached = if (preparePlayback) com.nkls.nekovideo.components.FolderContentCache.reusable(
+                path, showPrivateFolders, true, visibilityPolicy.overrides
+            ) else null
             if (cached != null) return cached.filter { !it.isFolder && accepts(it.path) }.map { "locked://${it.path}" }
             val manifest = (if (preparePlayback) FolderLockManager.readManifest(path, password)
                 else if (PortablePrivateFolders.isPortable(path)) PortablePrivateFolders.manifestForShuffleCandidates(path, password)

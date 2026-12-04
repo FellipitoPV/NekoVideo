@@ -123,6 +123,8 @@ object FolderVideoScanner {
     val isScanning: StateFlow<Boolean> = _isScanning.asStateFlow()
     private val _fullScanVersion = MutableStateFlow(0L)
     internal val fullScanVersion: StateFlow<Long> = _fullScanVersion.asStateFlow()
+    private val _rootRefreshVersion = MutableStateFlow(0L)
+    internal val rootRefreshVersion: StateFlow<Long> = _rootRefreshVersion.asStateFlow()
 
     internal data class MigrationCheck(val credentialVersion: Long, val pathsOverride: List<String>?,
                                        val plan: PrivateVideoMigration.Plan)
@@ -133,30 +135,32 @@ object FolderVideoScanner {
     @Volatile private var scanGeneration = 0L
     private val externalRecoveryPaths = ConcurrentHashMap.newKeySet<String>()
     private val observedDirectoryStamps = ConcurrentHashMap<String, Long>()
+    private var rootStamps: Map<String, Long> = emptyMap()
+    private var startupRequested = false
     private val entryRefreshMutex = Mutex()
     private const val PREFS_NAME = "nekovideo_cache"
     private const val CACHE_KEY = "folder_cache"
 
     private val gson = Gson()
 
-    // ✅ Carregar cache (CORRIGIDO)
     fun loadCacheFromDisk(context: Context) {
+        _cache.value = readDiskCache(context)
+    }
+
+    private fun readDiskCache(context: Context): Map<String, FolderInfo> =
         try {
             val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             val cacheJson = prefs.getString(CACHE_KEY, null)
 
-            if (cacheJson != null) {
+            if (cacheJson == null) emptyMap() else {
                 val type = object : TypeToken<Map<String, SerializableFolderInfo>>() {}.type
                 val loadedCache: Map<String, SerializableFolderInfo> = gson.fromJson(cacheJson, type)
-
-                // ✅ Converte de volta para FolderInfo com Uri reconstruído
-                _cache.value = loadedCache.mapValues { it.value.toFolderInfo() }
+                loadedCache.mapValues { it.value.toFolderInfo() }
             }
         } catch (e: Exception) {
             e.printStackTrace()
-            _cache.value = emptyMap() // ✅ Limpa se falhar
+            emptyMap()
         }
-    }
 
 
 
@@ -177,8 +181,15 @@ object FolderVideoScanner {
         }
     }
 
+    @Synchronized internal fun startStartupScan(context: Context) {
+        if (startupRequested || !Environment.isExternalStorageManager()) return
+        startupRequested = true
+        if (scanJob?.isActive == true) return
+        startScan(context.applicationContext, forceRefresh = true, startupRoot = Environment.getExternalStorageDirectory())
+    }
+
     @Synchronized fun startScan(context: Context, scope: CoroutineScope = GlobalScope, forceRefresh: Boolean = false,
-                                dispatcher: CoroutineDispatcher = Dispatchers.IO) {
+                                dispatcher: CoroutineDispatcher = Dispatchers.IO, startupRoot: File? = null) {
         // Se não for refresh forçado e já tem cache, não escaneia
         if (!forceRefresh && _cache.value.isNotEmpty()) {
             return
@@ -191,7 +202,7 @@ object FolderVideoScanner {
 
         scanJob = scope.launch(dispatcher) {
             val timings = linkedMapOf<String, Long>()
-            val profile = ScanProfile(context)
+            var fullProfile: ScanProfile? = null
             val started = android.os.SystemClock.elapsedRealtime()
             var stage = started
             fun measured(name: String) {
@@ -200,6 +211,44 @@ object FolderVideoScanner {
                 stage = now
             }
             try {
+                if (startupRoot != null) {
+                    if (_cache.value.isEmpty()) {
+                        val onDisk = readDiskCache(context)
+                        synchronized(this@FolderVideoScanner) {
+                            if (generation != scanGeneration) return@launch
+                            if (_cache.value.isEmpty() && onDisk.isNotEmpty()) {
+                                _cache.value = onDisk
+                                publishRootRefresh()
+                            }
+                        }
+                    }
+                    measured("cachedIndex")
+                    val cached = _cache.value
+                    val hasIndex = cached.isNotEmpty()
+                    val rootRefresh = readRootListing(context, startupRoot, cached, force = true, includeMediaStore = hasIndex)
+                    measured("rootListing")
+                    if (rootRefresh != null) {
+                        val refreshedFolders = rootRefresh.folders.toMutableMap()
+                        if (hasIndex) restoreQueuedExternalArrivals(context, refreshedFolders)
+                        synchronized(this@FolderVideoScanner) {
+                            if (generation != scanGeneration) return@launch
+                            _cache.value = refreshedFolders.toMap()
+                            rootStamps = rootRefresh.stamps
+                            com.nkls.nekovideo.components.FolderContentCache.invalidate(listOf(startupRoot.path))
+                            publishRootRefresh()
+                        }
+                        timings["directoryCount"] = rootRefresh.readCount.toLong()
+                        if (hasIndex) {
+                            prepareMigrationCheck(context, refreshedFolders.keys, generation, observedPaths = rootRefresh.stamps.keys)
+                            saveCacheToDisk(context)
+                            measured("saveRootIndex")
+                            return@launch
+                        }
+                    }
+                }
+
+                val profile = ScanProfile(context)
+                fullProfile = profile
                 val folderMap = ConcurrentHashMap<String, FolderInfo>()
 
                 // Scan normal folders via MediaStore
@@ -232,9 +281,11 @@ object FolderVideoScanner {
                 if (e is CancellationException) throw e
                 e.printStackTrace()
             } finally {
-                profile.nanos.forEach { (name, nanos) -> timings[name] = nanos / 1_000_000L }
-                timings["directoryCount"] = profile.directories
-                timings["uncachedPrivateCount"] = profile.uncachedPrivateCounts
+                fullProfile?.let { profile ->
+                    profile.nanos.forEach { (name, nanos) -> timings[name] = nanos / 1_000_000L }
+                    timings["directoryCount"] = profile.directories
+                    timings["uncachedPrivateCount"] = profile.uncachedPrivateCounts
+                }
                 timings["total"] = android.os.SystemClock.elapsedRealtime() - started
                 lastScanTimings = timings
                 android.util.Log.d("FolderVideoScanner", "Initial scan ms: $timings")
@@ -244,6 +295,79 @@ object FolderVideoScanner {
     }
 
     private var localRefreshJob: Job? = null
+
+    private data class RootListing(val folders: Map<String, FolderInfo>, val stamps: Map<String, Long>, val readCount: Int)
+
+    @Synchronized private fun publishRootRefresh() { _rootRefreshVersion.value++ }
+
+    /** Revalidate the home screen without stamping any descendants as fully scanned. */
+    internal suspend fun reconcileRootEntry(context: Context, root: File): Boolean = withContext(Dispatchers.IO) {
+        entryRefreshMutex.withLock {
+            scanJob?.join()
+            localRefreshJob?.join()
+            val generation = scanGeneration
+            val cached = _cache.value
+            val refreshed = readRootListing(context, root, cached, force = false, includeMediaStore = false)
+                ?: return@withLock false
+            synchronized(this@FolderVideoScanner) {
+                if (generation != scanGeneration || _cache.value !== cached) return@withLock false
+                _cache.value = refreshed.folders
+                rootStamps = refreshed.stamps
+                com.nkls.nekovideo.components.FolderContentCache.invalidate(listOf(root.path))
+                publishRootRefresh()
+                saveCacheToDisk(context)
+            }
+            true
+        }
+    }
+
+    private suspend fun readRootListing(context: Context, root: File, cached: Map<String, FolderInfo>,
+                                        force: Boolean, includeMediaStore: Boolean): RootListing? {
+        val rootEntries = root.listFiles()?.toList() ?: return null
+        val directories = rootEntries.filter { it.isDirectory }
+        val directoryNames = directories.mapTo(HashSet()) { it.name }
+        val targets = listOf(root) + directories.filter {
+            it.name !in setOf("Android", ".neko_thumbs") && (!it.name.startsWith(".") ||
+                File(it, ".nomedia").exists() || FolderLockManager.isLocked(it.path))
+        }
+        val stamps = targets.associate { it.path to it.lastModified() }
+        val previousStamps = synchronized(this) { rootStamps }
+        val changed = targets.filter { force || previousStamps[it.path] != stamps[it.path] }
+        if (changed.isEmpty() && stamps == previousStamps) return null
+
+        val fresh = ConcurrentHashMap<String, FolderInfo>()
+        if (includeMediaStore) scanNormalFolders(context, fresh)
+        val updated = cached.toMutableMap()
+        fresh.forEach { (path, indexed) ->
+            val prior = updated[path]
+            if (prior == null) updated[path] = indexed
+            else if (!prior.isLocked && !prior.isSecure) {
+                val videos = (prior.videos + indexed.videos).associateBy { it.path }.values.toList()
+                updated[path] = prior.copy(hasVideos = prior.hasVideos || indexed.hasVideos, videoCount = videos.size, videos = videos)
+            }
+        }
+        val rootPrefix = "${root.path}/"
+        updated.keys.removeAll { path ->
+            path.startsWith(rootPrefix) && path.removePrefix(rootPrefix).substringBefore('/') !in directoryNames
+        }
+
+        val shallow = ConcurrentHashMap<String, FolderInfo>()
+        val profile = ScanProfile(context)
+        changed.forEach { directory ->
+            scanSecureFoldersRecursive(context, directory, shallow, profile, maxDepth = 0,
+                entriesOverride = rootEntries.takeIf { directory == root })
+        }
+        changed.asReversed().forEach { directory ->
+            val path = directory.path
+            if (path !in profile.directoryStamps) return@forEach
+            val direct = shallow[path]
+            val hasDescendantVideos = updated.any { (child, info) -> child.startsWith("$path/") && info.hasVideos }
+            if (direct == null && !hasDescendantVideos) updated.remove(path)
+            else updated[path] = (direct ?: FolderInfo(path, lastModified = stamps.getValue(path)))
+                .let { it.copy(hasVideos = it.hasVideos || hasDescendantVideos) }
+        }
+        return RootListing(updated.toMap(), stamps, profile.directoryStamps.size)
+    }
 
     /** Check directory metadata on entry/resume; read videos only below changed directories. */
     internal suspend fun reconcileFolderEntry(context: Context, path: String): Boolean = withContext(Dispatchers.IO) {
@@ -340,14 +464,17 @@ object FolderVideoScanner {
         }
         com.nkls.nekovideo.components.FolderContentCache.invalidate(listOf(oldPath, newPath))
         _cache.value = updated
-        LocalFolderUpdates.mark(listOf(oldPath, newPath))
         // Reconcile only the changed directories after in-flight scans; never the storage root.
         refreshLocalPaths(context, listOf(oldPath, newPath))
     }
 
     /** Known app edits reuse unchanged entries; only new subtrees need discovery. */
-    @Synchronized internal fun refreshLocalPaths(context: Context, paths: Collection<String>): Job {
+    @Synchronized internal fun refreshLocalPaths(context: Context, paths: Collection<String>,
+                                                 changedItems: Collection<String> = emptyList()): Job {
         val targets = paths.filter { it.isNotBlank() }.map { File(it).absolutePath }.toSet()
+        // The storage operation has already finished. Let the listing read the affected paths
+        // now, even when an older scan still owns the index. Publish again once counts catch up.
+        LocalFolderUpdates.mark(targets + changedItems)
         val previousLocal = localRefreshJob
         val currentScan = scanJob
         return GlobalScope.launch(Dispatchers.IO) {
@@ -417,12 +544,12 @@ object FolderVideoScanner {
                     saveCacheToDisk(context)
                 }
                 PrivateMigrationHistory(context).observe(touched, false)
-                LocalFolderUpdates.mark(touched)
+                LocalFolderUpdates.mark(touched + changedItems)
             } catch (failure: Exception) {
                 if (failure is CancellationException) throw failure
                 android.util.Log.w("FolderVideoScanner", "Local update requires a verified folder read", failure)
                 com.nkls.nekovideo.components.FolderContentCache.invalidate(targets)
-                LocalFolderUpdates.mark(targets)
+                LocalFolderUpdates.mark(targets + changedItems)
             }
         }.also { localRefreshJob = it }
     }
@@ -707,7 +834,9 @@ object FolderVideoScanner {
         directory: File,
         folderMap: ConcurrentHashMap<String, FolderInfo>,
         profile: ScanProfile? = null,
-        inheritedPrivateBoundary: Boolean = false
+        inheritedPrivateBoundary: Boolean = false,
+        maxDepth: Int = Int.MAX_VALUE,
+        entriesOverride: List<File>? = null
     ) {
         yield()
 
@@ -716,7 +845,7 @@ object FolderVideoScanner {
 
         profile?.let { it.directories++ }
         var stage = android.os.SystemClock.elapsedRealtimeNanos()
-        var listedEntries = directory.listFiles()?.toList()
+        var listedEntries = entriesOverride ?: directory.listFiles()?.toList()
         val names = listedEntries.orEmpty().mapTo(HashSet()) { it.name }
         val fastDiscovery = profile?.fastDiscovery == true && LockedPlaybackSession.sessionPassword == null && listedEntries != null
         // Keep this listing read-only even if authentication happens halfway through the walk.
@@ -821,6 +950,7 @@ object FolderVideoScanner {
         }
 
         profile?.record("fsFolderContentMs", stage)
+        if (maxDepth == 0) return
         stage = android.os.SystemClock.elapsedRealtimeNanos()
         val knownVideoPaths = if (isLocked) {
             LockedPlaybackSession.getManifestForFolder(directory.absolutePath)?.files
@@ -835,7 +965,7 @@ object FolderVideoScanner {
                 File(subDir, ".nomedia").exists() || FolderLockManager.isLocked(subDir.absolutePath))
         }
         profile?.record("fsChildDirectoriesMs", stage)
-        subfolders.forEach { scanSecureFoldersRecursive(context, it, folderMap, profile, privateBoundary) }
+        subfolders.forEach { scanSecureFoldersRecursive(context, it, folderMap, profile, privateBoundary, maxDepth - 1) }
     }
 
     private fun addVideoToFolder(
