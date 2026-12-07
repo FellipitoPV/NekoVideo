@@ -10,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import com.nkls.nekovideo.components.helpers.FolderLockManager
 import com.nkls.nekovideo.components.helpers.LockedPlaybackSession
+import com.nkls.nekovideo.components.helpers.LockedFileEntry
 import com.nkls.nekovideo.components.helpers.formatStoredVideoDuration
 import com.nkls.nekovideo.components.helpers.formatVideoTime
 import kotlinx.coroutines.*
@@ -139,7 +140,10 @@ object OptimizedThumbnailManager {
     }
 
     // Função pública síncrona para buscar do disco
-    fun loadThumbnailFromDiskSync(context: Context, videoPath: String): Bitmap? {
+    fun loadThumbnailFromDiskSync(context: Context, videoPath: String): Bitmap? =
+        loadThumbnailFromDiskSync(context, videoPath, getCurrentThumbnailSize(context))
+
+    private fun loadThumbnailFromDiskSync(context: Context, videoPath: String, size: Int): Bitmap? {
         val cleanPath = cleanThumbnailPath(videoPath)
         val thumbnail = if (isLockedThumbnailPath(videoPath)) {
             FolderLockManager.getLockedThumbnail(cleanPath)
@@ -147,10 +151,13 @@ object OptimizedThumbnailManager {
             loadThumbnailFromDisk(context, cleanPath)
         }
 
-        if (thumbnail != null && !thumbnail.isRecycled) {
-            thumbnailCache.put(cleanPath.hashCode().toString(), thumbnail)
+        if (thumbnail == null) return null
+        if (!thumbnail.matchesSize(size)) {
+            thumbnail.recycle()
+            return null
         }
 
+        thumbnailCache.put(cleanPath.hashCode().toString(), thumbnail)
         return thumbnail
     }
 
@@ -166,7 +173,7 @@ object OptimizedThumbnailManager {
     /**
      * Cria uma thumbnail quadrada com CENTER CROP (corta no centro ao invés de amassar)
      */
-    private fun createCenterCroppedThumbnail(source: Bitmap, targetSize: Int): Bitmap {
+    internal fun createCenterCroppedThumbnail(source: Bitmap, targetSize: Int): Bitmap {
         val sourceWidth = source.width
         val sourceHeight = source.height
 
@@ -203,21 +210,13 @@ object OptimizedThumbnailManager {
         // Primeiro verifica se já existe em cache (RAM ou disco)
         val cleanPath = cleanThumbnailPath(videoPath)
         val key = cleanPath.hashCode().toString()
+        val thumbnailSize = getCurrentThumbnailSize(context)
 
         // 1. Verifica RAM
-        val ramBitmap = thumbnailCache.get(key)
-        if (ramBitmap != null && !ramBitmap.isRecycled) {
-            return ramBitmap
-        }
+        getCachedThumbnail(videoPath, thumbnailSize)?.let { return it }
 
         // 2. Verifica disco
-        val diskBitmap = loadThumbnailFromDiskSync(context, cleanPath)
-        if (diskBitmap != null) {
-            thumbnailCache.put(key, diskBitmap)
-            return diskBitmap
-        }
-
-        val thumbnailSize = getThumbnailSizeFromSettings(context)
+        loadThumbnailFromDiskSync(context, videoPath, thumbnailSize)?.let { return it }
 
         if (isLockedThumbnailPath(videoPath)) {
             return FolderLockManager.generateAndSaveLockedThumbnail(cleanPath, thumbnailSize)?.also { thumbnail ->
@@ -234,12 +233,8 @@ object OptimizedThumbnailManager {
 
             val bitmap = EmbeddedVideoArtwork.fromMatroska(File(cleanPath), thumbnailSize) ?: run {
                 retriever.setDataSource(cleanPath)
-                EmbeddedVideoArtwork.fromMetadata(retriever, thumbnailSize) ?: retriever.getScaledFrameAtTime(
-                    getMiddleFrameTimeUs(retriever),
-                    MediaMetadataRetriever.OPTION_CLOSEST_SYNC,
-                    thumbnailSize,
-                    thumbnailSize
-                )
+                EmbeddedVideoArtwork.fromMetadata(retriever, thumbnailSize)
+                    ?: extractThumbnailFrame(retriever, thumbnailSize)
             }
 
             if (bitmap != null) {
@@ -273,9 +268,18 @@ object OptimizedThumbnailManager {
         }
     }
 
-    private fun getMiddleFrameTimeUs(retriever: MediaMetadataRetriever): Long {
+    internal fun extractThumbnailFrame(retriever: MediaMetadataRetriever, targetSize: Int): Bitmap? {
         val durationMs = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull() ?: 0L
-        return (durationMs * 1000L) / 2
+        val width = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH)?.toIntOrNull() ?: 0
+        val height = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT)?.toIntOrNull() ?: 0
+        val shortSide = minOf(width, height)
+        val decodeSize = if (shortSide > 0) {
+            (targetSize.toLong() * maxOf(width, height) / shortSide)
+                .coerceIn(targetSize.toLong(), targetSize * 3L).toInt()
+        } else targetSize
+        return retriever.getScaledFrameAtTime(
+            durationMs * 500L, MediaMetadataRetriever.OPTION_CLOSEST_SYNC, decodeSize, decodeSize
+        )
     }
 
     /**
@@ -284,6 +288,36 @@ object OptimizedThumbnailManager {
      */
     fun getOrGenerateThumbnailSync(context: Context, videoPath: String): Bitmap? {
         return generateThumbnailSync(context, videoPath)
+    }
+
+    internal suspend fun loadThumbnailForFolderPreview(context: Context, videoPath: String): Bitmap? =
+        thumbnailSemaphore.withPermit {
+            withContext(Dispatchers.IO) { generateThumbnailSync(context, videoPath) }
+        }
+
+    internal suspend fun loadLockedThumbnailForFolderPreview(
+        file: File,
+        size: Int,
+        entry: LockedFileEntry,
+        isAuthorized: () -> Boolean,
+        legacyKey: () -> ByteArray?
+    ): Bitmap? = thumbnailSemaphore.withPermit {
+        withContext(Dispatchers.IO) {
+            if (!isAuthorized()) return@withContext null
+            FolderLockManager.getLockedThumbnail(file.path)?.let { cached ->
+                if (cached.matchesSize(size)) return@withContext cached
+                cached.recycle()
+            }
+            val portable = entry.portableMetadata
+            val key = if (portable == null) legacyKey() else
+                runCatching { java.util.Base64.getDecoder().decode(portable.contentKey) }.getOrNull()
+            if (key == null) return@withContext null
+            try {
+                FolderLockManager.generateAndSaveLockedThumbnail(file, size, key, portable?.payloadSize ?: file.length())
+            } finally {
+                if (portable != null) key.fill(0)
+            }
+        }
     }
 
     /**
@@ -378,17 +412,6 @@ object OptimizedThumbnailManager {
         }
     }
 
-    private fun getThumbnailSizeFromSettings(context: Context): Int {
-        val prefs = context.getSharedPreferences("nekovideo_settings", Context.MODE_PRIVATE)
-        return when (prefs.getString("thumbnail_quality", "medium")) {
-            "low" -> 96
-            "medium" -> 120
-            "high" -> 150
-            "original" -> 200
-            else -> 120
-        }
-    }
-
     private fun shouldShowThumbnails(context: Context): Boolean {
         return context.getSharedPreferences("nekovideo_settings", Context.MODE_PRIVATE)
             .getBoolean("show_thumbnails", true)
@@ -417,16 +440,15 @@ object OptimizedThumbnailManager {
     }
 
     // Busca em RAM apenas (disco é feito no loadVideoMetadataWithDelay)
-    fun getCachedThumbnail(videoPath: String): Bitmap? {
+    fun getCachedThumbnail(context: Context, videoPath: String): Bitmap? =
+        getCachedThumbnail(videoPath, getCurrentThumbnailSize(context))
+
+    private fun getCachedThumbnail(videoPath: String, size: Int): Bitmap? {
         val key = cleanThumbnailPath(videoPath).hashCode().toString()
-
-        val ramBitmap = thumbnailCache.get(key)
-        if (ramBitmap != null && !ramBitmap.isRecycled) {
-            return ramBitmap
-        }
-
-        return null
+        return thumbnailCache.get(key)?.takeIf { it.matchesSize(size) }
     }
+
+    private fun Bitmap.matchesSize(size: Int): Boolean = !isRecycled && width == size && height == size
 
     // Carregamento com cache persistente per-folder
     suspend fun loadVideoMetadataWithDelay(
@@ -449,14 +471,8 @@ object OptimizedThumbnailManager {
         val showFileSizes = shouldShowFileSizes(context)
 
         // 1. Verifica cache em RAM, depois disco
-        var cachedThumbnail = if (showThumbnails) {
-            val ramBitmap = thumbnailCache.get(key)
-            if (ramBitmap != null && !ramBitmap.isRecycled) {
-                ramBitmap
-            } else {
-                // Busca do disco (cache central, pasta segura, com fallback legado)
-                loadThumbnailFromDiskSync(context, videoPath)
-            }
+        val cachedThumbnail = if (showThumbnails) {
+            getCachedThumbnail(context, videoPath) ?: loadThumbnailFromDiskSync(context, videoPath)
         } else null
 
         val cachedDuration = if (showDurations) durationCache.get(videoPath) else null
@@ -520,9 +536,6 @@ object OptimizedThumbnailManager {
                         loadedThumbnails[key] = true
                         thumbnailStates[key] = ThumbnailState.LOADED
 
-                        if (showThumbnails && thumbnail != null && !thumbnail.isRecycled) {
-                            thumbnailCache.put(key, thumbnail)
-                        }
                         if (showDurations && duration != null) {
                             durationCache.put(videoPath, duration)
                         }
@@ -704,7 +717,7 @@ object OptimizedThumbnailManager {
     fun isShowThumbnailsEnabled(context: Context) = shouldShowThumbnails(context)
     fun isShowDurationsEnabled(context: Context) = shouldShowDurations(context)
     fun isShowFileSizesEnabled(context: Context) = shouldShowFileSizes(context)
-    fun getCurrentThumbnailSize(context: Context) = getThumbnailSizeFromSettings(context)
+    fun getCurrentThumbnailSize(context: Context) = ThumbnailQuality.read(context).sizePx
 
     // Estatísticas (RAM only)
     fun getCacheStats(): String {

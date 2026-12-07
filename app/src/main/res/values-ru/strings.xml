@@ -376,6 +376,9 @@
     <string name="display_quality">Качество</string>
     <string name="display_thumbnail_quality">Разрешение миниатюр</string>
     <string name="display_thumbnail_quality_desc">Качество генерируемых миниатюр</string>
+    <string name="thumbnail_quality_sharp">Высокое</string>
+    <string name="thumbnail_quality_medium">Среднее</string>
+    <string name="thumbnail_quality_low">Низкое</string>
 
     <!-- Quality Options -->
     <string name="quality_low">Низкое (360p)</string>

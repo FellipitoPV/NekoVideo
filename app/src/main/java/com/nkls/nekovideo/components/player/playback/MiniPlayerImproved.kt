@@ -487,8 +487,7 @@ fun MiniPlayerImproved(
 private suspend fun loadExistingThumbnail(context: android.content.Context, videoUri: String): Bitmap? =
     withContext(Dispatchers.IO) {
         try {
-            val cleanPath = videoUri.removePrefix("locked://").removePrefix("file://")
-            OptimizedThumbnailManager.getCachedThumbnail(cleanPath)
+            OptimizedThumbnailManager.getCachedThumbnail(context, videoUri)
                 ?: OptimizedThumbnailManager.loadThumbnailFromDiskSync(context, videoUri)
         } catch (e: Exception) {
             null

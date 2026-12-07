@@ -110,7 +110,7 @@ class DLNACastService : Service() {
     private fun loadThumbnail(): Bitmap? {
         val path = castManager.currentVideoPath.ifEmpty { return null }
         val cleanPath = path.removePrefix("locked://").removePrefix("file://")
-        return OptimizedThumbnailManager.getCachedThumbnail(cleanPath)
+        return OptimizedThumbnailManager.getCachedThumbnail(this, cleanPath)
             ?: OptimizedThumbnailManager.loadThumbnailFromDiskSync(this, path)
     }
 

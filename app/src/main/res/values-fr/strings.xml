@@ -376,6 +376,9 @@
     <string name="display_quality">Qualité</string>
     <string name="display_thumbnail_quality">Résolution des Vignettes</string>
     <string name="display_thumbnail_quality_desc">Qualité des vignettes générées</string>
+    <string name="thumbnail_quality_sharp">Nette</string>
+    <string name="thumbnail_quality_medium">Moyenne</string>
+    <string name="thumbnail_quality_low">Basse</string>
 
     <!-- Quality Options -->
     <string name="quality_low">Faible (360p)</string>

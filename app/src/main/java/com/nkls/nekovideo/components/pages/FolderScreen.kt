@@ -897,7 +897,7 @@ private fun buildPinnedFolderItem(
 }
 
 
-private fun applySorting(items: List<MediaItem>, sortType: SortType): List<MediaItem> {
+internal fun applySorting(items: List<MediaItem>, sortType: SortType): List<MediaItem> {
     val (folders, videos) = items.partition { it.isFolder }
     fun sortGroup(group: List<MediaItem>): List<MediaItem> = when (sortType) {
         SortType.NAME_ASC -> group.sortedByName { it.displayName }
@@ -1435,6 +1435,7 @@ fun FolderScreen(
     val fullScanVersion by FolderVideoScanner.fullScanVersion.collectAsState()
     val rootRefreshVersion by FolderVideoScanner.rootRefreshVersion.collectAsState()
     val isScanning by FolderVideoScanner.isScanning.collectAsState()
+    var thumbnailSize by remember(context) { mutableIntStateOf(OptimizedThumbnailManager.getCurrentThumbnailSize(context)) }
     var showDurations by remember { mutableStateOf(displayPrefs.getBoolean("show_durations", true)) }
     var showFileSizes by remember { mutableStateOf(displayPrefs.getBoolean("show_file_sizes", false)) }
     var showAllFolders by remember(displayPrefs) { mutableStateOf(displayPrefs.getBoolean(SHOW_ALL_FOLDERS_KEY, false)) }
@@ -1447,6 +1448,7 @@ fun FolderScreen(
                     val savedSort = displayPrefs.getString(key, null)
                     sortType = SortType.entries.firstOrNull { it.name == savedSort } ?: SortType.NAME_ASC
                 }
+                ThumbnailQuality.KEY -> thumbnailSize = OptimizedThumbnailManager.getCurrentThumbnailSize(context)
                 "show_durations" -> showDurations = displayPrefs.getBoolean(key, true)
                 "show_file_sizes" -> showFileSizes = displayPrefs.getBoolean(key, false)
                 SHOW_ALL_FOLDERS_KEY -> showAllFolders = displayPrefs.getBoolean(key, false)
@@ -1616,6 +1618,9 @@ fun FolderScreen(
     }
 
     val credentialVersion = LockedPlaybackSession.credentialVersion
+    val folderPreviewAccess = if (showPrivateFolders && LockedPlaybackSession.sessionPassword != null) {
+        FolderPreviewAccess(FilesManager.SecureFoldersVisibility.visibilityVersion, credentialVersion)
+    } else null
     var folderVideoPaths by remember(showUntaggedOnly, showPrivateFolders, nomediaSettings, credentialVersion) {
         mutableStateOf<Map<String, Set<String>>>(emptyMap())
     }
@@ -1981,6 +1986,7 @@ fun FolderScreen(
                                                 item(key = "continue_watching") {
                                                     ContinueWatchingCard(
                                                         entry = entry,
+                                                        thumbnailSize = thumbnailSize,
                                                         onClick = { onContinueWatchingClick(entry) }
                                                     )
                                                 }
@@ -1999,6 +2005,23 @@ fun FolderScreen(
                                                 showUntaggedOnly = showUntaggedOnly,
                                                 untaggedFolderCounts = untaggedFolderCounts,
                                                 showThumbnails = true,
+                                                thumbnailSize = thumbnailSize,
+                                                folderPreview = { item ->
+                                                    if (item.isStorageRoot) {
+                                                        emptyList()
+                                                    } else {
+                                                        val revision = remember(item.path, localVersion) {
+                                                            LocalFolderUpdates.revision(item.path)
+                                                        }
+                                                        val untaggedPaths = if (showUntaggedOnly) {
+                                                            folderVideoPaths[item.path].orEmpty()
+                                                                .filterTo(HashSet()) { tagCountCache.counts[it] == 0 }
+                                                        } else null
+                                                        rememberFolderPreview(context, item.path, scannerCache[item.path],
+                                                            sortType, thumbnailSize, revision, visibility, nomediaSettings,
+                                                            folderPreviewAccess, untaggedPaths)
+                                                    }
+                                                },
                                                 showDurations = showDurations,
                                                 showFileSizes = showFileSizes,
                                                 isSecureMode = isSecureMode,
@@ -2035,6 +2058,8 @@ private fun MediaRow(
     items: List<MediaItem>,
     sortType: SortType,
     gridColumns: Int,
+    thumbnailSize: Int,
+    folderPreview: @Composable (MediaItem) -> List<Bitmap>,
     renameTrigger: Int,
     isPlayerOverlayVisible: Boolean,
     selectedItems: MutableList<String>,
@@ -2069,6 +2094,8 @@ private fun MediaRow(
                 showUntaggedOnly = showUntaggedOnly,
                 untaggedFolderCount = untaggedFolderCounts[item.path],
                 showThumbnails = showThumbnails,
+                thumbnailSize = thumbnailSize,
+                folderPreview = if (item.isFolder) folderPreview(item) else emptyList(),
                 showDurations = showDurations,
                 showFileSizes = showFileSizes,
                 gridColumns = gridColumns,
@@ -2108,14 +2135,15 @@ private fun MediaRow(
 @Composable
 private fun ContinueWatchingCard(
     entry: ContinueWatchingEntry,
+    thumbnailSize: Int,
     onClick: () -> Unit
 ) {
     val context = LocalContext.current
-    var thumbnail by remember(entry.videoPath) { mutableStateOf<Bitmap?>(null) }
+    var thumbnail by remember(entry.videoPath, thumbnailSize) { mutableStateOf<Bitmap?>(null) }
 
-    LaunchedEffect(entry.videoPath) {
+    LaunchedEffect(entry.videoPath, thumbnailSize) {
         thumbnail = withContext(Dispatchers.IO) {
-            OptimizedThumbnailManager.getCachedThumbnail(entry.videoPath)
+            OptimizedThumbnailManager.getCachedThumbnail(context, entry.videoPath)
                 ?: OptimizedThumbnailManager.loadThumbnailFromDiskSync(context, entry.videoPath)
                 ?: OptimizedThumbnailManager.getOrGenerateThumbnailSync(context, entry.videoPath)
         }
@@ -2232,6 +2260,8 @@ private fun MediaCard(
     showThumbnails: Boolean,
     showDurations: Boolean,
     showFileSizes: Boolean,
+    thumbnailSize: Int,
+    folderPreview: List<Bitmap>,
     gridColumns: Int,
     isSecureMode: Boolean,
     progressEntry: VideoProgressEntry?,
@@ -2243,7 +2273,7 @@ private fun MediaCard(
 ) {
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
-    var thumbnail by remember(item.path) { mutableStateOf<Bitmap?>(null) }
+    var thumbnail by remember(item.path, thumbnailSize) { mutableStateOf<Bitmap?>(null) }
     var duration by remember(item.path, item.durationHint) { mutableStateOf(item.durationHint) }
     var fileSize by remember(item.path) { mutableStateOf<String?>(null) }
     var isLoading by remember(item.path) { mutableStateOf(false) }
@@ -2299,7 +2329,7 @@ private fun MediaCard(
         }
     }
 
-    LaunchedEffect(item.path, showThumbnails, showDurations, showFileSizes, retryCount) {
+    LaunchedEffect(item.path, showThumbnails, showDurations, showFileSizes, thumbnailSize, retryCount) {
         if (!item.isFolder && (showThumbnails || showDurations || showFileSizes) && !hasError) {
             job?.cancel()
             isLoading = true
@@ -2311,7 +2341,7 @@ private fun MediaCard(
                     // Check for saved thumbnail from locked folder
                     if (showThumbnails) {
                         // 1. Verifica RAM antes de ir ao disco
-                        val cachedThumb = OptimizedThumbnailManager.getCachedThumbnail(item.path)
+                        val cachedThumb = OptimizedThumbnailManager.getCachedThumbnail(context, item.path)
                         if (cachedThumb != null) {
                             withContext(Dispatchers.Main) { thumbnail = cachedThumb }
                             // Só retorna cedo se não precisar de duração/tamanho
@@ -2326,8 +2356,6 @@ private fun MediaCard(
                                     ?: OptimizedThumbnailManager.generateThumbnailSync(context, item.path)
                             } else null
                             if (lockedThumb != null) {
-                                val cacheKey = item.path.hashCode().toString()
-                                OptimizedThumbnailManager.thumbnailCache.put(cacheKey, lockedThumb)
                                 withContext(Dispatchers.Main) { thumbnail = lockedThumb }
                                 if (!showDurations && !showFileSizes) {
                                     withContext(Dispatchers.Main) { isLoading = false }
@@ -2417,7 +2445,7 @@ private fun MediaCard(
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
             if (item.isFolder) {
-                FolderContent(item, showUntaggedOnly, untaggedFolderCount)
+                FolderContent(item, showUntaggedOnly, untaggedFolderCount, preview = folderPreview)
             } else {
                 VideoContent(
                     item = item,
@@ -2474,7 +2502,8 @@ private fun FolderContent(
     item: MediaItem,
     showUntaggedOnly: Boolean,
     untaggedCount: UntaggedFolderCount?,
-    contentAlpha: Float = 1f
+    contentAlpha: Float = 1f,
+    preview: List<Bitmap> = emptyList()
 ) {
     val isSecure = item.name.startsWith(".") || item.isInsidePrivateFolder
     val isLocked = FolderLockManager.isLocked(item.path)
@@ -2489,7 +2518,14 @@ private fun FolderContent(
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Box(
+        if (preview.isNotEmpty()) {
+            FolderPreviewGrid(
+                thumbnails = preview,
+                isPinned = item.isPinned,
+                isLocked = isLocked,
+                modifier = Modifier.weight(1f).padding(5.dp).alpha(contentAlpha)
+            )
+        } else Box(
             modifier = Modifier.size(40.dp).weight(1f).alpha(contentAlpha),
             contentAlignment = Alignment.Center
         ) {

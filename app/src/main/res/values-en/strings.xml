@@ -379,6 +379,9 @@
     <string name="display_quality">Quality</string>
     <string name="display_thumbnail_quality">Thumbnail Resolution</string>
     <string name="display_thumbnail_quality_desc">Generated thumbnail quality</string>
+    <string name="thumbnail_quality_sharp">Sharp</string>
+    <string name="thumbnail_quality_medium">Medium</string>
+    <string name="thumbnail_quality_low">Low</string>
 
     <!-- Quality Options -->
     <string name="quality_low">Low (360p)</string>

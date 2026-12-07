@@ -1434,39 +1434,38 @@ object FolderLockManager {
      * Generates and saves a thumbnail for a locked video using the active XOR session.
      * Uses a custom MediaDataSource to reverse XOR on-the-fly without touching the file.
      */
-    fun generateAndSaveLockedThumbnail(videoPath: String, targetSize: Int = 120): Bitmap? {
+    fun generateAndSaveLockedThumbnail(videoPath: String, targetSize: Int): Bitmap? {
         val file = File(videoPath)
-        val folder = file.parentFile ?: return null
         val xorKey = LockedPlaybackSession.getXorKeyForFile(videoPath) ?: return null
+        return generateAndSaveLockedThumbnail(file, targetSize, xorKey,
+            LockedPlaybackSession.getPayloadSize(videoPath) ?: file.length())
+    }
 
+    internal fun generateAndSaveLockedThumbnail(file: File, targetSize: Int, xorKey: ByteArray, payloadSize: Long): Bitmap? {
+        val folder = file.parentFile ?: return null
         val thumbsDir = File(folder, THUMBS_DIR)
         if (!thumbsDir.exists()) thumbsDir.mkdirs()
 
         val retriever = MediaMetadataRetriever()
         return try {
-            val bitmap = EmbeddedVideoArtwork.fromMatroska(file, targetSize, xorKey) ?: run {
-                retriever.setDataSource(XorMediaDataSource(file, xorKey))
-                EmbeddedVideoArtwork.fromMetadata(retriever, targetSize) ?: run {
-                    val durationMs = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull() ?: 0L
-                    retriever.getScaledFrameAtTime(
-                        (durationMs * 1000L) / 2,
-                        MediaMetadataRetriever.OPTION_CLOSEST_SYNC,
-                        targetSize,
-                        targetSize
-                    )
-                }
+            val bitmap = EmbeddedVideoArtwork.fromMatroska(file, targetSize, xorKey, payloadSize) ?: run {
+                retriever.setDataSource(XorMediaDataSource(file, xorKey, payloadSize = payloadSize))
+                EmbeddedVideoArtwork.fromMetadata(retriever, targetSize)
+                    ?: OptimizedThumbnailManager.extractThumbnailFrame(retriever, targetSize)
             }
-            if (bitmap != null) {
+            bitmap?.let { source ->
+                val thumbnail = OptimizedThumbnailManager.createCenterCroppedThumbnail(source, targetSize)
+                if (thumbnail !== source) source.recycle()
                 val thumbFile = File(thumbsDir, file.name)
                 val baos = java.io.ByteArrayOutputStream()
-                bitmap.compress(Bitmap.CompressFormat.JPEG, 85, baos)
+                thumbnail.compress(Bitmap.CompressFormat.JPEG, 85, baos)
                 val thumbBytes = baos.toByteArray()
                 for (i in thumbBytes.indices) {
                     thumbBytes[i] = (thumbBytes[i].toInt() xor THUMB_XOR_KEY[i % THUMB_XOR_KEY.size].toInt()).toByte()
                 }
                 thumbFile.writeBytes(thumbBytes)
+                thumbnail
             }
-            bitmap
         } catch (e: Exception) {
             Log.w(TAG, "Failed to generate locked thumbnail for: ${file.name}", e)
             null

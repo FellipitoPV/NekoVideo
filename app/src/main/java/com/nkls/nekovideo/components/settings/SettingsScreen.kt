@@ -124,6 +124,7 @@ import com.nkls.nekovideo.theme.ThemeManager
 import androidx.core.content.edit
 import com.nkls.nekovideo.components.OptimizedThumbnailManager
 import com.nkls.nekovideo.components.ThumbnailCacheCleaner
+import com.nkls.nekovideo.components.ThumbnailQuality
 import com.nkls.nekovideo.components.helpers.TagEntity
 import com.nkls.nekovideo.components.helpers.TagScope
 import com.nkls.nekovideo.components.helpers.SortRowMessageCenter
@@ -796,6 +797,7 @@ private fun formatStorageUsage(bytes: Long): String? {
 fun StorageSettingsScreen() {
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
+    var thumbnailQuality by remember(context) { mutableStateOf(ThumbnailQuality.read(context)) }
     val thumbnailCleanupState by ThumbnailCacheCleaner.state.collectAsState()
     var thumbnailCacheBytes by remember { mutableStateOf(0L) }
     var watchHistoryBytes by remember { mutableStateOf(0L) }
@@ -854,6 +856,21 @@ fun StorageSettingsScreen() {
         ) {
             item {
                 SettingsSectionHeader(stringResource(R.string.storage_thumbnails_section), isCompact)
+            }
+
+            item {
+                SettingsDropdownItem(
+                    icon = Icons.Default.Image,
+                    title = stringResource(R.string.display_thumbnail_quality),
+                    subtitle = stringResource(R.string.display_thumbnail_quality_desc),
+                    options = ThumbnailQuality.entries.map { it.value to stringResource(it.labelRes) },
+                    selectedValue = thumbnailQuality.value,
+                    onValueChange = { value ->
+                        thumbnailQuality = ThumbnailQuality.entries.first { it.value == value }
+                        thumbnailQuality.save(context)
+                    },
+                    isCompact = isCompact
+                )
             }
 
             item {

@@ -378,6 +378,9 @@
     <string name="display_quality">Calidad</string>
     <string name="display_thumbnail_quality">Resolución de Miniaturas</string>
     <string name="display_thumbnail_quality_desc">Calidad de miniaturas generadas</string>
+    <string name="thumbnail_quality_sharp">Nítida</string>
+    <string name="thumbnail_quality_medium">Media</string>
+    <string name="thumbnail_quality_low">Baja</string>
 
     <!-- Quality Options -->
     <string name="quality_low">Baja (360p)</string>

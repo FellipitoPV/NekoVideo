@@ -382,8 +382,11 @@
     <string name="display_grid_columns">Colunas na Grid</string>
     <string name="display_grid_columns_desc">Número de colunas na lista</string>
     <string name="display_quality">Qualidade</string>
-    <string name="display_thumbnail_quality">Resolução da Thumbnail</string>
+    <string name="display_thumbnail_quality">Resolução das miniaturas</string>
     <string name="display_thumbnail_quality_desc">Qualidade das miniaturas geradas</string>
+    <string name="thumbnail_quality_sharp">Nítida</string>
+    <string name="thumbnail_quality_medium">Média</string>
+    <string name="thumbnail_quality_low">Baixa</string>
 
     <!-- Quality Options -->
     <string name="quality_low">Baixa (360p)</string>

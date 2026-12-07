@@ -376,6 +376,9 @@
     <string name="display_quality">Qualität</string>
     <string name="display_thumbnail_quality">Vorschaubild-Auflösung</string>
     <string name="display_thumbnail_quality_desc">Qualität der generierten Vorschaubilder</string>
+    <string name="thumbnail_quality_sharp">Scharf</string>
+    <string name="thumbnail_quality_medium">Mittel</string>
+    <string name="thumbnail_quality_low">Niedrig</string>
 
     <!-- Quality Options -->
     <string name="quality_low">Niedrig (360p)</string>

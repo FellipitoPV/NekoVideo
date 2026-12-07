@@ -1,15 +1,20 @@
 package com.nkls.nekovideo.components
 
+import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Color
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.nkls.nekovideo.components.helpers.FolderVisibilityOverrides
+import com.nkls.nekovideo.components.helpers.FolderVisibilityPolicy
+import com.nkls.nekovideo.components.helpers.NomediaVisibilitySettings
 import com.nkls.nekovideo.components.helpers.LockedFileEntry
 import com.nkls.nekovideo.components.helpers.LockedFolderManifest
 import com.nkls.nekovideo.components.helpers.LockedPlaybackSession
 import java.io.File
 import java.nio.file.Files
 import java.security.MessageDigest
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -40,6 +45,48 @@ class EmbeddedArtworkDeviceTest {
         }
     }
 
+    @Test fun qualityChangesReplacePreviouslyCachedThumbnails() = withFolder { folder ->
+        val manager = OptimizedThumbnailManager
+        val prefs = context.getSharedPreferences("nekovideo_settings", Context.MODE_PRIVATE)
+        val previousValue = prefs.getString(ThumbnailQuality.KEY, null)
+        val video = copyAsset(folder, "plain.mp4")
+        try {
+            ThumbnailQuality.MEDIUM.save(context)
+            assertEquals(120, checkNotNull(manager.generateThumbnailSync(context, video.path)).width)
+
+            prefs.edit().remove(ThumbnailQuality.KEY).commit()
+            assertEquals(240, manager.getCurrentThumbnailSize(context))
+            assertNull(manager.getCachedThumbnail(context, video.path))
+            assertNull(manager.loadThumbnailFromDiskSync(context, video.path))
+            assertEquals(240, checkNotNull(manager.generateThumbnailSync(context, video.path)).width)
+
+            ThumbnailQuality.LOW.save(context)
+            assertNull(manager.getCachedThumbnail(context, video.path))
+            assertNull(manager.loadThumbnailFromDiskSync(context, video.path))
+            assertEquals(96, checkNotNull(manager.generateThumbnailSync(context, video.path)).width)
+            assertEquals(96, checkNotNull(manager.loadThumbnailFromDiskSync(context, video.path)).width)
+        } finally {
+            prefs.edit().putString(ThumbnailQuality.KEY, previousValue).commit()
+        }
+    }
+
+    @Test fun folderPreviewsUseTheFirstFourVisibleDirectVideos() = withFolder { folder ->
+        val files = (1..6).map { number ->
+            File(folder, "Video $number.mp4").apply { writeText("test video") }
+        }
+        File(folder, "Child").apply { mkdir() }.resolve("Video 7.mp4").writeText("nested video")
+        val visibility = FolderVisibilityOverrides(hiddenPaths = setOf(files[4].path))
+        fun preview(): List<String> {
+            val policy = FolderVisibilityPolicy(context, privateVisible = false,
+                settings = NomediaVisibilitySettings(requireAuthentication = true), overrides = visibility)
+            return folderPreviewVideoPaths(folder.path, null, SortType.NAME_DESC, policy, null)
+        }
+
+        assertEquals(listOf(files[5], files[3], files[2], files[1]).map { it.path }, preview())
+        File(folder, ".nomedia").createNewFile()
+        assertTrue(preview().isEmpty())
+    }
+
     @Test fun fallsBackToAFrameWhenTheCoverIsAbsentOrInvalid() = withFolder { folder ->
         for (name in listOf("plain.mp4", "plain.mkv", "broken-cover.mkv")) {
             val video = copyAsset(folder, name)
@@ -64,8 +111,22 @@ class EmbeddedArtworkDeviceTest {
         File(folder, ".neko_locked").createNewFile()
         val originalDigest = digest(video)
         assertNull(OptimizedThumbnailManager.generateThumbnailSync(context, "locked://${video.path}"))
+        val entry = LockedFileEntry(video.name, "clip.mkv", video.length())
+        val size = OptimizedThumbnailManager.getCurrentThumbnailSize(context)
+        runBlocking {
+            val manager = OptimizedThumbnailManager
+            assertNull(manager.loadLockedThumbnailForFolderPreview(video, size, entry,
+                isAuthorized = { false }, legacyKey = { error("A hidden preview must not access the key") }))
+            val preview = manager.loadLockedThumbnailForFolderPreview(video, size, entry,
+                isAuthorized = { true }, legacyKey = { key })
+            assertColor(checkNotNull(preview), Color.RED)
+            assertTrue(!LockedPlaybackSession.hasSessionForFolder(folder.path))
+            assertNull(manager.loadLockedThumbnailForFolderPreview(video, size, entry,
+                isAuthorized = { false }, legacyKey = { error("A hidden preview must not read the cache") }))
+        }
+        check(File(folder, ".neko_thumbs/${video.name}").delete())
         val manifest = LockedFolderManifest(
-            folder.path, folder.name, listOf(LockedFileEntry(video.name, "clip.mkv", video.length())),
+            folder.path, folder.name, listOf(entry),
             salt = "", lockedAt = 1
         )
         LockedPlaybackSession.start(key, manifest, folder.path)

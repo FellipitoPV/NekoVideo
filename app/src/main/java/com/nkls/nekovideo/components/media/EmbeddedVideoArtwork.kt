@@ -12,7 +12,7 @@ internal object EmbeddedVideoArtwork {
         retriever.embeddedPicture?.let { decode(it, targetSize) }
     }.getOrNull()
 
-    fun fromMatroska(file: File, targetSize: Int, xorKey: ByteArray? = null): Bitmap? = runCatching {
+    fun fromMatroska(file: File, targetSize: Int, xorKey: ByteArray? = null, payloadSize: Long = file.length()): Bitmap? = runCatching {
         if (xorKey == null) {
             RandomAccessFile(file, "r").use { input ->
                 MatroskaCoverReader(input.length()) { position, length ->
@@ -23,7 +23,7 @@ internal object EmbeddedVideoArtwork {
                 }.readCover { decode(it, targetSize) }
             }
         } else {
-            XorMediaDataSource(file, xorKey).use { input ->
+            XorMediaDataSource(file, xorKey, payloadSize = payloadSize).use { input ->
                 MatroskaCoverReader(input.getSize()) { position, length ->
                     val bytes = ByteArray(length)
                     var offset = 0

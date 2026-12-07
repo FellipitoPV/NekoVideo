@@ -588,24 +588,8 @@ class MediaPlaybackService : MediaSessionService() {
 
     // Busca somente thumbnails já existentes em RAM/disco.
     private fun loadThumbnailWithContext(videoPath: String): Bitmap? {
-        val key = videoPath.hashCode().toString()
-
-        // 1. Tenta RAM primeiro
-        val ramBitmap = OptimizedThumbnailManager.thumbnailCache.get(key)
-        if (ramBitmap != null && !ramBitmap.isRecycled) {
-            return ramBitmap
-        }
-
-        // 2. Busca do disco
-        val diskBitmap = OptimizedThumbnailManager.loadThumbnailFromDiskSync(this, videoPath)
-        if (diskBitmap != null) {
-            OptimizedThumbnailManager.thumbnailCache.put(key, diskBitmap)
-            return diskBitmap
-        }
-
-        // 3. Não existe - retorna null (será gerada em background)
-        // Não geramos aqui para não bloquear a thread principal
-        return null
+        return OptimizedThumbnailManager.getCachedThumbnail(this, videoPath)
+            ?: OptimizedThumbnailManager.loadThumbnailFromDiskSync(this, videoPath)
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -869,7 +853,7 @@ class MediaPlaybackService : MediaSessionService() {
 
     private suspend fun ensureThumbnailAvailable(target: CurrentArtworkTarget): Boolean = withContext(Dispatchers.IO) {
         try {
-            OptimizedThumbnailManager.getCachedThumbnail(target.videoPath)
+            OptimizedThumbnailManager.getCachedThumbnail(this@MediaPlaybackService, target.videoPath)
                 ?: OptimizedThumbnailManager.loadThumbnailFromDiskSync(this@MediaPlaybackService, target.videoPath)
                 ?: OptimizedThumbnailManager.generateThumbnailSync(this@MediaPlaybackService, target.videoPath)
         } catch (e: Exception) {

@@ -376,6 +376,9 @@
     <string name="display_quality">गुणवत्ता</string>
     <string name="display_thumbnail_quality">थंबनेल रिज़ॉल्यूशन</string>
     <string name="display_thumbnail_quality_desc">जेनरेट किए गए थंबनेल की गुणवत्ता</string>
+    <string name="thumbnail_quality_sharp">स्पष्ट</string>
+    <string name="thumbnail_quality_medium">मध्यम</string>
+    <string name="thumbnail_quality_low">कम</string>
 
     <!-- Quality Options -->
     <string name="quality_low">कम (360p)</string>

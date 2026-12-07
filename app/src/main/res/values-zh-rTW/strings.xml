@@ -376,6 +376,9 @@
     <string name="display_quality">畫質</string>
     <string name="display_thumbnail_quality">縮圖解析度</string>
     <string name="display_thumbnail_quality_desc">產生的縮圖品質</string>
+    <string name="thumbnail_quality_sharp">清晰</string>
+    <string name="thumbnail_quality_medium">中等</string>
+    <string name="thumbnail_quality_low">低</string>
 
     <!-- Quality Options -->
     <string name="quality_low">低 (360p)</string>
