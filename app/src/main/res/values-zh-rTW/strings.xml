@@ -68,7 +68,6 @@
     <string name="items_deleted_locked">項目已刪除！</string>
     <string name="files_secured">檔案已保護！</string>
     <string name="folder_created">資料夾已建立</string>
-    <string name="pull_to_refresh_tutorial">下拉以重新整理影片</string>
 
     <!-- Content descriptions -->
     <string name="cancel_description">取消</string>
@@ -165,9 +164,6 @@
     <string name="permission_button">允許檔案存取</string>
     <string name="permission_instructions">點擊上方按鈕，並在系統設定中開啟「允許管理所有檔案」權限。</string>
 
-    <!-- Pull to Refresh Tutorial -->
-    <string name="pull_to_refresh_title">下拉重新整理</string>
-    <string name="pull_to_refresh_description">按住並向下拖動此區域，以手動更新影片</string>
     <string name="updating_videos">正在更新影片…</string>
     <string name="pull_to_refresh">下拉重新整理</string>
     <string name="release_to_refresh">放開以重新整理</string>
@@ -218,34 +214,6 @@
     <string name="settings_changelog_desc">查看更新內容以及如何使用新功能</string>
     <string name="changelog_title">Changelog</string>
     <string name="changelog_latest_title">v%1$s 新功能</string>
-    <string name="changelog_rotation_title">新增畫面旋轉模式</string>
-    <string name="changelog_rotation_desc">點選播放器中的旋轉按鈕即可切換以下模式。你的選擇會被儲存：</string>
-    <string name="changelog_tag_folder_filter_title">尋找無標籤影片</string>
-    <string name="changelog_tag_folder_filter_description">排序選單中的<annotation emphasis="primary">無標籤</annotation>會顯示各資料夾內無標籤影片的數量，以及含有這類影片的直接子資料夾數量。可用<b>影片卡片上的快速按鈕</b>直接新增標籤。</string>
-    <string name="changelog_tag_preview_controls_title">標籤預覽可暫停</string>
-    <string name="changelog_tag_preview_controls_description">預覽時可以暫停，並<b>從暫停處繼續播放</b>。預覽會依影片比例和可用空間調整，<i>橫向顯示時也一樣</i>。</string>
-    <string name="changelog_open_shared_video_title">從其他應用程式開啟影片</string>
-    <string name="changelog_open_shared_video_description">NekoVideo 現在會出現在更多<annotation emphasis="primary">開啟方式</annotation>選單中，支援直接影片連結和個別分享的影片。載入較慢的連結有更多時間開啟。若影片來源發生錯誤，可點選<annotation emphasis="primary">重試</annotation>。</string>
-    <string name="changelog_cast_resume_and_pip_title">投放續播和自動畫中畫</string>
-    <string name="changelog_cast_resume_and_pip_description"><annotation emphasis="primary">繼續觀看</annotation>投放時會從<b>儲存的位置</b>接著播放，即使接收裝置載入較慢。影片暫停或投放已連線時，不會自動進入畫中畫。</string>
-    <string name="changelog_adaptive_track_dialog_title">音軌與字幕選擇適應螢幕</string>
-    <string name="changelog_adaptive_track_dialog_description"><b>音軌和字幕</b>選擇視窗會依可用空間調整，較長的清單可以捲動。<i>橫向顯示時</i>，空間足夠的話，字幕設定會顯示在清單旁。</string>
-    <string name="changelog_long_video_duration_title">影片長度顯示小時</string>
-    <string name="changelog_long_video_duration_description">長度達一小時的影片會顯示<b>小時、分鐘和秒</b>，例如 <annotation emphasis="primary">3:13:42</annotation>。較短的影片仍顯示分鐘和秒。</string>
-    <string name="changelog_pinned_folders_title">私密資料夾更快</string>
-    <string name="changelog_pinned_folders_desc">修正了快速切換私密資料夾中的影片時可能出現卡頓的問題。</string>
-    <string name="changelog_continue_watching_title">縮圖已最佳化</string>
-    <string name="changelog_continue_watching_desc">最佳化播放期間使用的縮圖，以降低裝置負載。</string>
-    <string name="changelog_external_player_title">大型播放清單更穩定</string>
-    <string name="changelog_external_player_desc">提升播放器在瀏覽大量影片清單時的穩定性。</string>
-    <string name="changelog_background_playback_title">播放更流暢</string>
-    <string name="changelog_background_playback_desc">快速跳過影片時，播放器封面更新現在會避免不必要的工作。</string>
-    <string name="changelog_dark_theme_title">更安全的操作</string>
-    <string name="changelog_dark_theme_desc">執行移動、設為私密、取消私密和刪除等操作時，處理對話框不能再透過點擊外部、返回鍵或拖曳手動關閉。</string>
-    <string name="changelog_pip_title">特殊私密資料夾</string>
-    <string name="changelog_pip_desc">根目錄中的特殊私密資料夾現在只顯示隨機播放操作，並隱藏重新命名、移動、釘選、設為私密、取消私密和刪除等無效操作。</string>
-    <string name="changelog_credits_title">視覺回饋</string>
-    <string name="changelog_credits_desc">TopBar 中的應用程式圖示現在點擊時會有快速縮小動畫，讓 3 次點擊操作更容易被注意到。</string>
     <string name="settings_security">安全與隱私</string>
     <string name="settings_security_desc">生物辨識和密碼選項</string>
     <string name="security_title">安全與隱私</string>
@@ -387,7 +355,6 @@
     <string name="quality_original">原始</string>
 
     <!-- Private folders hint -->
-    <string name="private_folders_hint">連續點擊頂部應用程式圖示 3 次可顯示/隱藏私密資料夾</string>
 
     <!-- Files Settings Screen -->
     <string name="files_management">管理</string>
@@ -601,4 +568,21 @@
     <string name="organize_folders_description">勾選要在這裡顯示的資料夾。</string>
     <string name="organize_folders_empty">沒有可用的子資料夾。</string>
     <string name="organize_folders_apply">套用</string>
+    <string name="changelog_playlist_shuffle_title">播放器隨機播放</string>
+    <string name="changelog_playlist_shuffle_description">在播放器右下方點選<b>播放模式按鈕</b>（正常模式下為 <annotation icon="playlist_play">正常播放</annotation>），直到出現 <annotation icon="shuffle">隨機播放</annotation> <annotation emphasis="primary">隨機播放</annotation>。目前影片會保留，所選模式也會被記住。切換模式時保留已打亂的順序，再次選擇隨機播放會<b>重新打亂順序</b>。簡短提示會確認所選模式。</string>
+    <string name="changelog_hidden_items_title">隱藏或刪除</string>
+    <string name="changelog_hidden_items_description">刪除時可選擇<b>在 NekoVideo 中隱藏</b>或從裝置永久刪除。資料夾刪除確認包含其中的檔案和子資料夾。可在<annotation emphasis="primary">設定 → 顯示 → 隱藏的項目</annotation>中恢復顯示。</string>
+    <string name="changelog_folder_visibility_title">選擇可見資料夾</string>
+    <string name="changelog_folder_visibility_description">使用<annotation emphasis="primary">資料夾可見性</annotation>選擇格狀檢視中顯示的子資料夾，<b>包括空資料夾</b>。資料夾名稱過長時會<b>水平捲動</b>，方便完整閱讀。</string>
+    <string name="changelog_folder_previews_title">資料夾預覽與縮圖品質</string>
+    <string name="changelog_folder_previews_description">資料夾卡片按目前排序預覽<b>最多四部影片</b>。私人資料夾在驗證身分的工作階段中也可顯示預覽，已鎖定資料夾會顯示鎖頭圖示。在<annotation emphasis="primary">儲存空間與快取</annotation>中可選擇清晰（預設）、中或低；縮圖會在顯示時更新。右上角的小圖示用於區分一般、已釘選及已鎖定的資料夾。</string>
+    <string name="changelog_library_refresh_title">更快的媒體庫更新</string>
+    <string name="changelog_library_refresh_description">使用已儲存的索引啟動時，更新會<b>優先處理根目錄和前幾個資料夾</b>。手動重新整理仍會搜尋所有可存取的儲存空間。刪除、移動及隱私變更會在操作完成後立即顯示，即使背景正在更新。</string>
+    <string name="changelog_compact_actions_title">更精簡的操作選單</string>
+    <string name="changelog_compact_actions_description">操作選單改為<b>四欄</b>排列，圖示與文字對齊。<annotation emphasis="primary">隨機播放</annotation>和<annotation emphasis="primary">新增資料夾</annotation>位於最前面，移至安全資料夾也有了專用圖示。僅在未選取項目時顯示新增資料夾；僅當所選項目全部為資料夾時才提供釘選及取消釘選。</string>
+    <string name="changelog_private_access_guide_title">私人資料夾使用提示</string>
+    <string name="changelog_private_access_guide_description">首次建立密碼並完成生物辨識設定提示後，對話方塊會說明存取方式：<b>快速點選頂端列的應用程式圖示三次</b>，然後使用密碼或已啟用的生物辨識驗證。首頁的固定提示已移除。</string>
+    <string name="private_folders_guide_title">如何存取私人資料夾</string>
+    <string name="private_folders_guide_message">若要顯示私人資料夾，請快速點選頂端列的應用程式圖示 3 次，然後使用密碼或已啟用的生物辨識驗證。\n\n若要再次隱藏，請點選同一個圖示 3 次。</string>
+    <string name="private_folders_guide_confirm">瞭解</string>
 </resources>

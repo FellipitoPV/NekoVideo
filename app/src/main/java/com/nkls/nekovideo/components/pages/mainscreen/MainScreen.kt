@@ -97,6 +97,7 @@ import com.nkls.nekovideo.components.ConfirmRemovalActionDialog
 import com.nkls.nekovideo.components.RemovalAction
 import com.nkls.nekovideo.components.NewPlaylistConfirmDialog
 import com.nkls.nekovideo.components.UnpinFolderConfirmationDialog
+import com.nkls.nekovideo.components.PrivateFoldersGuideDialog
 import com.nkls.nekovideo.components.EnableBiometricDialog
 import com.nkls.nekovideo.components.PasswordDialog
 import com.nkls.nekovideo.components.ProcessingDialog
@@ -337,6 +338,7 @@ fun MainScreen(
     var pendingSecureItems by remember { mutableStateOf<List<String>?>(null) }
     var showSecurePasswordDialog by remember { mutableStateOf(false) }
     var showBiometricOfferDialog by remember { mutableStateOf(false) }
+    var pendingPrivateFoldersGuide by rememberSaveable { mutableStateOf(false) }
     var biometricOfferPassword by remember { mutableStateOf("") }
 
     data class VideoParams(
@@ -917,6 +919,14 @@ fun MainScreen(
         )
     }
 
+    // Complete the first-time setup guidance after the biometric offer and any file operation.
+    val showPrivateFoldersGuide = pendingPrivateFoldersGuide &&
+        !showBiometricOfferDialog && !showPasswordDialog && !showLockPasswordDialog &&
+        !showSecurePasswordDialog && !isLocking && !isUnlocking && !isMoving && !isDeleting
+    if (showPrivateFoldersGuide) {
+        PrivateFoldersGuideDialog(onDismiss = { pendingPrivateFoldersGuide = false })
+    }
+
     if (showVideoTagsDialog) {
         val targetVideos = videoTagsTargetPaths
         val previewVideoPath = targetVideos.singleOrNull()
@@ -994,6 +1004,7 @@ fun MainScreen(
         PasswordDialog(
             onDismiss = { showPasswordDialog = false },
             onFirstTimePasswordCreated = { pwd ->
+                pendingPrivateFoldersGuide = true
                 if (BiometricHelper.isBiometricAvailable(context)) {
                     biometricOfferPassword = pwd
                     showBiometricOfferDialog = true
@@ -1022,7 +1033,8 @@ fun MainScreen(
     }
 
     PrivateMigrationCoordinator(sessionPassword, showPrivateFolders,
-        busy = showPasswordDialog || showLockPasswordDialog || showSecurePasswordDialog ||
+        busy = pendingPrivateFoldersGuide || showBiometricOfferDialog ||
+            showPasswordDialog || showLockPasswordDialog || showSecurePasswordDialog ||
             isLocking || isUnlocking || isMoving || isDeleting || showPlayerOverlay || showRenameDialog ||
             showCreateFolderDialog || showOrganizeFolders || pendingRemoval.isNotEmpty() || showVideoTagsDialog ||
             showShuffleTagsDialog || showMoveDestinationDialog,
@@ -1037,6 +1049,7 @@ fun MainScreen(
                 pendingActionIsUnlock = false
             },
             onFirstTimePasswordCreated = { pwd ->
+                pendingPrivateFoldersGuide = true
                 if (BiometricHelper.isBiometricAvailable(context)) {
                     biometricOfferPassword = pwd
                     showBiometricOfferDialog = true
@@ -1064,6 +1077,7 @@ fun MainScreen(
                 pendingSecureItems = null
             },
             onFirstTimePasswordCreated = { pwd ->
+                pendingPrivateFoldersGuide = true
                 if (BiometricHelper.isBiometricAvailable(context)) {
                     biometricOfferPassword = pwd
                     showBiometricOfferDialog = true

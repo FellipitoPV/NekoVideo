@@ -1,0 +1,5 @@
+Modo Aleatório no player, com escolha salva e novo sorteio ao selecionar novamente.
+
+Escolha ocultar ou excluir itens, restaure os ocultos nas configurações e controle quais subpastas aparecem. Menu de ações mais compacto.
+
+Prévias de até quatro vídeos por pasta, qualidade de miniaturas ajustável e biblioteca atualizada mais rápido. Nova orientação de acesso às pastas privadas após configurar a senha.

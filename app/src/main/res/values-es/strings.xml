@@ -70,7 +70,6 @@
     <string name="files_secured">¡Archivos asegurados!</string>
     <string name="items_deleted_locked">¡Elementos eliminados!</string>
     <string name="folder_created">Carpeta creada</string>
-    <string name="pull_to_refresh_tutorial">Arrastra hacia abajo para actualizar videos</string>
 
     <!-- Content descriptions -->
     <string name="cancel_description">Cancelar</string>
@@ -167,9 +166,6 @@
     <string name="permission_button">Permitir Acceso a Archivos</string>
     <string name="permission_instructions">Toca el botón de arriba y activa Permitir acceso para administrar todos los archivos en la configuración del sistema.</string>
 
-    <!-- Pull to Refresh Tutorial -->
-    <string name="pull_to_refresh_title">Desliza hacia abajo para actualizar</string>
-    <string name="pull_to_refresh_description">Mantén y arrastra esta área hacia abajo para actualizar manualmente tus videos</string>
     <string name="updating_videos">Actualizando videos...</string>
     <string name="pull_to_refresh">Desliza para actualizar</string>
     <string name="release_to_refresh">Suelta para actualizar</string>
@@ -220,34 +216,6 @@
     <string name="settings_changelog_desc">Ve qué cambió y cómo usar las novedades</string>
     <string name="changelog_title">Changelog</string>
     <string name="changelog_latest_title">Novedades de v%1$s</string>
-    <string name="changelog_rotation_title">Nuevos modos de rotación</string>
-    <string name="changelog_rotation_desc">Toca el botón de rotación del reproductor para cambiar entre estos modos. Tu elección se guarda:</string>
-    <string name="changelog_tag_folder_filter_title">Encuentra videos sin tags</string>
-    <string name="changelog_tag_folder_filter_description">En el menú de ordenación, <annotation emphasis="primary">Sin tags</annotation> cuenta los videos sin tags de cada carpeta y las subcarpetas que aún los contienen. Usa el <b>acceso directo del video</b> para añadir tags desde la carpeta.</string>
-    <string name="changelog_tag_preview_controls_title">Más control en la vista previa de tags</string>
-    <string name="changelog_tag_preview_controls_description">Pausa y reanuda la vista previa <b>desde donde la dejaste</b>. Se adapta al formato del video y al espacio disponible, <i>también en horizontal</i>.</string>
-    <string name="changelog_open_shared_video_title">Abre videos de otras apps</string>
-    <string name="changelog_open_shared_video_description">NekoVideo aparece en más menús de <annotation emphasis="primary">Abrir con</annotation> y acepta enlaces directos a videos y videos individuales compartidos. Los enlaces lentos tienen más tiempo para cargar. Si la fuente falla, toca <annotation emphasis="primary">Volver a intentar</annotation>.</string>
-    <string name="changelog_cast_resume_and_pip_title">Reanudación con Cast y PiP automático</string>
-    <string name="changelog_cast_resume_and_pip_description"><annotation emphasis="primary">Continuar viendo</annotation> reanuda el video en Cast desde la <b>posición guardada</b>, aunque el receptor tarde en cargar. El modo Picture-in-Picture automático queda desactivado mientras el video está en pausa o Cast está conectado.</string>
-    <string name="changelog_adaptive_track_dialog_title">Selector de pistas adaptable</string>
-    <string name="changelog_adaptive_track_dialog_description">El diálogo de <b>audio y subtítulos</b> se adapta al espacio disponible y permite desplazarse por listas largas. <i>En horizontal</i>, los controles de subtítulos aparecen al lado de la lista si hay espacio.</string>
-    <string name="changelog_long_video_duration_title">Duración de video con horas</string>
-    <string name="changelog_long_video_duration_description">Los videos de una hora o más muestran <b>horas, minutos y segundos</b>, como <annotation emphasis="primary">3:13:42</annotation>. Los videos más cortos siguen mostrando minutos y segundos.</string>
-    <string name="changelog_pinned_folders_title">Carpetas privadas más rápidas</string>
-    <string name="changelog_pinned_folders_desc">Se corrigió un problema que podía causar bloqueos al cambiar rápidamente entre videos de carpetas privadas.</string>
-    <string name="changelog_continue_watching_title">Miniaturas optimizadas</string>
-    <string name="changelog_continue_watching_desc">Las miniaturas usadas durante la reproducción fueron optimizadas para reducir la carga del dispositivo.</string>
-    <string name="changelog_external_player_title">Listas grandes más estables</string>
-    <string name="changelog_external_player_desc">Mejorada la estabilidad del reproductor al navegar por listas con muchos videos.</string>
-    <string name="changelog_background_playback_title">Reproducción más fluida</string>
-    <string name="changelog_background_playback_desc">Las actualizaciones de arte del reproductor ahora evitan trabajo innecesario cuando los videos se saltan rápidamente.</string>
-    <string name="changelog_dark_theme_title">Acciones más seguras</string>
-    <string name="changelog_dark_theme_desc">Durante acciones como mover, hacer privado, quitar privado y eliminar, el diálogo de procesamiento ya no puede cerrarse manualmente tocando fuera, volviendo atrás o arrastrando.</string>
-    <string name="changelog_pip_title">Carpeta privada especial</string>
-    <string name="changelog_pip_desc">La carpeta privada especial de la raíz ahora solo muestra la acción de aleatorio y oculta acciones no válidas como renombrar, mover, fijar, hacer privado, quitar privado y eliminar.</string>
-    <string name="changelog_credits_title">Feedback visual</string>
-    <string name="changelog_credits_desc">El icono de la app en la TopBar ahora tiene una animación rápida de encogimiento al tocarlo, haciendo más fácil notar la acción de 3 clics.</string>
     <string name="settings_security">Seguridad y Privacidad</string>
     <string name="settings_security_desc">Opciones de biometría y contraseña</string>
     <string name="security_title">Seguridad y Privacidad</string>
@@ -515,7 +483,6 @@
         <item quantity="other">%d videos seleccionados</item>
     </plurals>
 
-    <string name="private_folders_hint">Toca 3× el ícono de la app en la parte superior para mostrar/ocultar carpetas privadas</string>
 
     <string name="video_not_found_title">Vídeo no encontrado</string>
     <string name="video_not_found_message">No se encontró el vídeo "%1$s". Actualiza los vídeos para intentar localizarlo nuevamente.</string>
@@ -616,4 +583,21 @@
     <string name="organize_folders_description">Marca las carpetas que quieres ver aquí.</string>
     <string name="organize_folders_empty">No hay subcarpetas disponibles.</string>
     <string name="organize_folders_apply">Aplicar</string>
+    <string name="changelog_playlist_shuffle_title">Modo aleatorio en el reproductor</string>
+    <string name="changelog_playlist_shuffle_description">En la parte inferior derecha del reproductor, toca el <b>botón de modo de reproducción</b> (<annotation icon="playlist_play">Reproducción normal</annotation> en el modo normal) hasta que aparezca <annotation icon="shuffle">Reproducción aleatoria</annotation> <annotation emphasis="primary">Aleatorio</annotation>. El vídeo actual se conserva y tu elección se guarda. El orden sorteado se mantiene al cambiar de modo; elegir Aleatorio de nuevo genera un <b>nuevo orden</b>. Un aviso confirma el modo seleccionado.</string>
+    <string name="changelog_hidden_items_title">Ocultar o eliminar</string>
+    <string name="changelog_hidden_items_description">Al eliminar, elige entre <b>ocultar en NekoVideo</b> o borrar permanentemente del dispositivo. La confirmación para carpetas incluye archivos y subcarpetas. Recupera los elementos ocultos en <annotation emphasis="primary">Ajustes → Visualización → Elementos ocultos</annotation>.</string>
+    <string name="changelog_folder_visibility_title">Elige qué carpetas aparecen</string>
+    <string name="changelog_folder_visibility_description">Usa <annotation emphasis="primary">Visibilidad de carpetas</annotation> para elegir las subcarpetas que aparecen en la cuadrícula, <b>incluso las vacías</b>. Los nombres largos de carpeta <b>se desplazan horizontalmente</b> para poder leerlos completos.</string>
+    <string name="changelog_folder_previews_title">Vistas previas y calidad de miniaturas</string>
+    <string name="changelog_folder_previews_description">Las tarjetas de carpeta muestran <b>hasta cuatro vídeos</b> según el orden actual. Las carpetas privadas también tienen vistas previas durante la sesión autenticada, con candado en las bloqueadas. En <annotation emphasis="primary">Almacenamiento y caché</annotation>, elige Nítida (predeterminada), Media o Baja; las miniaturas se actualizan al aparecer. Indicadores más pequeños arriba a la derecha distinguen carpetas normales, fijadas y bloqueadas.</string>
+    <string name="changelog_library_refresh_title">Actualizaciones más rápidas de la biblioteca</string>
+    <string name="changelog_library_refresh_description">Al abrir la app con el índice guardado, la actualización <b>prioriza la raíz y las primeras carpetas</b>. La actualización manual sigue buscando en todo el almacenamiento accesible. Las eliminaciones, los movimientos y los cambios de privacidad aparecen al terminar la operación, incluso durante una actualización en segundo plano.</string>
+    <string name="changelog_compact_actions_title">Menú de acciones más compacto</string>
+    <string name="changelog_compact_actions_description">Las acciones se muestran en <b>cuatro columnas</b>, con iconos y etiquetas alineados. <annotation emphasis="primary">Aleatorio</annotation> y <annotation emphasis="primary">Nueva carpeta</annotation> aparecen primero, y Mover a carpeta segura tiene su propio icono. Nueva carpeta solo aparece sin selección; Fijar y Desfijar se limitan a selecciones compuestas solo por carpetas.</string>
+    <string name="changelog_private_access_guide_title">Ayuda para las carpetas privadas</string>
+    <string name="changelog_private_access_guide_description">Tras crear la primera contraseña y finalizar la oferta de biometría, un diálogo explica el acceso: <b>toca rápidamente tres veces el icono de la app en la barra superior</b> y usa tu contraseña o biometría, si está activada. Se eliminó el aviso fijo de la pantalla inicial.</string>
+    <string name="private_folders_guide_title">Cómo acceder a tus carpetas privadas</string>
+    <string name="private_folders_guide_message">Para mostrar tus carpetas privadas, toca rápidamente 3 veces el icono de la app en la barra superior y usa tu contraseña o biometría, si está activada.\n\nPara ocultarlas de nuevo, toca 3 veces el mismo icono.</string>
+    <string name="private_folders_guide_confirm">Entendido</string>
 </resources>

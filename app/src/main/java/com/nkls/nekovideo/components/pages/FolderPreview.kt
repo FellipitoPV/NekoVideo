@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material3.Icon
@@ -197,16 +198,30 @@ internal fun FolderPreviewGrid(
                 }
             }
         }
-        if (isLocked || isPinned) {
-            Icon(
-                if (isLocked) Icons.Default.Lock else Icons.Default.PushPin,
-                contentDescription = stringResource(if (isLocked) R.string.locked_folder else R.string.pinned_folders_title),
-                tint = if (isLocked) MaterialTheme.colorScheme.onError else MaterialTheme.colorScheme.onTertiary,
-                modifier = Modifier.align(Alignment.TopEnd).padding(4.dp).size(22.dp)
-                    .background(if (isLocked) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.tertiary,
-                        CircleShape).padding(4.dp)
-            )
-        }
+        val colors = MaterialTheme.colorScheme
+        Icon(
+            imageVector = when {
+                isLocked -> Icons.Default.Lock
+                isPinned -> Icons.Default.PushPin
+                else -> Icons.Default.Folder
+            },
+            contentDescription = when {
+                isLocked -> stringResource(R.string.locked_folder)
+                isPinned -> stringResource(R.string.pinned_folders_title)
+                else -> null
+            },
+            tint = when {
+                isLocked -> colors.onError
+                isPinned -> colors.onTertiary
+                else -> colors.onPrimaryContainer
+            },
+            modifier = Modifier.align(Alignment.TopEnd).padding(4.dp).size(20.dp)
+                .background(when {
+                    isLocked -> colors.error
+                    isPinned -> colors.tertiary
+                    else -> colors.primaryContainer
+                }, CircleShape).padding(4.dp)
+        )
     }
 }
 

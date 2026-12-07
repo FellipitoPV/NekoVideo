@@ -138,11 +138,11 @@ fun ActionFAB(
         }
     }
 
-    val hasOnlyFiles = remember(selectedItems) {
+    val hasOnlyFiles = remember(selectedItems, showBottomSheet) {
         selectedItems.isNotEmpty() && selectedItems.all { java.io.File(it).isFile }
     }
 
-    val areAllSelectedItemsFolders = remember(selectedItems) {
+    val areAllSelectedItemsFolders = remember(selectedItems, showBottomSheet) {
         selectedItems.isNotEmpty() && selectedItems.all { java.io.File(it).isDirectory }
     }
 
@@ -176,7 +176,7 @@ fun ActionFAB(
                 )
             }
             hasSelectedItems -> {
-                val actionsList = mutableListOf(shuffle, createFolder)
+                val actionsList = mutableListOf(shuffle)
 
                 if (isInsideLockedFolder) {
                     // Inside locked folder: delete, rename, move
@@ -190,22 +190,24 @@ fun ActionFAB(
                         actionsList.add(ActionItem(ActionType.TAGS, Icons.Default.LocalOffer, tagsText))
                     }
                 } else {
-                    if (areAllSelectedFoldersPinned && !hasNekoPrivateFolderSelected) {
-                        actionsList.add(
-                            ActionItem(
-                                type = ActionType.UNPIN_FOLDER,
-                                icon = Icons.Default.PushPin,
-                                title = unpinFolderText
+                    if (areAllSelectedItemsFolders && !hasNekoPrivateFolderSelected) {
+                        if (areAllSelectedFoldersPinned) {
+                            actionsList.add(
+                                ActionItem(
+                                    type = ActionType.UNPIN_FOLDER,
+                                    icon = Icons.Default.PushPin,
+                                    title = unpinFolderText
+                                )
                             )
-                        )
-                    } else if (areAllSelectedFoldersUnpinned && !isRootDirectory && !hasNekoPrivateFolderSelected) {
-                        actionsList.add(
-                            ActionItem(
-                                type = ActionType.PIN_FOLDER,
-                                icon = Icons.Default.PushPin,
-                                title = pinFolderText
+                        } else if (areAllSelectedFoldersUnpinned && !isRootDirectory) {
+                            actionsList.add(
+                                ActionItem(
+                                    type = ActionType.PIN_FOLDER,
+                                    icon = Icons.Default.PushPin,
+                                    title = pinFolderText
+                                )
                             )
-                        )
+                        }
                     }
 
                     // All actions available in non-locked folders (even inside secure_videos)
@@ -315,17 +317,19 @@ fun ActionFAB(
                         horizontalAlignment = Alignment.End,
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        FloatingActionButton(
-                            onClick = { onActionClick(ActionType.CREATE_FOLDER) },
-                            modifier = Modifier.size(48.dp),
-                            containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                            contentColor = MaterialTheme.colorScheme.onSecondaryContainer
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.CreateNewFolder,
-                                contentDescription = createFolderText,
-                                modifier = Modifier.size(20.dp)
-                            )
+                        if (!hasSelectedItems) {
+                            FloatingActionButton(
+                                onClick = { onActionClick(ActionType.CREATE_FOLDER) },
+                                modifier = Modifier.size(48.dp),
+                                containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                                contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.CreateNewFolder,
+                                    contentDescription = createFolderText,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                            }
                         }
 
                         FloatingActionButton(

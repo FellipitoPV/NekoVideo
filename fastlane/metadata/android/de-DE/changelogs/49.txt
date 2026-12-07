@@ -1,0 +1,5 @@
+Zufallswiedergabe im Player speichert die Auswahl und mischt bei erneuter Auswahl neu.
+
+Elemente ausblenden oder löschen, Ausgeblendetes in den Einstellungen wiederherstellen und sichtbare Unterordner wählen. Kompakteres Aktionsmenü.
+
+Ordnervorschauen mit bis zu vier Videos, einstellbare Miniaturqualität und schnellere Bibliotheksaktualisierung. Neuer Zugriffshinweis für private Ordner nach der Passworteinrichtung.

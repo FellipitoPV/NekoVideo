@@ -924,11 +924,6 @@ fun SortRow(
     showUntaggedOnly: Boolean = false,
     onUntaggedOnlyChange: (Boolean) -> Unit = {}
 ) {
-    val context = LocalContext.current
-    val prefs = remember { context.getSharedPreferences("nekovideo_settings", Context.MODE_PRIVATE) }
-
-    var showTutorial by remember { mutableStateOf(!prefs.getBoolean("pull_to_refresh_tutorial_shown", false)) }
-    var tutorialAlpha by remember { mutableStateOf(0f) }
     var showDropdown by remember { mutableStateOf(false) }
     var pullOffsetTarget by remember { mutableStateOf(0f) }
     var isDragging by remember { mutableStateOf(false) }
@@ -962,15 +957,6 @@ fun SortRow(
         }
     }
 
-    LaunchedEffect(showTutorial) {
-        if (showTutorial && tutorialAlpha == 0f) {
-            for (i in 0..10) {
-                tutorialAlpha = i / 10f
-                delay(30)
-            }
-        }
-    }
-
     BoxWithConstraints(
         modifier = Modifier
             .fillMaxWidth()
@@ -980,19 +966,6 @@ fun SortRow(
                         onDragEnd = {
                             if (isReadyToRefresh) {
                                 onRefresh()
-                                if (showTutorial) {
-                                    kotlinx.coroutines.GlobalScope.launch(kotlinx.coroutines.Dispatchers.Main) {
-                                        for (i in 10 downTo 0) {
-                                            tutorialAlpha = i / 10f
-                                            delay(20)
-                                        }
-                                        showTutorial = false
-                                        prefs
-                                            .edit()
-                                            .putBoolean("pull_to_refresh_tutorial_shown", true)
-                                            .apply()
-                                    }
-                                }
                             }
                             isDragging = false
                             pullOffsetTarget = 0f
@@ -1295,57 +1268,7 @@ fun SortRow(
             }
         }
 
-        // Tutorial
-        if (showTutorial && tutorialAlpha > 0f) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .offset(y = with(density) { pullOffset.toDp() })
-                    .padding(horizontal = 16.dp, vertical = 8.dp)
-                    .alpha(tutorialAlpha)
-            ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(56.dp)
-                        .border(
-                            width = 3.dp,
-                            color = MaterialTheme.colorScheme.primary,
-                            shape = RoundedCornerShape(12.dp)
-                        )
-                        .background(
-                            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.75f),
-                            shape = RoundedCornerShape(12.dp)
-                        )
-                        .padding(12.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.Center
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.SwipeDown,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier
-                                .size(28.dp)
-                                .offset(y = (tutorialAlpha * 8).dp)
-                        )
 
-                        Spacer(modifier = Modifier.width(12.dp))
-
-                        Text(
-                            text = stringResource(R.string.pull_to_refresh_tutorial),
-                            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
-                            color = MaterialTheme.colorScheme.onSurface,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                }
-            }
-        }
     }
 }
 
@@ -1842,26 +1765,8 @@ fun FolderScreen(
                             }
                         }
 
-                        val hintPrefs = remember { context.getSharedPreferences("neko_prefs", android.content.Context.MODE_PRIVATE) }
-                        var showPrivateFolderHint by remember {
-                            mutableStateOf(
-                                isRootLevel &&
-                                !hintPrefs.getBoolean("private_folder_hint_shown", false) &&
-                                FolderLockManager.getAllLockedFolders(context).isEmpty()
-                            )
-                        }
-                        var hintAlpha by remember { mutableStateOf(0f) }
-
-                        LaunchedEffect(showPrivateFolderHint) {
-                            if (showPrivateFolderHint) {
-                                delay(600)
-                                for (i in 0..10) { hintAlpha = i / 10f; delay(30) }
-                            }
-                        }
-
                         val hasOverlayContent =
-                            (showPrivateFolderHint && hintAlpha > 0f) ||
-                            (isRootLevel && !hasVisiblePlaybackSession && visibleContinueWatchingEntry != null)
+                            isRootLevel && !hasVisiblePlaybackSession && visibleContinueWatchingEntry != null
 
                         val shouldShowEmptyState = !isPathLoading && pathItems.isEmpty() && !hasOverlayContent
 
@@ -1934,53 +1839,6 @@ fun FolderScreen(
                                         contentPadding = PaddingValues(8.dp),
                                         verticalArrangement = Arrangement.spacedBy(12.dp),
                                     ) {
-                                        if (showPrivateFolderHint && hintAlpha > 0f) {
-                                            item(key = "private_folder_hint") {
-                                                Box(
-                                                    modifier = Modifier
-                                                        .fillMaxWidth()
-                                                        .alpha(hintAlpha)
-                                                        .border(2.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(12.dp))
-                                                        .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.85f), RoundedCornerShape(12.dp))
-                                                        .padding(horizontal = 16.dp, vertical = 12.dp)
-                                                ) {
-                                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                                        Icon(
-                                                            imageVector = Icons.Default.Lock,
-                                                            contentDescription = null,
-                                                            tint = MaterialTheme.colorScheme.primary,
-                                                            modifier = Modifier.size(20.dp)
-                                                        )
-                                                        Spacer(modifier = Modifier.width(12.dp))
-                                                        Text(
-                                                            text = stringResource(R.string.private_folders_hint),
-                                                            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
-                                                            color = MaterialTheme.colorScheme.onSurface,
-                                                            modifier = Modifier.weight(1f)
-                                                        )
-                                                        Spacer(modifier = Modifier.width(8.dp))
-                                                        IconButton(
-                                                            onClick = {
-                                                                coroutineScope.launch {
-                                                                    for (i in 10 downTo 0) { hintAlpha = i / 10f; delay(20) }
-                                                                    showPrivateFolderHint = false
-                                                                    hintPrefs.edit().putBoolean("private_folder_hint_shown", true).apply()
-                                                                }
-                                                            },
-                                                            modifier = Modifier.size(24.dp)
-                                                        ) {
-                                                            Icon(
-                                                                imageVector = Icons.Default.Close,
-                                                                contentDescription = null,
-                                                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                                modifier = Modifier.size(16.dp)
-                                                            )
-                                                        }
-                                                    }
-                                                }
-                                            }
-                                        }
-
                                         if (isRootLevel && !hasVisiblePlaybackSession) {
                                             visibleContinueWatchingEntry?.let { entry ->
                                                 item(key = "continue_watching") {
@@ -2587,9 +2445,13 @@ private fun FolderContent(
             text = folderDisplayName,
             style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
             maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
+            overflow = TextOverflow.Clip,
             textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 2.dp).alpha(contentAlpha)
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 6.dp, vertical = 2.dp)
+                .basicMarquee(iterations = Int.MAX_VALUE)
+                .alpha(contentAlpha)
         )
 
         if (item.showPinnedPathHint && pinnedSubtitle != null) {

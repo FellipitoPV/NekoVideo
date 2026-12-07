@@ -30,10 +30,11 @@ The app focuses on local playback, folder-based organization, private folders, t
 - Browses your storage as real folders instead of forcing a media-library-only view
 - Detects mounted SD cards and USB storage automatically for direct folder browsing
 - Scans and caches folders that contain videos for faster navigation
-- Keeps the last folder list available while the startup scan runs in the background
+- Keeps the last folder list available while the startup scan runs in the background, prioritizing the root and first folders when an index is already saved; manual refresh searches all accessible storage
 - Silently checks for external additions when you enter a folder or return to the app
 - Supports common formats such as `mp4`, `mkv`, `webm`, `avi`, `mov`, `wmv`, `m4v`, `3gp`, and `flv`
 - Uses embedded video covers when available, otherwise generates thumbnails, with memory and disk caching
+- Folder cards preview up to four videos in the current sort order, including private previews during authenticated sessions; small top-right icons identify normal, pinned and locked folders
 - Can show ordinary folders without videos at every level, including empty dot-prefixed folders when private folders are visible
 - Discovers folders containing `.nomedia` independently of showing all folders, with optional private-folder authentication enabled by default
 - Lets you search items inside the current folder
@@ -41,6 +42,9 @@ The app focuses on local playback, folder-based organization, private folders, t
 - Can show video duration and file size in the grid/list, with hours shown for videos of one hour or longer
 - Allows pinning up to 10 folders for quick access from the home screen
 - Allows creating folders, renaming items, moving items, deleting items, and sharing videos
+- Offers a choice between hiding items in NekoVideo and permanently deleting them, with hidden items restorable from Display settings
+- Folder visibility selects which subfolders appear in the grid, including empty folders; long folder names scroll horizontally to stay readable
+- Uses a compact four-column action menu with Shuffle and New Folder first; New Folder appears without a selection, and Pin/Unpin are offered only for selections containing folders exclusively
 - Reuses loaded lists after file operations instead of rechecking unchanged videos; privacy changes update the view as each operation completes
 - Opens supported video files and direct video links from other apps and accepts individual videos or playlists through Android sharing
 
@@ -53,7 +57,8 @@ The app focuses on local playback, folder-based organization, private folders, t
 - Gesture-based seeking in the player, including stacked double-tap skips
 - Vertical swipe gestures for volume and brightness control
 - Playback speed control (0.25x to 2x)
-- Repeat modes: normal, repeat playlist, and repeat one
+- Playlist modes: normal, repeat playlist, repeat one, and shuffle; the selected mode is saved and confirmed with a brief message
+- Shuffle keeps the current video and preserves its shuffled order across mode changes; selecting Shuffle again reshuffles the current playlist
 - Sleep timer that pauses playback after a chosen duration
 - Keep screen on during playback
 - Pinch-to-zoom during playback, with panning while zoomed and a quick reset to 100%
@@ -117,6 +122,7 @@ The app focuses on local playback, folder-based organization, private folders, t
 - Provides a main private folder and lets you protect other folders with a password
 - Supports hidden app-managed folders; the old custom secure-folder setting has been removed
 - Supports biometric unlock after password setup
+- After first password setup and the biometric offer, explains how to show private folders with three quick taps on the top-bar app icon followed by password or biometric authentication; three taps hide them again
 - Keeps protected folders hidden by default when the app starts
 - Treats ordinary `.nomedia` folders separately from protected folders; disabling authentication for `.nomedia` discovery does not unlock protected content
 - Plays locked content without creating decrypted temporary copies on disk
@@ -134,10 +140,10 @@ Important: the current protection model is not full-file encryption for every by
 - Interface settings for theme (light, dark, or system; dark mode uses pure black / AMOLED styling) and app language
 - Display settings for durations, file sizes, folders without videos, and `.nomedia` discovery with optional authentication
 - Connections settings are visible only while at least one app is connected
-- Storage settings for clearing the thumbnail cache and continue-watching history
+- Storage settings for clearing the thumbnail cache and continue-watching history, plus Sharp (default), Medium, and Low thumbnail quality; visible thumbnails update as they appear
 - Security settings for password changes and biometric unlock
 - Tag management screens with backup and restore for normal and private tags
-- In-app changelog with individual cards for the latest changes
+- In-app changelog with individual cards, highlighted text and inline control icons to explain the latest changes
 
 ## Supported Languages
 
@@ -194,7 +200,7 @@ Project info:
 
 - `minSdk = 30`
 - `targetSdk = 36`
-- Current app version in the project: `1.12.0` (`versionCode = 48`)
+- Current app version in the project: `1.13.0` (`versionCode = 49`)
 
 ## License
 

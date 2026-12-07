@@ -68,7 +68,6 @@
     <string name="files_secured">Dateien gesichert!</string>
     <string name="items_deleted_locked">Elemente gelöscht!</string>
     <string name="folder_created">Ordner erstellt</string>
-    <string name="pull_to_refresh_tutorial">Nach unten ziehen, um Videos zu aktualisieren</string>
 
     <!-- Content descriptions -->
     <string name="cancel_description">Abbrechen</string>
@@ -165,9 +164,6 @@
     <string name="permission_button">Dateizugriff erlauben</string>
     <string name="permission_instructions">Tippen Sie auf die Schaltfläche oben und aktivieren Sie Zugriff zur Verwaltung aller Dateien erlauben in den Systemeinstellungen.</string>
 
-    <!-- Pull to Refresh Tutorial -->
-    <string name="pull_to_refresh_title">Nach unten ziehen zum Aktualisieren</string>
-    <string name="pull_to_refresh_description">Halten und ziehen Sie diesen Bereich nach unten, um Ihre Videos manuell zu aktualisieren</string>
     <string name="updating_videos">Videos werden aktualisiert...</string>
     <string name="pull_to_refresh">Zum Aktualisieren ziehen</string>
     <string name="release_to_refresh">Loslassen zum Aktualisieren</string>
@@ -218,34 +214,6 @@
     <string name="settings_changelog_desc">Sieh, was sich geändert hat und wie du die Neuerungen nutzt</string>
     <string name="changelog_title">Changelog</string>
     <string name="changelog_latest_title">Neu in v%1$s</string>
-    <string name="changelog_rotation_title">Neue Ausrichtungsmodi</string>
-    <string name="changelog_rotation_desc">Tippe im Player auf die Schaltfläche für die Ausrichtung, um zwischen diesen Modi zu wechseln. Deine Auswahl wird gespeichert:</string>
-    <string name="changelog_tag_folder_filter_title">Videos ohne Tags finden</string>
-    <string name="changelog_tag_folder_filter_description">Im Sortiermenü zählt <annotation emphasis="primary">Ohne Tags</annotation> die Videos ohne Tags pro Ordner und die Unterordner, die solche Videos enthalten. Über die <b>Schaltfläche am Video</b> kannst du direkt Tags hinzufügen.</string>
-    <string name="changelog_tag_preview_controls_title">Mehr Kontrolle in der Tag-Vorschau</string>
-    <string name="changelog_tag_preview_controls_description">Pausiere die Vorschau und setze sie <b>an derselben Stelle</b> fort. Sie passt sich dem Videoformat und dem verfügbaren Platz an, <i>auch im Querformat</i>.</string>
-    <string name="changelog_open_shared_video_title">Videos aus anderen Apps öffnen</string>
-    <string name="changelog_open_shared_video_description">NekoVideo erscheint in mehr <annotation emphasis="primary">Öffnen mit</annotation>-Menüs und unterstützt direkte Videolinks sowie einzeln geteilte Videos. Langsame Links haben mehr Zeit zum Laden. Wenn die Quelle nicht lädt, tippe auf <annotation emphasis="primary">Erneut versuchen</annotation>.</string>
-    <string name="changelog_cast_resume_and_pip_title">Wiedergabe mit Cast fortsetzen und automatischer PiP</string>
-    <string name="changelog_cast_resume_and_pip_description"><annotation emphasis="primary">Weiterschauen</annotation> setzt die Wiedergabe mit Cast an der <b>gespeicherten Position</b> fort, auch wenn der Empfänger länger lädt. Der automatische Bild-in-Bild-Modus bleibt bei pausierter Wiedergabe oder einer Cast-Verbindung aus.</string>
-    <string name="changelog_adaptive_track_dialog_title">Flexible Auswahl für Audio und Untertitel</string>
-    <string name="changelog_adaptive_track_dialog_description">Der Dialog für <b>Audio und Untertitel</b> passt sich dem verfügbaren Platz an und lässt lange Listen scrollen. <i>Im Querformat</i> stehen die Untertiteleinstellungen neben der Liste, wenn genug Platz da ist.</string>
-    <string name="changelog_long_video_duration_title">Stunden in der Videodauer</string>
-    <string name="changelog_long_video_duration_description">Videos ab einer Stunde zeigen <b>Stunden, Minuten und Sekunden</b> an, zum Beispiel <annotation emphasis="primary">3:13:42</annotation>. Kürzere Videos zeigen weiterhin Minuten und Sekunden an.</string>
-    <string name="changelog_pinned_folders_title">Schnellere private Ordner</string>
-    <string name="changelog_pinned_folders_desc">Ein Problem wurde behoben, das beim schnellen Wechseln zwischen Videos in privaten Ordnern zu Rucklern führen konnte.</string>
-    <string name="changelog_continue_watching_title">Optimierte Vorschaubilder</string>
-    <string name="changelog_continue_watching_desc">Vorschaubilder während der Wiedergabe wurden optimiert, um die Gerätebelastung zu reduzieren.</string>
-    <string name="changelog_external_player_title">Stabilere große Playlists</string>
-    <string name="changelog_external_player_desc">Verbesserte Stabilität des Players beim Navigieren durch Listen mit vielen Videos.</string>
-    <string name="changelog_background_playback_title">Flüssigere Wiedergabe</string>
-    <string name="changelog_background_playback_desc">Artwork-Aktualisierungen des Players vermeiden jetzt unnötige Arbeit, wenn Videos schnell übersprungen werden.</string>
-    <string name="changelog_dark_theme_title">Sicherere Aktionen</string>
-    <string name="changelog_dark_theme_desc">Bei Aktionen wie Verschieben, Privat machen, Privat entfernen und Löschen kann der Verarbeitungsdialog nicht mehr manuell durch Tippen außerhalb, Zurück oder Ziehen geschlossen werden.</string>
-    <string name="changelog_pip_title">Spezieller privater Ordner</string>
-    <string name="changelog_pip_desc">Der spezielle private Ordner im Stammverzeichnis zeigt jetzt nur noch die Zufallswiedergabe und blendet ungültige Aktionen wie Umbenennen, Verschieben, Anheften, Privat machen, Privat entfernen und Löschen aus.</string>
-    <string name="changelog_credits_title">Visuelles Feedback</string>
-    <string name="changelog_credits_desc">Das App-Symbol in der TopBar hat jetzt beim Tippen eine schnelle Schrumpfanimation, damit die 3-Klick-Aktion leichter erkennbar ist.</string>
     <string name="settings_security">Sicherheit &amp; Datenschutz</string>
     <string name="settings_security_desc">Biometrie- und Passwortoptionen</string>
     <string name="security_title">Sicherheit &amp; Datenschutz</string>
@@ -513,7 +481,6 @@
         <item quantity="other">%d Videos ausgewählt</item>
     </plurals>
 
-    <string name="private_folders_hint">Tippe 3× auf das App-Symbol oben, um private Ordner anzuzeigen/auszublenden</string>
 
     <string name="video_not_found_title">Video nicht gefunden</string>
     <string name="video_not_found_message">Das Video "%1$s" wurde nicht gefunden. Aktualisiere die Videos, um es erneut zu suchen.</string>
@@ -616,4 +583,21 @@
     <string name="organize_folders_description">Markiere die Ordner, die hier angezeigt werden sollen.</string>
     <string name="organize_folders_empty">Keine Unterordner verfügbar.</string>
     <string name="organize_folders_apply">Anwenden</string>
+    <string name="changelog_playlist_shuffle_title">Zufallswiedergabe im Player</string>
+    <string name="changelog_playlist_shuffle_description">Tippe unten rechts im Player auf die <b>Taste für den Wiedergabemodus</b> (<annotation icon="playlist_play">Normale Wiedergabe</annotation> im normalen Modus), bis <annotation icon="shuffle">Zufällige Wiedergabe</annotation> <annotation emphasis="primary">Zufallswiedergabe</annotation> erscheint. Das aktuelle Video bleibt erhalten und deine Auswahl wird gespeichert. Die zufällige Reihenfolge bleibt beim Moduswechsel erhalten; erneutes Auswählen der Zufallswiedergabe erzeugt eine <b>neue Reihenfolge</b>. Ein kurzer Hinweis bestätigt den Modus.</string>
+    <string name="changelog_hidden_items_title">Ausblenden oder löschen</string>
+    <string name="changelog_hidden_items_description">Wähle beim Löschen zwischen <b>in NekoVideo ausblenden</b> und dauerhaft vom Gerät löschen. Die Bestätigung für Ordner schließt Dateien und Unterordner ein. Unter <annotation emphasis="primary">Einstellungen → Anzeige → Ausgeblendete Elemente</annotation> kannst du Elemente wieder einblenden.</string>
+    <string name="changelog_folder_visibility_title">Sichtbare Ordner auswählen</string>
+    <string name="changelog_folder_visibility_description">Mit <annotation emphasis="primary">Ordnersichtbarkeit</annotation> bestimmst du, welche Unterordner im Raster erscheinen, <b>auch leere Ordner</b>. Lange Ordnernamen <b>laufen horizontal durch</b>, damit sie vollständig lesbar sind.</string>
+    <string name="changelog_folder_previews_title">Ordnervorschau und Miniaturqualität</string>
+    <string name="changelog_folder_previews_description">Ordnerkarten zeigen <b>bis zu vier Videos</b> in der aktuellen Sortierung. Private Ordner zeigen während einer authentifizierten Sitzung ebenfalls Vorschauen, gesperrte Ordner mit Schloss. Unter <annotation emphasis="primary">Speicher und Cache</annotation> stehen Scharf (Standard), Mittel und Niedrig zur Wahl; Miniaturen werden beim Anzeigen aktualisiert. Kleinere Symbole oben rechts kennzeichnen normale, angeheftete und gesperrte Ordner.</string>
+    <string name="changelog_library_refresh_title">Schnellere Bibliotheksaktualisierung</string>
+    <string name="changelog_library_refresh_description">Beim Start mit gespeichertem Index werden <b>das Stammverzeichnis und die ersten Ordner bevorzugt aktualisiert</b>. Die manuelle Aktualisierung durchsucht weiterhin den gesamten zugänglichen Speicher. Löschungen, Verschiebungen und Datenschutzänderungen erscheinen nach Abschluss des Vorgangs, auch bei laufender Hintergrundaktualisierung.</string>
+    <string name="changelog_compact_actions_title">Kompakteres Aktionsmenü</string>
+    <string name="changelog_compact_actions_description">Aktionen erscheinen in <b>vier Spalten</b> mit ausgerichteten Symbolen und Beschriftungen. <annotation emphasis="primary">Zufallswiedergabe</annotation> und <annotation emphasis="primary">Neuer Ordner</annotation> stehen zuerst. In sicheren Ordner verschieben hat ein eigenes Symbol. Neuer Ordner erscheint nur ohne Auswahl. Anheften und Lösen werden nur bei einer reinen Ordnerauswahl angeboten.</string>
+    <string name="changelog_private_access_guide_title">Hinweis zu privaten Ordnern</string>
+    <string name="changelog_private_access_guide_description">Nach dem ersten Passwort und dem Biometrieangebot erklärt ein Dialog den Zugriff: <b>dreimal schnell auf das App-Symbol in der oberen Leiste tippen</b> und mit Passwort oder aktivierter Biometrie authentifizieren. Der feste Hinweis auf der Startseite wurde entfernt.</string>
+    <string name="private_folders_guide_title">Zugriff auf private Ordner</string>
+    <string name="private_folders_guide_message">Tippe dreimal schnell auf das App-Symbol in der oberen Leiste, um private Ordner anzuzeigen. Verwende dein Passwort oder die aktivierte Biometrie.\n\nTippe erneut dreimal auf dasselbe Symbol, um sie auszublenden.</string>
+    <string name="private_folders_guide_confirm">Verstanden</string>
 </resources>

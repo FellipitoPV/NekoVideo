@@ -1,0 +1,5 @@
+Le mode aléatoire mémorise votre choix et mélange à nouveau la playlist quand vous le resélectionnez.
+
+Masquez ou supprimez des éléments, retrouvez les éléments masqués dans les paramètres et choisissez les sous-dossiers visibles. Menu plus compact.
+
+Aperçus de quatre vidéos par dossier, qualité des miniatures réglable et bibliothèque actualisée plus vite. Nouvelle aide pour les dossiers privés après la création du mot de passe.

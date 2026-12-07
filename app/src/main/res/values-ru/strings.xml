@@ -68,7 +68,6 @@
     <string name="files_secured">Файлы защищены!</string>
     <string name="items_deleted_locked">Элементы удалены!</string>
     <string name="folder_created">Папка создана</string>
-    <string name="pull_to_refresh_tutorial">Потяните вниз, чтобы обновить видео</string>
 
     <!-- Content descriptions -->
     <string name="cancel_description">Отмена</string>
@@ -165,9 +164,6 @@
     <string name="permission_button">Разрешить доступ к файлам</string>
     <string name="permission_instructions">Нажмите кнопку выше и включите Разрешить доступ для управления всеми файлами в системных настройках.</string>
 
-    <!-- Pull to Refresh Tutorial -->
-    <string name="pull_to_refresh_title">Потяните вниз для обновления</string>
-    <string name="pull_to_refresh_description">Удерживайте и тяните эту область вниз для ручного обновления ваших видео</string>
     <string name="updating_videos">Обновление видео...</string>
     <string name="pull_to_refresh">Потяните для обновления</string>
     <string name="release_to_refresh">Отпустите для обновления</string>
@@ -218,34 +214,6 @@
     <string name="settings_changelog_desc">Посмотрите, что изменилось и как использовать новые функции</string>
     <string name="changelog_title">Changelog</string>
     <string name="changelog_latest_title">Что нового в v%1$s</string>
-    <string name="changelog_rotation_title">Новые режимы поворота</string>
-    <string name="changelog_rotation_desc">Нажмите кнопку поворота в плеере, чтобы переключаться между этими режимами. Выбранный режим сохраняется:</string>
-    <string name="changelog_tag_folder_filter_title">Поиск видео без тегов</string>
-    <string name="changelog_tag_folder_filter_description">В меню сортировки фильтр <annotation emphasis="primary">Без тегов</annotation> показывает число видео без тегов в каждой папке и число вложенных папок с такими видео. Добавляйте теги прямо из папки <b>кнопкой на карточке видео</b>.</string>
-    <string name="changelog_tag_preview_controls_title">Управление предпросмотром в тегах</string>
-    <string name="changelog_tag_preview_controls_description">Ставьте предпросмотр на паузу и продолжайте <b>с того же места</b>. Он подстраивается под формат видео и размер экрана, <i>в том числе в альбомной ориентации</i>.</string>
-    <string name="changelog_open_shared_video_title">Открывайте видео из других приложений</string>
-    <string name="changelog_open_shared_video_description">NekoVideo появляется в большем числе меню <annotation emphasis="primary">Открыть с помощью</annotation> и принимает прямые ссылки на видео и отдельные видео, которыми делятся другие приложения. Медленным ссылкам даётся больше времени на загрузку. Если источник недоступен, нажмите <annotation emphasis="primary">Повторить</annotation>.</string>
-    <string name="changelog_cast_resume_and_pip_title">Продолжение через Cast и автоматический PiP</string>
-    <string name="changelog_cast_resume_and_pip_description"><annotation emphasis="primary">Продолжить просмотр</annotation> возобновляет воспроизведение через Cast с <b>сохранённой позиции</b>, даже если приёмник долго загружается. Режим «картинка в картинке» не включается автоматически на паузе или при подключении к Cast.</string>
-    <string name="changelog_adaptive_track_dialog_title">Удобный выбор дорожек</string>
-    <string name="changelog_adaptive_track_dialog_description">Диалог выбора <b>аудио и субтитров</b> подстраивается под размер экрана и позволяет прокручивать длинные списки. <i>В альбомной ориентации</i> настройки субтитров располагаются рядом со списком, если хватает места.</string>
-    <string name="changelog_long_video_duration_title">Часы в длительности видео</string>
-    <string name="changelog_long_video_duration_description">Для видео длительностью не менее часа отображаются <b>часы, минуты и секунды</b>, например <annotation emphasis="primary">3:13:42</annotation>. Для более коротких видео по-прежнему отображаются минуты и секунды.</string>
-    <string name="changelog_pinned_folders_title">Быстрее приватные папки</string>
-    <string name="changelog_pinned_folders_desc">Исправлена проблема, из-за которой могли появляться зависания при быстром переключении видео в приватных папках.</string>
-    <string name="changelog_continue_watching_title">Оптимизированные миниатюры</string>
-    <string name="changelog_continue_watching_desc">Миниатюры, используемые во время воспроизведения, оптимизированы для снижения нагрузки на устройство.</string>
-    <string name="changelog_external_player_title">Стабильнее большие плейлисты</string>
-    <string name="changelog_external_player_desc">Улучшена стабильность плеера при навигации по спискам с большим количеством видео.</string>
-    <string name="changelog_background_playback_title">Более плавное воспроизведение</string>
-    <string name="changelog_background_playback_desc">Обновления обложек плеера теперь избегают лишней работы при быстром пропуске видео.</string>
-    <string name="changelog_dark_theme_title">Более безопасные действия</string>
-    <string name="changelog_dark_theme_desc">Во время действий вроде перемещения, сделать приватным, убрать приватность и удаления окно обработки больше нельзя закрыть вручную нажатием снаружи, кнопкой назад или перетаскиванием.</string>
-    <string name="changelog_pip_title">Специальная приватная папка</string>
-    <string name="changelog_pip_desc">Специальная приватная папка в корне теперь показывает только действие перемешивания и скрывает недопустимые действия: переименовать, переместить, закрепить, сделать приватным, убрать приватность и удалить.</string>
-    <string name="changelog_credits_title">Визуальная обратная связь</string>
-    <string name="changelog_credits_desc">Значок приложения в TopBar теперь быстро уменьшается при касании, поэтому действие по 3 кликам легче заметить.</string>
     <string name="settings_security">Безопасность и конфиденциальность</string>
     <string name="settings_security_desc">Биометрия и настройки пароля</string>
     <string name="security_title">Безопасность и конфиденциальность</string>
@@ -521,7 +489,6 @@
         <item quantity="other">Выбрано %d видео</item>
     </plurals>
 
-    <string name="private_folders_hint">Нажмите 3× на значок приложения вверху, чтобы показать/скрыть приватные папки</string>
 
     <string name="video_not_found_title">Видео не найдено</string>
     <string name="video_not_found_message">Видео "%1$s" не найдено. Обновите список видео, чтобы попробовать найти его снова.</string>
@@ -626,4 +593,21 @@
     <string name="organize_folders_description">Отметьте папки, которые хотите видеть здесь.</string>
     <string name="organize_folders_empty">Нет доступных вложенных папок.</string>
     <string name="organize_folders_apply">Применить</string>
+    <string name="changelog_playlist_shuffle_title">Случайный порядок в плеере</string>
+    <string name="changelog_playlist_shuffle_description">В правой нижней части плеера нажимайте <b>кнопку режима воспроизведения</b> (<annotation icon="playlist_play">Обычное воспроизведение</annotation> в обычном режиме), пока не появится <annotation icon="shuffle">Случайное воспроизведение</annotation> <annotation emphasis="primary">Случайный порядок</annotation>. Текущее видео сохраняется, выбор запоминается. При смене режима случайный порядок не меняется; повторный выбор создаёт <b>новую последовательность</b>. Короткое сообщение подтверждает выбранный режим.</string>
+    <string name="changelog_hidden_items_title">Скрыть или удалить</string>
+    <string name="changelog_hidden_items_description">При удалении можно выбрать <b>скрытие в NekoVideo</b> или безвозвратное удаление с устройства. Подтверждение удаления папки включает файлы и подпапки. Вернуть скрытые элементы можно в <annotation emphasis="primary">Настройки → Отображение → Скрытые элементы</annotation>.</string>
+    <string name="changelog_folder_visibility_title">Выбор видимых папок</string>
+    <string name="changelog_folder_visibility_description">В разделе <annotation emphasis="primary">Видимость папок</annotation> выберите подпапки для отображения в сетке, <b>включая пустые</b>. Длинные названия папок <b>прокручиваются по горизонтали</b>, чтобы их можно было прочитать полностью.</string>
+    <string name="changelog_folder_previews_title">Предпросмотр папок и качество миниатюр</string>
+    <string name="changelog_folder_previews_description">Карточки папок показывают <b>до четырёх видео</b> в текущем порядке сортировки. Приватные папки также показывают превью во время авторизованного сеанса, а заблокированные отмечены замком. В разделе <annotation emphasis="primary">Хранилище и кэш</annotation> выберите высокое качество (по умолчанию), среднее или низкое; миниатюры обновляются при появлении на экране. Небольшие значки справа вверху различают обычные, закреплённые и заблокированные папки.</string>
+    <string name="changelog_library_refresh_title">Быстрое обновление библиотеки</string>
+    <string name="changelog_library_refresh_description">При запуске с сохранённым индексом обновление <b>начинается с корня и первых папок</b>. Ручное обновление по-прежнему проверяет всё доступное хранилище. Удаления, перемещения и изменения приватности отображаются сразу после завершения операции, даже во время фонового обновления.</string>
+    <string name="changelog_compact_actions_title">Компактное меню действий</string>
+    <string name="changelog_compact_actions_description">Действия расположены в <b>четыре столбца</b> с выровненными значками и подписями. <annotation emphasis="primary">Случайный порядок</annotation> и <annotation emphasis="primary">Новая папка</annotation> идут первыми, а перемещение в защищённую папку получило отдельный значок. Новая папка доступна только без выделения. Закрепление и открепление предлагаются только при выборе одних папок.</string>
+    <string name="changelog_private_access_guide_title">Подсказка о приватных папках</string>
+    <string name="changelog_private_access_guide_description">После создания первого пароля и предложения биометрии диалог объясняет доступ: <b>быстро нажмите три раза на значок приложения в верхней панели</b> и используйте пароль или включённую биометрию. Постоянная подсказка на главном экране удалена.</string>
+    <string name="private_folders_guide_title">Доступ к приватным папкам</string>
+    <string name="private_folders_guide_message">Чтобы показать приватные папки, быстро нажмите 3 раза на значок приложения в верхней панели и используйте пароль или биометрию, если она включена.\n\nЧтобы скрыть их снова, нажмите 3 раза на тот же значок.</string>
+    <string name="private_folders_guide_confirm">Понятно</string>
 </resources>

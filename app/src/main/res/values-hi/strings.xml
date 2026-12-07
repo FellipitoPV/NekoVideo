@@ -68,7 +68,6 @@
     <string name="files_secured">फ़ाइलें सुरक्षित!</string>
     <string name="items_deleted_locked">आइटम हटाए गए!</string>
     <string name="folder_created">फ़ोल्डर बनाया गया</string>
-    <string name="pull_to_refresh_tutorial">वीडियो अपडेट करने के लिए नीचे खींचें</string>
 
     <!-- Content descriptions -->
     <string name="cancel_description">रद्द करें</string>
@@ -165,9 +164,6 @@
     <string name="permission_button">फाइल एक्सेस की अनुमति दें</string>
     <string name="permission_instructions">ऊपर दिए गए बटन पर टैप करें और सिस्टम सेटिंग्स में सभी फाइलों को मैनेज करने की एक्सेस की अनुमति दें को सक्षम करें।</string>
 
-    <!-- Pull to Refresh Tutorial -->
-    <string name="pull_to_refresh_title">रिफ्रेश करने के लिए नीचे खींचें</string>
-    <string name="pull_to_refresh_description">अपने वीडियो को मैन्युअल रूप से अपडेट करने के लिए इस क्षेत्र को नीचे खींचें</string>
     <string name="updating_videos">वीडियो अपडेट हो रहे हैं...</string>
     <string name="pull_to_refresh">रिफ्रेश करने के लिए खींचें</string>
     <string name="release_to_refresh">रिफ्रेश करने के लिए छोड़ें</string>
@@ -218,34 +214,6 @@
     <string name="settings_changelog_desc">देखें क्या बदला और नई सुविधाओं का उपयोग कैसे करें</string>
     <string name="changelog_title">Changelog</string>
     <string name="changelog_latest_title">v%1$s में नया</string>
-    <string name="changelog_rotation_title">नए रोटेशन मोड</string>
-    <string name="changelog_rotation_desc">इन मोड के बीच बदलने के लिए प्लेयर में रोटेशन बटन दबाएँ। आपका चुना हुआ मोड सहेजा जाता है:</string>
-    <string name="changelog_tag_folder_filter_title">बिना टैग वाले वीडियो ढूँढें</string>
-    <string name="changelog_tag_folder_filter_description">क्रम बदलने वाले मेन्यू में <annotation emphasis="primary">बिना टैग</annotation> से हर फ़ोल्डर में बिना टैग वाले वीडियो और ऐसे वीडियो वाले सबफ़ोल्डर की गिनती दिखती है। वहीं टैग जोड़ने के लिए <b>वीडियो पर दिए गए शॉर्टकट</b> का इस्तेमाल करें।</string>
-    <string name="changelog_tag_preview_controls_title">टैग के प्रीव्यू में नए कंट्रोल</string>
-    <string name="changelog_tag_preview_controls_description">प्रीव्यू रोकें और <b>उसी जगह से</b> फिर चलाएँ। यह वीडियो के आकार और उपलब्ध जगह के हिसाब से ढल जाता है, <i>लैंडस्केप मोड में भी</i>।</string>
-    <string name="changelog_open_shared_video_title">दूसरे ऐप्स के वीडियो खोलें</string>
-    <string name="changelog_open_shared_video_description">NekoVideo अब ज़्यादा <annotation emphasis="primary">इनसे खोलें</annotation> मेन्यू में दिखता है और सीधे वीडियो लिंक या अलग से शेयर किए गए वीडियो खोलता है। धीमे लिंक को लोड होने के लिए ज़्यादा समय मिलता है। स्रोत में समस्या हो तो <annotation emphasis="primary">फिर से कोशिश करें</annotation> पर टैप करें।</string>
-    <string name="changelog_cast_resume_and_pip_title">Cast पर वहीं से देखें और ऑटो PiP</string>
-    <string name="changelog_cast_resume_and_pip_description"><annotation emphasis="primary">देखना जारी रखें</annotation> Cast पर <b>सेव की गई जगह</b> से वीडियो चलाता है, भले ही रिसीवर को लोड होने में समय लगे। वीडियो रुका हो या Cast कनेक्ट हो, तो Picture-in-Picture अपने आप चालू नहीं होगा।</string>
-    <string name="changelog_adaptive_track_dialog_title">स्क्रीन के हिसाब से ट्रैक चुनें</string>
-    <string name="changelog_adaptive_track_dialog_description"><b>ऑडियो और सबटाइटल</b> चुनने वाला डायलॉग उपलब्ध जगह के हिसाब से ढलता है और लंबी सूचियों में स्क्रॉल करने देता है। <i>लैंडस्केप मोड में</i> जगह होने पर सबटाइटल की सेटिंग सूची के बगल में दिखती हैं।</string>
-    <string name="changelog_long_video_duration_title">वीडियो की अवधि में घंटे</string>
-    <string name="changelog_long_video_duration_description">एक घंटे या उससे लंबे वीडियो की अवधि <b>घंटे, मिनट और सेकंड</b> में दिखती है, जैसे <annotation emphasis="primary">3:13:42</annotation>। छोटे वीडियो में अब भी मिनट और सेकंड दिखते हैं।</string>
-    <string name="changelog_pinned_folders_title">तेज़ private folders</string>
-    <string name="changelog_pinned_folders_desc">Private folders में videos को जल्दी-जल्दी बदलने पर होने वाली रुकावट की समस्या ठीक की गई।</string>
-    <string name="changelog_continue_watching_title">Optimized thumbnails</string>
-    <string name="changelog_continue_watching_desc">Playback के दौरान इस्तेमाल होने वाली thumbnails को device load कम करने के लिए optimize किया गया।</string>
-    <string name="changelog_external_player_title">बड़ी playlists अधिक stable</string>
-    <string name="changelog_external_player_desc">बहुत सारे videos वाली lists में navigate करते समय player stability बेहतर की गई।</string>
-    <string name="changelog_background_playback_title">अधिक smooth playback</string>
-    <string name="changelog_background_playback_desc">Videos को जल्दी skip करने पर player artwork updates अब unnecessary work से बचते हैं।</string>
-    <string name="changelog_dark_theme_title">अधिक सुरक्षित actions</string>
-    <string name="changelog_dark_theme_desc">Move, make private, remove private और delete जैसी actions के दौरान processing dialog अब outside tap, back press या drag से manually बंद नहीं किया जा सकता।</string>
-    <string name="changelog_pip_title">Special private folder</string>
-    <string name="changelog_pip_desc">Root में special private folder अब केवल shuffle action दिखाता है और rename, move, pin, make private, remove private तथा delete जैसी invalid actions छिपाता है।</string>
-    <string name="changelog_credits_title">Visual feedback</string>
-    <string name="changelog_credits_desc">TopBar में app icon पर tap करने पर अब quick shrink animation है, जिससे 3-click action को notice करना आसान होता है।</string>
     <string name="settings_security">सुरक्षा और गोपनीयता</string>
     <string name="settings_security_desc">बायोमेट्रिक्स और पासवर्ड विकल्प</string>
     <string name="security_title">सुरक्षा और गोपनीयता</string>
@@ -513,7 +481,6 @@
         <item quantity="other">%d वीडियो चयनित</item>
     </plurals>
 
-    <string name="private_folders_hint">निजी फ़ोल्डर दिखाने/छिपाने के लिए ऊपर ऐप आइकन पर 3× टैप करें</string>
 
     <string name="video_not_found_title">वीडियो नहीं मिला</string>
     <string name="video_not_found_message">वीडियो "%1$s" नहीं मिला। इसे फिर से खोजने के लिए वीडियो अपडेट करें।</string>
@@ -616,4 +583,21 @@
     <string name="organize_folders_description">जिन फ़ोल्डर को यहाँ देखना चाहते हैं, उन्हें चुनें।</string>
     <string name="organize_folders_empty">कोई सबफ़ोल्डर उपलब्ध नहीं है।</string>
     <string name="organize_folders_apply">लागू करें</string>
+    <string name="changelog_playlist_shuffle_title">प्लेयर में शफ़ल</string>
+    <string name="changelog_playlist_shuffle_description">प्लेयर के नीचे दाईं ओर <b>प्लेबैक मोड बटन</b> (सामान्य मोड में <annotation icon="playlist_play">सामान्य प्लेबैक</annotation>) पर तब तक टैप करें जब तक <annotation icon="shuffle">रैंडम प्लेबैक</annotation> <annotation emphasis="primary">शफ़ल</annotation> न दिखे। मौजूदा वीडियो बना रहता है और आपका चयन सहेजा जाता है। मोड बदलने पर शफ़ल क्रम बना रहता है; दोबारा शफ़ल चुनने पर <b>नया क्रम</b> बनता है। एक छोटा संदेश चुने हुए मोड की पुष्टि करता है।</string>
+    <string name="changelog_hidden_items_title">छिपाएँ या हटाएँ</string>
+    <string name="changelog_hidden_items_description">हटाते समय <b>NekoVideo में छिपाने</b> या डिवाइस से हमेशा के लिए हटाने का विकल्प चुनें। फ़ोल्डर हटाने की पुष्टि में फ़ाइलें और सबफ़ोल्डर शामिल हैं। छिपे आइटम वापस दिखाने के लिए <annotation emphasis="primary">सेटिंग्स → डिस्प्ले → छिपे आइटम</annotation> खोलें।</string>
+    <string name="changelog_folder_visibility_title">दिखने वाले फ़ोल्डर चुनें</string>
+    <string name="changelog_folder_visibility_description"><annotation emphasis="primary">फ़ोल्डर दृश्यता</annotation> से चुनें कि ग्रिड में कौन से सबफ़ोल्डर दिखें, <b>खाली फ़ोल्डर भी</b>। लंबे फ़ोल्डर नाम <b>क्षैतिज रूप से स्क्रॉल होते हैं</b>, ताकि उन्हें पूरा पढ़ा जा सके।</string>
+    <string name="changelog_folder_previews_title">फ़ोल्डर प्रीव्यू और थंबनेल गुणवत्ता</string>
+    <string name="changelog_folder_previews_description">फ़ोल्डर कार्ड मौजूदा क्रम के अनुसार <b>चार वीडियो तक</b> दिखाते हैं। प्रमाणित सत्र में निजी फ़ोल्डर भी प्रीव्यू दिखाते हैं और लॉक किए फ़ोल्डर पर ताला दिखता है। <annotation emphasis="primary">स्टोरेज और कैश</annotation> में स्पष्ट (डिफ़ॉल्ट), मध्यम या कम चुनें; थंबनेल स्क्रीन पर दिखने के साथ अपडेट होते हैं। ऊपर दाईं ओर छोटे संकेतक सामान्य, पिन किए और लॉक किए फ़ोल्डरों की पहचान बताते हैं।</string>
+    <string name="changelog_library_refresh_title">लाइब्रेरी अपडेट अब तेज़</string>
+    <string name="changelog_library_refresh_description">सहेजे हुए इंडेक्स के साथ ऐप खोलने पर अपडेट <b>रूट और शुरुआती फ़ोल्डरों को प्राथमिकता देता है</b>। मैनुअल रिफ़्रेश अब भी पूरे सुलभ स्टोरेज में खोजता है। हटाने, स्थान बदलने और गोपनीयता में बदलाव का परिणाम काम पूरा होते ही दिखता है, बैकग्राउंड अपडेट के दौरान भी।</string>
+    <string name="changelog_compact_actions_title">अधिक कॉम्पैक्ट एक्शन मेनू</string>
+    <string name="changelog_compact_actions_description">एक्शन अब <b>चार कॉलम</b> में व्यवस्थित आइकन और लेबल के साथ दिखते हैं। <annotation emphasis="primary">शफ़ल</annotation> और <annotation emphasis="primary">नया फ़ोल्डर</annotation> पहले हैं। सुरक्षित फ़ोल्डर में ले जाने का अपना आइकन है। नया फ़ोल्डर केवल बिना चयन के दिखता है। पिन और अनपिन तभी दिखते हैं जब सभी चुने आइटम फ़ोल्डर हों।</string>
+    <string name="changelog_private_access_guide_title">निजी फ़ोल्डरों के लिए मार्गदर्शन</string>
+    <string name="changelog_private_access_guide_description">पहला पासवर्ड बनाने और बायोमेट्रिक प्रस्ताव पूरा करने के बाद एक डायलॉग तरीका बताता है: <b>ऊपरी बार में ऐप आइकन पर तेज़ी से तीन बार टैप करें</b>, फिर पासवर्ड या चालू बायोमेट्रिक्स से प्रमाणित करें। होम स्क्रीन का स्थायी संदेश हटा दिया गया है।</string>
+    <string name="private_folders_guide_title">अपने निजी फ़ोल्डर कैसे खोलें</string>
+    <string name="private_folders_guide_message">निजी फ़ोल्डर दिखाने के लिए ऊपरी बार में ऐप आइकन पर तेज़ी से 3 बार टैप करें और पासवर्ड या चालू बायोमेट्रिक्स का उपयोग करें।\n\nउन्हें फिर से छिपाने के लिए उसी आइकन पर 3 बार टैप करें।</string>
+    <string name="private_folders_guide_confirm">समझ गया</string>
 </resources>

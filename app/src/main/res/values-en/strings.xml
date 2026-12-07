@@ -70,7 +70,6 @@
     <string name="items_deleted_locked">Items deleted!</string>
     <string name="files_secured">Files secured!</string>
     <string name="folder_created">Folder created</string>
-    <string name="pull_to_refresh_tutorial">Drag down to refresh videos</string>
 
     <!-- Content descriptions -->
     <string name="cancel_description">Cancel</string>
@@ -167,9 +166,6 @@
     <string name="permission_button">Allow File Access</string>
     <string name="permission_instructions">Tap the button above and enable Allow access to manage all files in system settings.</string>
 
-    <!-- Pull to Refresh Tutorial -->
-    <string name="pull_to_refresh_title">Pull down to refresh</string>
-    <string name="pull_to_refresh_description">Hold and drag this area down to manually update your videos</string>
     <string name="updating_videos">Updating videos...</string>
     <string name="pull_to_refresh">Pull to refresh</string>
     <string name="release_to_refresh">Release to refresh</string>
@@ -220,34 +216,6 @@
     <string name="settings_changelog_desc">See what changed and how to use the new features</string>
     <string name="changelog_title">Changelog</string>
     <string name="changelog_latest_title">What\'s new in v%1$s</string>
-    <string name="changelog_rotation_title">New rotation modes</string>
-    <string name="changelog_rotation_desc">Tap the rotation button in the player to switch between these modes. Your choice is saved:</string>
-    <string name="changelog_tag_folder_filter_title">Find untagged videos</string>
-    <string name="changelog_tag_folder_filter_description">In the sort menu, <annotation emphasis="primary">No tags</annotation> counts untagged videos in each folder and the subfolders that still contain them. Use the <b>shortcut on a video</b> to add tags right there.</string>
-    <string name="changelog_tag_preview_controls_title">More control in the tags preview</string>
-    <string name="changelog_tag_preview_controls_description">Pause and resume the preview <b>where you left off</b>. It adapts to the video shape and available space, <i>including in landscape</i>.</string>
-    <string name="changelog_open_shared_video_title">Open videos from other apps</string>
-    <string name="changelog_open_shared_video_description">NekoVideo appears in more <annotation emphasis="primary">Open with</annotation> menus and accepts direct video links and shared single videos. Slow links have more time to load. If the source fails, tap <annotation emphasis="primary">Try again</annotation>.</string>
-    <string name="changelog_cast_resume_and_pip_title">Resume on Cast and automatic PiP</string>
-    <string name="changelog_cast_resume_and_pip_description"><annotation emphasis="primary">Continue Watching</annotation> resumes from the <b>saved position</b> on Cast, even if the receiver takes a while to load. Automatic Picture-in-Picture stays off while playback is paused or Cast is connected.</string>
-    <string name="changelog_adaptive_track_dialog_title">Track picker adapts to your screen</string>
-    <string name="changelog_adaptive_track_dialog_description">The <b>audio and subtitles</b> dialog adapts to the available space and lets you scroll through long lists. <i>In landscape</i>, subtitle controls appear next to the list when there is room.</string>
-    <string name="changelog_long_video_duration_title">See hours in video durations</string>
-    <string name="changelog_long_video_duration_description">Videos of one hour or longer show <b>hours, minutes, and seconds</b>, such as <annotation emphasis="primary">3:13:42</annotation>. Shorter videos still show minutes and seconds.</string>
-    <string name="changelog_pinned_folders_title">Faster private folders</string>
-    <string name="changelog_pinned_folders_desc">Fixed an issue that could cause stutters when quickly switching between videos in private folders.</string>
-    <string name="changelog_continue_watching_title">Optimized thumbnails</string>
-    <string name="changelog_continue_watching_desc">Thumbnails used during playback were optimized to reduce device load.</string>
-    <string name="changelog_external_player_title">More stable large playlists</string>
-    <string name="changelog_external_player_desc">Improved player stability when navigating lists with many videos.</string>
-    <string name="changelog_background_playback_title">Smoother playback</string>
-    <string name="changelog_background_playback_desc">Player artwork updates now avoid unnecessary work when videos are skipped quickly.</string>
-    <string name="changelog_dark_theme_title">Safer actions</string>
-    <string name="changelog_dark_theme_desc">During actions like move, make private, remove private, and delete, the processing dialog can no longer be closed manually by tapping outside, pressing back, or dragging.</string>
-    <string name="changelog_pip_title">Special private folder</string>
-    <string name="changelog_pip_desc">The special private folder at root now only shows the shuffle action and hides invalid actions such as rename, move, pin, make private, remove private, and delete.</string>
-    <string name="changelog_credits_title">Visual feedback</string>
-    <string name="changelog_credits_desc">The app icon in the TopBar now has a quick shrink animation on tap, making the 3-click action easier to notice.</string>
     <string name="settings_security">Security &amp; Privacy</string>
     <string name="settings_security_desc">Biometrics and password options</string>
     <string name="security_title">Security &amp; Privacy</string>
@@ -390,7 +358,6 @@
     <string name="quality_original">Original</string>
 
     <!-- Private folders hint -->
-    <string name="private_folders_hint">Tap the app icon at the top 3× to show/hide private folders</string>
 
     <!-- Files Settings Screen -->
     <string name="files_management">Management</string>
@@ -617,4 +584,21 @@
     <string name="organize_folders_description">Check the folders you want to see here.</string>
     <string name="organize_folders_empty">No subfolders available.</string>
     <string name="organize_folders_apply">Apply</string>
+    <string name="private_folders_guide_title">How to access your private folders</string>
+    <string name="private_folders_guide_message">To show your private folders, quickly tap the app icon in the top bar 3 times and use your password or biometrics, if enabled.\n\nTo hide them again, tap the same icon 3 times.</string>
+    <string name="private_folders_guide_confirm">Got it</string>
+    <string name="changelog_playlist_shuffle_title">Shuffle in the player</string>
+    <string name="changelog_playlist_shuffle_description">At the bottom right of the player, tap the <b>playback mode button</b> (<annotation icon="playlist_play">Normal playback</annotation> in normal mode) until <annotation icon="shuffle">Shuffle playlist</annotation> <annotation emphasis="primary">Shuffle</annotation> appears. The current video is kept and your choice is saved. The shuffled order is preserved when switching modes; selecting Shuffle again creates a <b>new order</b>. A brief message confirms the selected mode.</string>
+    <string name="changelog_hidden_items_title">Hide or delete</string>
+    <string name="changelog_hidden_items_description">When deleting, choose between <b>hiding in NekoVideo</b> and permanently deleting from your device. Folder deletion confirmation includes files and subfolders. Restore hidden items in <annotation emphasis="primary">Settings → Display → Hidden items</annotation>.</string>
+    <string name="changelog_folder_visibility_title">Choose which folders appear</string>
+    <string name="changelog_folder_visibility_description">Use <annotation emphasis="primary">Folder visibility</annotation> to choose the subfolders shown in the grid, <b>including empty folders</b>. Long folder names <b>scroll horizontally</b> so you can read them in full.</string>
+    <string name="changelog_folder_previews_title">Folder previews and thumbnail quality</string>
+    <string name="changelog_folder_previews_description">Folder cards preview <b>up to four videos</b> in the current sort order. Private folders also show previews during an authenticated session, with a lock on locked folders. In <annotation emphasis="primary">Storage and Cache</annotation>, choose Sharp (default), Medium or Low; thumbnails update as they appear. Smaller indicators at the top right distinguish normal, pinned and locked folders.</string>
+    <string name="changelog_library_refresh_title">Faster library updates</string>
+    <string name="changelog_library_refresh_description">When opening the app with a saved index, updates <b>prioritize the root and the first folders</b>. Manual refresh still searches all accessible storage. Deletions, moves and privacy changes appear as soon as the operation finishes, even during a background update.</string>
+    <string name="changelog_compact_actions_title">A more compact action menu</string>
+    <string name="changelog_compact_actions_description">Actions now appear in <b>four columns</b> with aligned icons and labels. <annotation emphasis="primary">Shuffle</annotation> and <annotation emphasis="primary">New Folder</annotation> come first, and Move to secure folder has its own icon. New Folder appears only without a selection; Pin and Unpin are limited to selections containing only folders.</string>
+    <string name="changelog_private_access_guide_title">Private folder guidance</string>
+    <string name="changelog_private_access_guide_description">After creating your first password and finishing the biometric offer, a dialog explains access: <b>quickly tap the app icon in the top bar three times</b> and authenticate with your password or biometrics, if enabled. The fixed home screen hint has been removed.</string>
 </resources>

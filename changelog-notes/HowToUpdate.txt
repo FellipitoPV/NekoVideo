@@ -141,6 +141,9 @@ Formatação das descrições no XML:
 - <i>trecho</i> coloca em itálico um detalhe ou uma observação curta.
 - <annotation emphasis="primary">trecho</annotation> usa a cor principal do tema. Reserve para nomes de opções, botões ou formatos que merecem destaque.
 - Use os destaques em trechos curtos. Cada tradução deve marcar o trecho equivalente, mesmo quando a ordem das palavras muda.
+- <annotation icon="playlist_play">Reprodução normal</annotation> insere o ícone de lista com play do player; <annotation icon="shuffle">Reprodução aleatória</annotation> insere as setas cruzadas.
+- O texto dentro da anotação de ícone deve ser traduzido: ele serve de nome acessível e alternativa textual. Os ícones acompanham o tamanho da fonte e a cor principal do tema.
+- Para admitir outros ícones, registre o identificador e o ImageVector em changelogInlineIcons, em ChangelogSettingsScreen.kt. Identificadores desconhecidos mantêm o texto visível.
 - Use essas marcações XML nas descrições. Elas podem ser combinadas quando necessário, como <b><annotation emphasis="primary">MKV</annotation></b>.
 
 Exemplo:

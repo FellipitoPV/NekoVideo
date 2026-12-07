@@ -19,13 +19,17 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.InlineTextContent
+import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Cast
+import androidx.compose.material.icons.filled.Shuffle
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.filled.FolderOpen
-import androidx.compose.material.icons.filled.LocalOffer
-import androidx.compose.material.icons.filled.Schedule
-import androidx.compose.material.icons.filled.Share
-import androidx.compose.material.icons.filled.Subtitles
+import androidx.compose.material.icons.filled.Image
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Apps
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.PlaylistPlay
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -43,10 +47,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.Placeholder
+import androidx.compose.ui.text.PlaceholderVerticalAlign
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.nkls.nekovideo.BuildConfig
 import com.nkls.nekovideo.R
@@ -57,36 +64,46 @@ private data class ChangelogEntry(
     @StringRes val description: Int
 )
 
+private val changelogInlineIcons = mapOf(
+    "playlist_play" to Icons.Default.PlaylistPlay,
+    "shuffle" to Icons.Default.Shuffle
+)
+
 private val changelogEntries = listOf(
     ChangelogEntry(
+        Icons.Default.Shuffle,
+        R.string.changelog_playlist_shuffle_title,
+        R.string.changelog_playlist_shuffle_description
+    ),
+    ChangelogEntry(
+        Icons.Default.VisibilityOff,
+        R.string.changelog_hidden_items_title,
+        R.string.changelog_hidden_items_description
+    ),
+    ChangelogEntry(
         Icons.Default.FolderOpen,
-        R.string.changelog_tag_folder_filter_title,
-        R.string.changelog_tag_folder_filter_description
+        R.string.changelog_folder_visibility_title,
+        R.string.changelog_folder_visibility_description
     ),
     ChangelogEntry(
-        Icons.Default.LocalOffer,
-        R.string.changelog_tag_preview_controls_title,
-        R.string.changelog_tag_preview_controls_description
+        Icons.Default.Image,
+        R.string.changelog_folder_previews_title,
+        R.string.changelog_folder_previews_description
     ),
     ChangelogEntry(
-        Icons.Default.Share,
-        R.string.changelog_open_shared_video_title,
-        R.string.changelog_open_shared_video_description
+        Icons.Default.Refresh,
+        R.string.changelog_library_refresh_title,
+        R.string.changelog_library_refresh_description
     ),
     ChangelogEntry(
-        Icons.Default.Cast,
-        R.string.changelog_cast_resume_and_pip_title,
-        R.string.changelog_cast_resume_and_pip_description
+        Icons.Default.Apps,
+        R.string.changelog_compact_actions_title,
+        R.string.changelog_compact_actions_description
     ),
     ChangelogEntry(
-        Icons.Default.Subtitles,
-        R.string.changelog_adaptive_track_dialog_title,
-        R.string.changelog_adaptive_track_dialog_description
-    ),
-    ChangelogEntry(
-        Icons.Default.Schedule,
-        R.string.changelog_long_video_duration_title,
-        R.string.changelog_long_video_duration_description
+        Icons.Default.Lock,
+        R.string.changelog_private_access_guide_title,
+        R.string.changelog_private_access_guide_description
     )
 )
 
@@ -121,6 +138,21 @@ private fun ChangelogCard(entry: ChangelogEntry) {
     val configuration = LocalConfiguration.current
     val description = remember(resources, configuration, entry.description, colors.primary) {
         resources.getText(entry.description).toChangelogText(colors.primary)
+    }
+    val inlineIcons = remember(colors.primary) {
+        changelogInlineIcons.mapValues { (_, icon) ->
+            InlineTextContent(
+                Placeholder(1.4.em, 1.4.em, PlaceholderVerticalAlign.TextCenter)
+            ) {
+                Icon(
+                    imageVector = icon,
+                    // The annotated text provides the accessible name and text-only fallback.
+                    contentDescription = null,
+                    modifier = Modifier.fillMaxSize().padding(1.dp),
+                    tint = colors.primary
+                )
+            }
+        }
     }
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -160,6 +192,7 @@ private fun ChangelogCard(entry: ChangelogEntry) {
             }
             Text(
                 text = description,
+                inlineContent = inlineIcons,
                 style = MaterialTheme.typography.bodyMedium,
                 lineHeight = 21.sp,
                 color = colors.onSurfaceVariant
@@ -168,10 +201,28 @@ private fun ChangelogCard(entry: ChangelogEntry) {
     }
 }
 
-// Android string resources carry <b>, <i> and <annotation emphasis="primary"> through localization.
-private fun CharSequence.toChangelogText(primary: Color) = buildAnnotatedString {
-    append(this@toChangelogText.toString())
-    val styled = this@toChangelogText as? Spanned ?: return@buildAnnotatedString
+// Icon annotations keep translated alternate text, so style offsets and accessibility are preserved.
+internal fun CharSequence.toChangelogText(primary: Color) = buildAnnotatedString {
+    val source = this@toChangelogText.toString()
+    val styled = this@toChangelogText as? Spanned
+    if (styled == null) {
+        append(source)
+        return@buildAnnotatedString
+    }
+    val icons = styled.getSpans(0, styled.length, Annotation::class.java)
+        .filter { it.key == "icon" && it.value in changelogInlineIcons }
+        .sortedBy { styled.getSpanStart(it) }
+    var cursor = 0
+    icons.forEach { icon ->
+        val start = styled.getSpanStart(icon)
+        val end = styled.getSpanEnd(icon)
+        if (start >= cursor && end > start) {
+            append(source.substring(cursor, start))
+            appendInlineContent(icon.value, alternateText = source.substring(start, end))
+            cursor = end
+        }
+    }
+    append(source.substring(cursor))
     styled.getSpans(0, styled.length, Any::class.java).forEach { span ->
         val style = when (span) {
             is StyleSpan -> SpanStyle(

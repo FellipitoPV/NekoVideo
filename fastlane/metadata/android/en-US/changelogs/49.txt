@@ -1,0 +1,5 @@
+Shuffle mode in the player remembers your choice and reshuffles when selected again.
+
+Choose to hide or delete items, restore hidden items in settings and control which subfolders appear. More compact action menu.
+
+Folder previews show up to four videos, with adjustable thumbnail quality and faster library updates. New private folder guidance after password setup.

@@ -69,7 +69,6 @@
     <string name="items_deleted_locked">Itens excluídos!</string>
     <string name="files_secured">Arquivos protegidos!</string>
     <string name="folder_created">Pasta criada</string>
-    <string name="pull_to_refresh_tutorial">Arraste para baixo para atualizar vídeos</string>
 
     <!-- Content descriptions -->
     <string name="cancel_description">Cancelar</string>
@@ -170,9 +169,6 @@
     <string name="permission_button">Permitir Acesso aos Arquivos</string>
     <string name="permission_instructions">Toque no botão acima e ative Permitir acesso para gerenciar todos os arquivos nas configurações do sistema.</string>
 
-    <!-- Pull to Refresh Tutorial -->
-    <string name="pull_to_refresh_title">Arraste para baixo para atualizar</string>
-    <string name="pull_to_refresh_description">Mantenha pressionado e arraste esta área para baixo para atualizar seus vídeos manualmente</string>
     <string name="updating_videos">Atualizando vídeos...</string>
     <string name="pull_to_refresh">Puxe para atualizar</string>
     <string name="release_to_refresh">Solte para atualizar</string>
@@ -223,34 +219,6 @@
     <string name="settings_changelog_desc">Veja o que mudou e como usar as novidades</string>
     <string name="changelog_title">Changelog</string>
     <string name="changelog_latest_title">Novidades da v%1$s</string>
-    <string name="changelog_rotation_title">Novos modos de rotação</string>
-    <string name="changelog_rotation_desc">Toque no botão de rotação do player para alternar entre estes modos. Sua escolha fica salva:</string>
-    <string name="changelog_tag_folder_filter_title">Encontre vídeos sem tags</string>
-    <string name="changelog_tag_folder_filter_description">No menu de ordenação, <annotation emphasis="primary">Sem tags</annotation> conta os vídeos sem tag em cada pasta e as subpastas que ainda têm algum. Use o <b>atalho no cartão do vídeo</b> para adicionar tags ali mesmo.</string>
-    <string name="changelog_tag_preview_controls_title">Mais controle no preview de Tags</string>
-    <string name="changelog_tag_preview_controls_description">Pause e retome a prévia <b>do ponto em que parou</b>. Ela se adapta ao formato do vídeo e ao espaço da tela, <i>inclusive em paisagem</i>.</string>
-    <string name="changelog_open_shared_video_title">Abra vídeos de outros apps</string>
-    <string name="changelog_open_shared_video_description">O NekoVideo aparece em mais opções de <annotation emphasis="primary">Abrir com</annotation> e aceita links diretos de vídeo e vídeos individuais compartilhados. Links lentos têm mais tempo para carregar. Se a fonte falhar, toque em <annotation emphasis="primary">Tentar novamente</annotation>.</string>
-    <string name="changelog_cast_resume_and_pip_title">Retomada no Cast e PiP automático</string>
-    <string name="changelog_cast_resume_and_pip_description">O <annotation emphasis="primary">Continuar Assistindo</annotation> retoma da <b>posição salva</b> no Cast, inclusive quando o receptor demora para carregar. O Picture-in-Picture automático fica desativado enquanto o vídeo está pausado ou o Cast está conectado.</string>
-    <string name="changelog_adaptive_track_dialog_title">Diálogo de faixas mais flexível</string>
-    <string name="changelog_adaptive_track_dialog_description">A seleção de <b>áudio e legendas</b> se ajusta ao espaço da tela e permite rolar listas longas. <i>Em paisagem</i>, os ajustes de legenda aparecem ao lado da lista quando há espaço.</string>
-    <string name="changelog_long_video_duration_title">Duração com horas</string>
-    <string name="changelog_long_video_duration_description">Vídeos de uma hora ou mais mostram <b>horas, minutos e segundos</b>, como <annotation emphasis="primary">3:13:42</annotation>. Vídeos mais curtos continuam em minutos e segundos.</string>
-    <string name="changelog_pinned_folders_title">Pastas privadas mais rápidas</string>
-    <string name="changelog_pinned_folders_desc">Corrigido um problema que podia causar travamentos ao trocar rapidamente entre vídeos de pastas privadas.</string>
-    <string name="changelog_continue_watching_title">Miniaturas otimizadas</string>
-    <string name="changelog_continue_watching_desc">As miniaturas usadas durante a reprodução foram otimizadas para reduzir carga no dispositivo.</string>
-    <string name="changelog_external_player_title">Playlists grandes mais estáveis</string>
-    <string name="changelog_external_player_desc">Melhorada a estabilidade do player ao navegar por listas com muitos vídeos.</string>
-    <string name="changelog_background_playback_title">Reprodução mais fluida</string>
-    <string name="changelog_background_playback_desc">A atualização das artes do player agora evita trabalho desnecessário quando vídeos são pulados rapidamente.</string>
-    <string name="changelog_dark_theme_title">Ações com mais segurança</string>
-    <string name="changelog_dark_theme_desc">Durante ações como mover, privar, desprivar e excluir, o dialog de processamento não pode mais ser fechado manualmente por toque fora, voltar ou arraste.</string>
-    <string name="changelog_pip_title">Pasta privada especial</string>
-    <string name="changelog_pip_desc">A pasta privada especial da raiz agora mostra apenas a ação de shuffle e esconde ações indevidas como renomear, mover, fixar, privar, desprivar e excluir.</string>
-    <string name="changelog_credits_title">Feedback visual</string>
-    <string name="changelog_credits_desc">O ícone do app na TopBar ganhou uma animação rápida de encolhimento ao toque, deixando a ação de 3 cliques mais perceptível.</string>
     <string name="settings_security">Segurança e Privacidade</string>
     <string name="settings_security_desc">Biometria e opções de senha</string>
     <string name="security_title">Segurança e Privacidade</string>
@@ -395,7 +363,6 @@
     <string name="quality_original">Original</string>
 
     <!-- Private folders hint -->
-    <string name="private_folders_hint">Toque 3× no ícone do app no topo para mostrar/ocultar pastas privadas</string>
 
     <!-- Files Settings Screen -->
     <string name="files_management">Gerenciamento</string>
@@ -617,4 +584,21 @@
     <string name="organize_folders_description">Marque as pastas que devem aparecer aqui.</string>
     <string name="organize_folders_empty">Nenhuma subpasta disponível.</string>
     <string name="organize_folders_apply">Aplicar</string>
+    <string name="private_folders_guide_title">Como acessar suas pastas privadas</string>
+    <string name="private_folders_guide_message">Para mostrar suas pastas privadas, toque 3 vezes rapidamente no ícone do app na barra superior e use sua senha ou biometria, se ativada.\n\nPara ocultá-las novamente, toque 3 vezes no mesmo ícone.</string>
+    <string name="private_folders_guide_confirm">Entendi</string>
+    <string name="changelog_playlist_shuffle_title">Aleatório no player</string>
+    <string name="changelog_playlist_shuffle_description">Na parte inferior direita do player, toque no <b>botão de modo de reprodução</b> (<annotation icon="playlist_play">Reprodução normal</annotation> no modo normal) até aparecer <annotation icon="shuffle">Reprodução aleatória</annotation> <annotation emphasis="primary">Aleatório</annotation>. O vídeo atual é mantido e sua escolha fica salva. A ordem sorteada é preservada ao trocar de modo; selecionar Aleatório novamente faz um <b>novo sorteio</b>. Um aviso confirma o modo escolhido.</string>
+    <string name="changelog_hidden_items_title">Ocultar ou excluir</string>
+    <string name="changelog_hidden_items_description">Ao excluir, escolha entre <b>ocultar no NekoVideo</b> ou apagar permanentemente do dispositivo. A confirmação de exclusão de pastas inclui arquivos e subpastas. Para reexibir itens ocultos, acesse <annotation emphasis="primary">Configurações → Visualização → Itens ocultos</annotation>.</string>
+    <string name="changelog_folder_visibility_title">Escolha quais pastas aparecem</string>
+    <string name="changelog_folder_visibility_description">Use <annotation emphasis="primary">Visibilidade de pastas</annotation> para marcar as subpastas que aparecem na grade, <b>inclusive pastas vazias</b>. Nomes longos de pastas <b>rolam horizontalmente</b> para permitir a leitura completa.</string>
+    <string name="changelog_folder_previews_title">Prévias e qualidade das miniaturas</string>
+    <string name="changelog_folder_previews_description">Os cartões de pasta mostram <b>até quatro vídeos</b>, seguindo a ordenação atual. Pastas privadas também têm prévias durante a sessão autenticada, com cadeado nas pastas trancadas. Em <annotation emphasis="primary">Armazenamento e Cache</annotation>, escolha Nítida (padrão), Média ou Baixa; as miniaturas são atualizadas conforme aparecem. Indicadores menores no canto superior direito distinguem pastas normais, fixadas e trancadas.</string>
+    <string name="changelog_library_refresh_title">Biblioteca atualizada mais rápido</string>
+    <string name="changelog_library_refresh_description">Ao abrir o app com o índice salvo, a atualização <b>prioriza a raiz e as primeiras pastas</b>. A atualização manual continua buscando vídeos em todo o armazenamento acessível. Exclusões, movimentações e mudanças de privacidade aparecem assim que a operação termina, mesmo durante uma atualização em segundo plano.</string>
+    <string name="changelog_compact_actions_title">Menu de ações mais compacto</string>
+    <string name="changelog_compact_actions_description">As ações aparecem em <b>quatro colunas</b>, com ícones e rótulos alinhados. <annotation emphasis="primary">Aleatório</annotation> e <annotation emphasis="primary">Nova Pasta</annotation> vêm primeiro, e Mover para pasta segura ganhou um ícone próprio. Nova Pasta só aparece sem seleção; Fixar e Desfixar ficam restritos a seleções compostas somente por pastas.</string>
+    <string name="changelog_private_access_guide_title">Orientação para pastas privadas</string>
+    <string name="changelog_private_access_guide_description">Depois de criar a primeira senha e concluir a oferta de biometria, um diálogo explica como acessar as pastas privadas: <b>três toques rápidos no ícone do app na barra superior</b> e autenticação por senha ou biometria, se ativada. O aviso fixo da tela inicial foi removido.</string>
 </resources>

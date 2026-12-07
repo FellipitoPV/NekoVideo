@@ -1,0 +1,5 @@
+Modo aleatorio en el reproductor: guarda tu elección y vuelve a mezclar al seleccionarlo de nuevo.
+
+Elige ocultar o eliminar elementos, recupera los ocultos en ajustes y decide qué subcarpetas aparecen. Menú de acciones más compacto.
+
+Vistas previas de hasta cuatro vídeos por carpeta, calidad de miniaturas ajustable y actualización más rápida de la biblioteca. Nueva ayuda para acceder a carpetas privadas tras crear la contraseña.
