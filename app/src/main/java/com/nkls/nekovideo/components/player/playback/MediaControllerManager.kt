@@ -30,8 +30,9 @@ object MediaControllerManager {
         isConnecting = true
 
         try {
-            val sessionToken = SessionToken(context, ComponentName(context, MediaPlaybackService::class.java))
-            controllerFuture = MediaController.Builder(context, sessionToken).buildAsync()
+            val appContext = context.applicationContext
+            val sessionToken = SessionToken(appContext, ComponentName(appContext, MediaPlaybackService::class.java))
+            controllerFuture = MediaController.Builder(appContext, sessionToken).buildAsync()
 
             controllerFuture?.addListener({
                 try {

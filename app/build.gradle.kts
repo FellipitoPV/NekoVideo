@@ -120,10 +120,11 @@ dependencies {
     implementation(libs.coil.compose)
     implementation(libs.androidx.foundation.android)
     implementation(libs.androidx.media3.common.ktx)
-    implementation(libs.androidx.media3.exoplayer)
+    implementation(libs.androidx.media3.datasource)
     implementation(libs.androidx.media3.ui)
     implementation(libs.androidx.media3.session)
-    implementation(libs.androidx.media3.transformer)
+    implementation(libs.libvlc)
+    add("recoveryLabImplementation", libs.androidx.media3.exoplayer)
     implementation(libs.material.icons.extended.v168)
 
     implementation(libs.glide)
@@ -139,6 +140,7 @@ dependencies {
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit) 
+    androidTestImplementation(libs.androidx.media3.exoplayer)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.ui.test.junit4)

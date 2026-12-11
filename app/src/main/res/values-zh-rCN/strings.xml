@@ -445,10 +445,6 @@
     <string name="tab_audio">音频</string>
     <string name="subtitle_file_select">选择字幕文件</string>
     <string name="subtitle_file_video_section">视频内字幕</string>
-    <string name="subtitle_size_title">字幕大小</string>
-    <string name="subtitle_size_small">小</string>
-    <string name="subtitle_size_medium">中</string>
-    <string name="subtitle_size_large">大</string>
     <string name="subtitles_off">关闭</string>
     <string name="no_tracks_available">无可用轨道</string>
 

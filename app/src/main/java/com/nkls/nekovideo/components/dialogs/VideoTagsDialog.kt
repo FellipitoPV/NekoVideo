@@ -1,5 +1,6 @@
 package com.nkls.nekovideo.components
 
+import android.content.res.Configuration
 import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -37,6 +38,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -69,7 +71,8 @@ fun VideoTagsDialog(
     val dialogTags = remember(tags) { mutableStateListOf<TagEntity>().apply { addAll(tags) } }
     var selectedTagIds by remember(initialSelectedTagIds) { mutableStateOf(initialSelectedTagIds) }
     var isSaving by remember { mutableStateOf(false) }
-    var isPreviewVisible by remember(previewVideoUri) { mutableStateOf(false) }
+    val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+    var isPreviewVisible by remember(previewVideoUri, isLandscape) { mutableStateOf(false) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
     val canPreviewVideo = selectedVideoCount == 1 && previewVideoUri != null
 
@@ -83,7 +86,7 @@ fun VideoTagsDialog(
         ) {
             // Keep room for playback while allowing up to four complete tag rows.
             val tagsMaxHeight = if (isPreviewVisible) maxHeight * 0.30f else maxHeight
-            val compactEmptyState = isPreviewVisible && maxHeight < 300.dp
+            val compactEmptyState = (isPreviewVisible || isLandscape) && maxHeight < 300.dp
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -141,7 +144,7 @@ fun VideoTagsDialog(
                         )
                         TextButton(
                             onClick = { isPreviewVisible = !isPreviewVisible },
-                            enabled = !isSaving,
+                            enabled = !isSaving && !isLandscape,
                             shape = RoundedCornerShape(8.dp)
                         ) {
                             Icon(

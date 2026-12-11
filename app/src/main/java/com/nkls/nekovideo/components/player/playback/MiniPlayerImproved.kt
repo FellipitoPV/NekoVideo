@@ -1,6 +1,6 @@
 package com.nkls.nekovideo.components.player
 
-import android.graphics.Bitmap
+import android.net.Uri
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.*
@@ -33,10 +33,8 @@ import com.nkls.nekovideo.components.helpers.DLNACastManager
 import com.nkls.nekovideo.components.helpers.PlaylistManager
 import com.nkls.nekovideo.components.helpers.PlaylistNavigator
 import com.nkls.nekovideo.components.helpers.formatVideoTime
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import java.io.File
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -46,14 +44,12 @@ fun MiniPlayerImproved(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
-    val coroutineScope = rememberCoroutineScope()
 
     // Local player state
     val mediaController by MediaControllerManager.mediaController.collectAsStateWithLifecycle()
     var isPlaying by remember { mutableStateOf(false) }
     var currentTitle by remember { mutableStateOf("") }
     var currentUri by remember { mutableStateOf("") }
-    var thumbnail by remember { mutableStateOf<Bitmap?>(null) }
     var currentPosition by remember { mutableStateOf(0L) }
     var duration by remember { mutableStateOf(0L) }
     var hasNext by remember { mutableStateOf(false) }
@@ -67,14 +63,38 @@ fun MiniPlayerImproved(
     var castPosition by remember { mutableStateOf(castManager.currentPositionMs) }
     var castDuration by remember { mutableStateOf(castManager.durationMs) }
     var castVideoPath by remember { mutableStateOf(castManager.currentVideoPath) }
-    var castThumbnail by remember { mutableStateOf<Bitmap?>(null) }
 
     // Effective values — cast takes priority when connected
     val effectiveIsPlaying = if (isCasting) castIsPlaying else isPlaying
     val effectiveTitle = if (isCasting) castTitle else currentTitle
     val effectivePosition = if (isCasting) castPosition else currentPosition
     val effectiveDuration = if (isCasting) castDuration else duration
-    val effectiveThumbnail = if (isCasting) castThumbnail else thumbnail
+    val thumbnailSource = if (isCasting) castVideoPath else currentUri
+    val thumbnailPath = remember(thumbnailSource) {
+        val uri = Uri.parse(thumbnailSource)
+        when (uri.scheme) {
+            "file" -> uri.path
+            "locked", null -> thumbnailSource.takeIf { it.isNotBlank() }
+            else -> null
+        }
+    }
+    var thumbnail by remember(thumbnailPath) {
+        mutableStateOf(thumbnailPath?.let { OptimizedThumbnailManager.getCachedThumbnail(context, it) })
+    }
+    var isThumbnailLoading by remember(thumbnailPath) { mutableStateOf(thumbnailPath != null && thumbnail == null) }
+    LaunchedEffect(thumbnailPath) {
+        if (thumbnailPath != null && thumbnail == null) {
+            try {
+                thumbnail = OptimizedThumbnailManager.loadThumbnail(context, thumbnailPath)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                thumbnail = null
+            } finally {
+                isThumbnailLoading = false
+            }
+        }
+    }
 
     val playButtonScale by animateFloatAsState(
         targetValue = 1f,
@@ -101,7 +121,6 @@ fun MiniPlayerImproved(
                 castPosition = 0L
                 castDuration = 0L
                 castIsPlaying = false
-                castThumbnail = null
                 castVideoPath = ""
             }
         }
@@ -123,14 +142,6 @@ fun MiniPlayerImproved(
         }
     }
 
-    // Load cast thumbnail when the cast video changes
-    LaunchedEffect(castVideoPath) {
-        if (castVideoPath.isEmpty()) return@LaunchedEffect
-        castThumbnail = withContext(Dispatchers.IO) {
-            loadExistingThumbnail(context, castVideoPath)
-        }
-    }
-
     // Local player position ticker
     LaunchedEffect(mediaController, isPlaying) {
         while (isPlaying) {
@@ -147,7 +158,6 @@ fun MiniPlayerImproved(
         if (mediaController == null) {
             currentTitle = ""
             currentUri = ""
-            thumbnail = null
             currentPosition = 0L
             duration = 0L
             isPlaying = false
@@ -166,7 +176,6 @@ fun MiniPlayerImproved(
                     if (controller.mediaItemCount == 0 || controller.currentMediaItem == null) {
                         currentTitle = ""
                         currentUri = ""
-                        thumbnail = null
                         currentPosition = 0L
                         duration = 0L
                         hasNext = false
@@ -190,18 +199,9 @@ fun MiniPlayerImproved(
                         hasPrevious = PlaylistManager.hasPrevious()
                         currentPosition = controller.currentPosition
                         duration = controller.duration.takeIf { it > 0 } ?: 0L
-
-                        if (currentUri.isNotEmpty()) {
-                            coroutineScope.launch {
-                                thumbnail = withContext(Dispatchers.IO) {
-                                    loadExistingThumbnail(context, currentUri)
-                                }
-                            }
-                        }
                     } ?: run {
                         currentTitle = ""
                         currentUri = ""
-                        thumbnail = null
                         currentPosition = 0L
                         duration = 0L
                         hasNext = false
@@ -221,18 +221,9 @@ fun MiniPlayerImproved(
                 currentTitle = item.mediaMetadata.title?.toString()
                     ?: File(item.localConfiguration?.uri?.path ?: "").nameWithoutExtension
                 currentUri = item.localConfiguration?.uri?.toString() ?: ""
-
-                if (currentUri.isNotEmpty()) {
-                    coroutineScope.launch {
-                        thumbnail = withContext(Dispatchers.IO) {
-                            loadExistingThumbnail(context, currentUri)
-                        }
-                    }
-                }
             } ?: run {
                 currentTitle = ""
                 currentUri = ""
-                thumbnail = null
                 currentPosition = 0L
                 duration = 0L
                 hasNext = false
@@ -260,7 +251,6 @@ fun MiniPlayerImproved(
         MediaPlaybackService.stopService(context, persistContinueWatching = !wasCasting)
         currentTitle = ""
         currentUri = ""
-        thumbnail = null
         currentPosition = 0L
         duration = 0L
         isPlaying = false
@@ -268,7 +258,6 @@ fun MiniPlayerImproved(
         hasPrevious = false
         castTitle = ""
         castVideoPath = ""
-        castThumbnail = null
         castPosition = 0L
         castDuration = 0L
         castIsPlaying = false
@@ -315,20 +304,24 @@ fun MiniPlayerImproved(
                             .size(56.dp)
                             .scale(thumbnailScale)
                             .clip(RoundedCornerShape(8.dp))
-                            .background(MaterialTheme.colorScheme.surfaceVariant)
+                            .background(MaterialTheme.colorScheme.surfaceVariant),
+                        contentAlignment = Alignment.Center
                     ) {
-                        effectiveThumbnail?.let { thumb ->
-                            if (!thumb.isRecycled) {
-                                Image(
-                                    bitmap = thumb.asImageBitmap(),
-                                    contentDescription = null,
-                                    modifier = Modifier.fillMaxSize(),
-                                    contentScale = ContentScale.Crop
-                                )
-                            }
+                        val image = thumbnail?.takeUnless { it.isRecycled }
+                        if (image != null) {
+                            Image(
+                                bitmap = image.asImageBitmap(),
+                                contentDescription = null,
+                                modifier = Modifier.fillMaxSize(),
+                                contentScale = ContentScale.Crop
+                            )
+                        } else if (isThumbnailLoading) {
+                            CircularProgressIndicator(modifier = Modifier.size(22.dp), strokeWidth = 2.dp)
+                        } else if (effectiveIsPlaying) {
+                            Icon(imageVector = Icons.Default.VideoFile, contentDescription = null)
                         }
 
-                        if (!effectiveIsPlaying) {
+                        if (!effectiveIsPlaying && !isThumbnailLoading) {
                             Box(
                                 modifier = Modifier
                                     .fillMaxSize()
@@ -483,13 +476,3 @@ fun MiniPlayerImproved(
         }
     }
 }
-
-private suspend fun loadExistingThumbnail(context: android.content.Context, videoUri: String): Bitmap? =
-    withContext(Dispatchers.IO) {
-        try {
-            OptimizedThumbnailManager.getCachedThumbnail(context, videoUri)
-                ?: OptimizedThumbnailManager.loadThumbnailFromDiskSync(context, videoUri)
-        } catch (e: Exception) {
-            null
-        }
-    }

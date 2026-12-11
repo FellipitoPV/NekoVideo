@@ -14,17 +14,11 @@ import androidx.media3.common.Player
 import androidx.media3.common.Format
 import androidx.media3.common.TrackSelectionOverride
 import androidx.media3.common.Tracks
-import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
 import androidx.media3.common.util.UnstableApi
-import androidx.media3.datasource.DefaultHttpDataSource
-import android.media.AudioFocusRequest
-import android.media.AudioManager
 import java.io.File
 import androidx.media3.common.C
-import androidx.media3.common.AudioAttributes
-import androidx.media3.common.MimeTypes
 import com.google.common.util.concurrent.ListenableFuture
 import com.google.common.util.concurrent.Futures
 import com.nkls.nekovideo.components.OptimizedThumbnailManager
@@ -39,12 +33,13 @@ import com.nkls.nekovideo.components.helpers.PlaylistManager
 import com.nkls.nekovideo.components.helpers.PlaylistPlaybackOrder
 import com.nkls.nekovideo.components.player.PlaybackModeSettings
 import com.nkls.nekovideo.components.player.RepeatMode
+import com.nkls.nekovideo.components.player.playback.ExternalSubtitleFormat
+import com.nkls.nekovideo.components.player.playback.VlcPlayer
 import com.nkls.nekovideo.components.helpers.VideoProgressStore
 import com.nkls.nekovideo.components.helpers.PlaylistNavigator
 import com.nkls.nekovideo.components.helpers.ContinueWatchingStore
 import com.nkls.nekovideo.components.helpers.ContinueWatchingEntry
 import com.nkls.nekovideo.components.helpers.ContinueWatchingTrackPreference
-import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 
 @OptIn(UnstableApi::class)
 class MediaPlaybackService : MediaSessionService() {
@@ -52,6 +47,9 @@ class MediaPlaybackService : MediaSessionService() {
         private const val DISABLE_PLAYBACK_ARTWORK_REFRESH_FOR_DEBUG = false
         const val COMMAND_APPLY_EXTERNAL_SUBTITLE = "nekovideo.apply_external_subtitle"
         const val COMMAND_CLEAR_EXTERNAL_SUBTITLE = "nekovideo.clear_external_subtitle"
+        const val COMMAND_SET_VIDEO_SURFACE_SIZE = "nekovideo.set_video_surface_size"
+        const val EXTRA_SURFACE_WIDTH = "surface_width"
+        const val EXTRA_SURFACE_HEIGHT = "surface_height"
         const val COMMAND_SET_PLAYBACK_MODE = "nekovideo.set_playback_mode"
         const val EXTRA_PLAYBACK_MODE = "playback_mode"
         const val EXTRA_SUBTITLE_URI = "subtitle_uri"
@@ -64,7 +62,6 @@ class MediaPlaybackService : MediaSessionService() {
         const val ACTION_PAUSE_FOR_BACKGROUND = "nekovideo.action.PAUSE_FOR_BACKGROUND"
         const val EXTRA_SLEEP_TIMER_DURATION_MS = "sleep_timer_duration_ms"
         private const val PROGRESS_PERSIST_INTERVAL_MS = 10_000L
-        private const val PLAYBACK_HTTP_READ_TIMEOUT_MS = 25_000
         private const val PLAYBACK_ARTWORK_REFRESH_DELAY_MS = 2_500L
         const val BROADCAST_SLEEP_TIMER_STATE_CHANGED = "nekovideo.broadcast.SLEEP_TIMER_STATE_CHANGED"
         const val EXTRA_SLEEP_TIMER_ACTIVE = "sleep_timer_active"
@@ -190,12 +187,9 @@ class MediaPlaybackService : MediaSessionService() {
     }
 
     private var mediaSession: MediaSession? = null
-    private var player: ExoPlayer? = null
+    private var player: Player? = null
 
     // AudioFocus
-    private lateinit var audioManager: AudioManager
-    private var audioFocusRequest: AudioFocusRequest? = null
-    private var hasAudioFocus = false
 
     private val preloadScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
     private var currentPlaybackProcessingJob: Job? = null
@@ -216,26 +210,10 @@ class MediaPlaybackService : MediaSessionService() {
     private var activeSeekIndex: Int? = null
     private var trackedMediaItemUri: String? = null
 
-    private fun createConfiguredPlayer(): ExoPlayer {
-        val audioAttributes = AudioAttributes.Builder()
-            .setUsage(C.USAGE_MEDIA)
-            .setContentType(C.AUDIO_CONTENT_TYPE_MOVIE)
-            .build()
-
-        // Keep the custom datasource on every player recreation so locked:// URIs
-        // continue working after refreshes triggered by cast disconnects.
-        val dataSourceFactory = HybridDataSourceFactory(
-            this,
-            DefaultHttpDataSource.Factory().setReadTimeoutMs(PLAYBACK_HTTP_READ_TIMEOUT_MS)
-        )
-        val mediaSourceFactory = DefaultMediaSourceFactory(dataSourceFactory)
-
-        return ExoPlayer.Builder(this)
-            .setMediaSourceFactory(mediaSourceFactory)
-            .build().apply {
-                setAudioAttributes(audioAttributes, true)
-                addListener(playerListener)
-            }
+    private fun createConfiguredPlayer(): Player {
+        return VlcPlayer(this, HybridDataSourceFactory(this)).apply {
+            addListener(playerListener)
+        }
     }
 
 
@@ -281,13 +259,18 @@ class MediaPlaybackService : MediaSessionService() {
                         .add(SessionCommand(COMMAND_APPLY_EXTERNAL_SUBTITLE, Bundle.EMPTY))
                         .add(SessionCommand(COMMAND_CLEAR_EXTERNAL_SUBTITLE, Bundle.EMPTY))
                         .add(SessionCommand(COMMAND_SET_PLAYBACK_MODE, Bundle.EMPTY))
+                        .apply {
+                            if (controller.uid == applicationInfo.uid) {
+                                add(SessionCommand(COMMAND_SET_VIDEO_SURFACE_SIZE, Bundle.EMPTY))
+                            }
+                        }
                         .build()
                 )
                 .setAvailablePlayerCommands(availableCommands)
                 .build()
         }
 
-        // ✅ INTERCEPTAR NEXT/PREVIOUS - Bloqueia comando do ExoPlayer e usa PlaylistNavigator
+        // Keep notification and player navigation in the same playlist order.
         override fun onPlayerCommandRequest(
             session: MediaSession,
             controller: MediaSession.ControllerInfo,
@@ -296,17 +279,13 @@ class MediaPlaybackService : MediaSessionService() {
             when (playerCommand) {
                 Player.COMMAND_SEEK_TO_NEXT -> {
                     Log.d("MediaPlaybackService", "onPlayerCommandRequest: SEEK_TO_NEXT recebido")
-                    // ✅ CENTRALIZADO: Usa PlaylistNavigator (não deixa ExoPlayer navegar)
                     PlaylistNavigator.next(this@MediaPlaybackService)
-                    // Retorna RESULT_SUCCESS para "consumir" o comando e evitar que ExoPlayer faça sua própria navegação
                     return SessionResult.RESULT_SUCCESS
                 }
 
                 Player.COMMAND_SEEK_TO_PREVIOUS -> {
                     Log.d("MediaPlaybackService", "onPlayerCommandRequest: SEEK_TO_PREVIOUS recebido")
-                    // ✅ CENTRALIZADO: Usa PlaylistNavigator (não deixa ExoPlayer navegar)
                     PlaylistNavigator.previous(this@MediaPlaybackService)
-                    // Retorna RESULT_SUCCESS para "consumir" o comando e evitar que ExoPlayer faça sua própria navegação
                     return SessionResult.RESULT_SUCCESS
                 }
             }
@@ -329,6 +308,16 @@ class MediaPlaybackService : MediaSessionService() {
             args: Bundle
         ): ListenableFuture<SessionResult> {
             when (customCommand.customAction) {
+                COMMAND_SET_VIDEO_SURFACE_SIZE -> {
+                    val output = player as? VlcPlayer
+                    val width = args.getInt(EXTRA_SURFACE_WIDTH)
+                    val height = args.getInt(EXTRA_SURFACE_HEIGHT)
+                    if (controller.uid != applicationInfo.uid || output == null || width <= 0 || height <= 0) {
+                        return Futures.immediateFuture(SessionResult(SessionError.ERROR_BAD_VALUE))
+                    }
+                    output.setRemoteVideoSurfaceSize(width, height)
+                    return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
+                }
                 COMMAND_SET_PLAYBACK_MODE -> {
                     val mode = RepeatMode.entries.firstOrNull { it.name == args.getString(EXTRA_PLAYBACK_MODE) }
                         ?: return Futures.immediateFuture(SessionResult(SessionError.ERROR_BAD_VALUE))
@@ -427,7 +416,7 @@ class MediaPlaybackService : MediaSessionService() {
             }
 
             // ✅ REMOVIDO: handleNext() não é mais necessário aqui
-            // O ExoPlayer já navega automaticamente dentro da window
+            // The player advances automatically within the loaded queue.
             // e o onMediaItemTransition sincroniza o PlaylistManager
         }
 
@@ -507,26 +496,13 @@ class MediaPlaybackService : MediaSessionService() {
             .build()
     }
 
-    private fun subtitleMimeType(uri: Uri, displayName: String?): String? {
-        val source = (displayName ?: uri.lastPathSegment).orEmpty().lowercase()
-        return when {
-            source.endsWith(".srt") -> MimeTypes.APPLICATION_SUBRIP
-            source.endsWith(".vtt") -> MimeTypes.TEXT_VTT
-            source.endsWith(".ssa") || source.endsWith(".ass") -> MimeTypes.TEXT_SSA
-            else -> null
-        }
-    }
-
     private fun applyExternalSubtitleToCurrentItem(subtitleUri: Uri, displayName: String?): Boolean {
         val currentPlayer = player ?: return false
         val currentIndex = currentPlayer.currentMediaItemIndex
         val currentItem = currentPlayer.currentMediaItem ?: return false
         if (currentIndex == -1) return false
 
-        val mimeType = subtitleMimeType(subtitleUri, displayName)
-        if (mimeType == null) {
-            return false
-        }
+        val format = ExternalSubtitleFormat.fromFile(subtitleUri, displayName) ?: return false
 
         val currentPosition = currentPlayer.currentPosition
         val playWhenReady = currentPlayer.playWhenReady
@@ -534,7 +510,7 @@ class MediaPlaybackService : MediaSessionService() {
             .setSubtitleConfigurations(
                 listOf(
                     MediaItem.SubtitleConfiguration.Builder(subtitleUri)
-                        .setMimeType(mimeType)
+                        .setMimeType(format.mimeType)
                         .setLanguage("und")
                         .setSelectionFlags(C.SELECTION_FLAG_DEFAULT)
                         .setRoleFlags(C.ROLE_FLAG_SUBTITLE)
@@ -671,7 +647,6 @@ class MediaPlaybackService : MediaSessionService() {
                     playWhenReady = false
                     pause()
                 }
-                abandonAudioFocus()
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
                     stopForeground(STOP_FOREGROUND_REMOVE)
                 } else {
@@ -794,7 +769,6 @@ class MediaPlaybackService : MediaSessionService() {
             if (playlist.isEmpty()) {
                 pause()
                 clearMediaItems()
-                abandonAudioFocus()
                 ContinueWatchingStore.setPlaybackActive(false)
                 isUpdatingMetadata = false
                 return
@@ -963,7 +937,7 @@ class MediaPlaybackService : MediaSessionService() {
         }
     }
 
-    private fun processPendingSeekIfNeeded(currentPlayer: ExoPlayer) {
+    private fun processPendingSeekIfNeeded(currentPlayer: Player) {
         val targetIndex = pendingSeekIndex ?: return
 
         if (activeSeekIndex != null) {
@@ -989,7 +963,7 @@ class MediaPlaybackService : MediaSessionService() {
         currentPlayer.seekToDefaultPosition(targetIndex)
     }
 
-    private fun handleEndOfPlaylistIfNeeded(currentPlayer: ExoPlayer) {
+    private fun handleEndOfPlaylistIfNeeded(currentPlayer: Player) {
         if (currentPlayer.repeatMode == Player.REPEAT_MODE_ONE) {
             return
         }
@@ -1034,7 +1008,6 @@ class MediaPlaybackService : MediaSessionService() {
 
     private fun refreshPlayerWithCurrentState() {
         val currentPlayer = player ?: return
-        val currentSession = mediaSession ?: return
 
         isUpdatingMetadata = true // ✅ Evita processamento de onMediaItemTransition
         pendingSeekIndex = null
@@ -1042,31 +1015,16 @@ class MediaPlaybackService : MediaSessionService() {
 
         val currentPosition = currentPlayer.currentPosition
         val currentMediaIndex = currentPlayer.currentMediaItemIndex
-        val currentRepeatMode = currentPlayer.repeatMode
-        val currentPlaybackSpeed = currentPlayer.playbackParameters.speed
         val shouldPlayWhenReady = currentPlayer.playWhenReady
-        val currentPlaylist = (0 until currentPlayer.mediaItemCount).map { index ->
-            currentPlayer.getMediaItemAt(index).localConfiguration?.uri.toString()
-        }
+        val currentPlaylist = List(currentPlayer.mediaItemCount, currentPlayer::getMediaItemAt)
 
-        currentPlayer.release()
-
-        player = createConfiguredPlayer().apply {
-            repeatMode = currentRepeatMode
-        }
-
-        currentSession.player = player!!
-
-        player?.run {
+        // Reopen the source while keeping the session and its video surface attached.
+        currentPlayer.run {
+            stop()
             if (currentPlaylist.isNotEmpty()) {
-                setMediaItems(
-                    currentPlaylist.map { createMediaItemWithMetadata(it!!) },
-                    currentMediaIndex,
-                    currentPosition
-                )
-                setPlaybackSpeed(currentPlaybackSpeed)
-                prepare()
+                setMediaItems(currentPlaylist, currentMediaIndex, currentPosition)
                 playWhenReady = shouldPlayWhenReady
+                prepare()
             }
         }
 
@@ -1109,7 +1067,6 @@ class MediaPlaybackService : MediaSessionService() {
         trackedMediaItemUri = null
         currentPlaybackProcessingJob?.cancel()
         preloadScope.cancel() // Cancela thumbnails em progresso
-        abandonAudioFocus()
         mediaSession?.run {
             player?.release()
             release()
@@ -1123,75 +1080,6 @@ class MediaPlaybackService : MediaSessionService() {
         player?.let {
             if (!it.isPlaying) {
                 it.play()
-            }
-        }
-    }
-
-    private fun setupAudioManager() {
-        audioManager = getSystemService(Context.AUDIO_SERVICE) as AudioManager
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            audioFocusRequest = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN).apply {
-                setAudioAttributes(
-                    android.media.AudioAttributes.Builder()
-                        .setUsage(android.media.AudioAttributes.USAGE_MEDIA)
-                        .setContentType(android.media.AudioAttributes.CONTENT_TYPE_MOVIE)
-                        .build()
-                )
-                setOnAudioFocusChangeListener(audioFocusChangeListener)
-                setAcceptsDelayedFocusGain(true)
-            }.build()
-        }
-    }
-
-    private fun requestAudioFocus(): Boolean {
-        val result = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            audioFocusRequest?.let { audioManager.requestAudioFocus(it) }
-        } else {
-            @Suppress("DEPRECATION")
-            audioManager.requestAudioFocus(
-                audioFocusChangeListener,
-                AudioManager.STREAM_MUSIC,
-                AudioManager.AUDIOFOCUS_GAIN
-            )
-        }
-
-        hasAudioFocus = result == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
-        return hasAudioFocus
-    }
-
-    private fun abandonAudioFocus() {
-        if (hasAudioFocus) {
-            val result = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                audioFocusRequest?.let { audioManager.abandonAudioFocusRequest(it) }
-            } else {
-                @Suppress("DEPRECATION")
-                audioManager.abandonAudioFocus(audioFocusChangeListener)
-            }
-            hasAudioFocus = false
-        }
-    }
-
-    private val audioFocusChangeListener = AudioManager.OnAudioFocusChangeListener { focusChange ->
-        when (focusChange) {
-            AudioManager.AUDIOFOCUS_GAIN -> {
-                hasAudioFocus = true
-                player?.let {
-                    it.volume = 1.0f
-                    if (!it.isPlaying) {
-                        it.play()
-                    }
-                }
-            }
-            AudioManager.AUDIOFOCUS_LOSS -> {
-                hasAudioFocus = false
-                player?.pause()
-            }
-            AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> {
-                player?.pause()
-            }
-            AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> {
-                player?.volume = 0.2f
             }
         }
     }
@@ -1269,7 +1157,7 @@ class MediaPlaybackService : MediaSessionService() {
         )
     }
 
-    private fun clearSavedProgressForCurrentItem(currentPlayer: ExoPlayer) {
+    private fun clearSavedProgressForCurrentItem(currentPlayer: Player) {
         val currentUri = currentPlayer.currentMediaItem
             ?.localConfiguration
             ?.uri

@@ -149,7 +149,7 @@ internal fun rememberFolderPreview(
                 val file = File(videoPath)
                 val entry = content.lockedFiles?.get(file.name)
                 val bitmap = if (entry == null) {
-                    OptimizedThumbnailManager.loadThumbnailForFolderPreview(context, videoPath)
+                    OptimizedThumbnailManager.loadThumbnail(context, videoPath)
                 } else {
                     OptimizedThumbnailManager.loadLockedThumbnailForFolderPreview(
                         file, thumbnailSize, entry, isAuthorized = ::canShow, legacyKey = { legacyKey.value }

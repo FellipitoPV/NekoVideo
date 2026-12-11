@@ -51,13 +51,11 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.media3.common.AudioAttributes
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
-import androidx.media3.common.MediaItem as ExoMediaItem
-import androidx.media3.exoplayer.ExoPlayer
-import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import androidx.media3.common.MediaItem
+import com.nkls.nekovideo.components.player.playback.VlcPlayer
 import androidx.media3.ui.PlayerView
 import com.nkls.nekovideo.R
 import com.nkls.nekovideo.components.helpers.HybridDataSourceFactory
@@ -108,16 +106,9 @@ internal fun VideoTagsPreview(
     val previewHeight = previewWidth / aspectRatio
 
     val player = remember(videoUri, lifecycle) {
-        val dataSourceFactory = HybridDataSourceFactory(context)
-        val mediaSourceFactory = DefaultMediaSourceFactory(dataSourceFactory)
-        ExoPlayer.Builder(context)
-            .setMediaSourceFactory(mediaSourceFactory)
-            .build().apply {
-                setAudioAttributes(AudioAttributes.DEFAULT, /* handleAudioFocus = */ false)
-                volume = if (isMuted) 0f else 1f
-                repeatMode = ExoPlayer.REPEAT_MODE_OFF
-                playWhenReady = false
-            }
+        VlcPlayer(context, HybridDataSourceFactory(context), handleAudioFocus = false).apply {
+            volume = if (isMuted) 0f else 1f
+        }
     }
     var isPausedByUser by remember(player) { mutableStateOf(false) }
     var playbackState by remember(player) { mutableStateOf(Player.STATE_BUFFERING) }
@@ -126,7 +117,8 @@ internal fun VideoTagsPreview(
         val listener = object : Player.Listener {
             override fun onVideoSizeChanged(videoSize: androidx.media3.common.VideoSize) {
                 if (videoSize.width > 0 && videoSize.height > 0) {
-                    aspectRatio = (videoSize.width.toFloat() / videoSize.height.toFloat()).coerceIn(0.4f, 2.5f)
+                    aspectRatio = (videoSize.width * videoSize.pixelWidthHeightRatio / videoSize.height)
+                        .coerceIn(0.4f, 2.5f)
                 }
             }
 
@@ -146,7 +138,7 @@ internal fun VideoTagsPreview(
                 else -> Unit
             }
         }
-        player.setMediaItem(ExoMediaItem.fromUri(videoUri))
+        player.setMediaItem(MediaItem.fromUri(videoUri))
         player.prepare()
         lifecycle.addObserver(lifecycleObserver)
         onDispose {
@@ -184,7 +176,7 @@ internal fun VideoTagsPreview(
                 AndroidView(
                     factory = { viewContext ->
                         (LayoutInflater.from(viewContext)
-                            .inflate(R.layout.view_video_preview, null) as PlayerView).apply {
+                            .inflate(R.layout.view_vlc_player, null) as PlayerView).apply {
                             this.player = player
                         }
                     },

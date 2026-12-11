@@ -190,7 +190,9 @@ class HiddenItemsDeviceTest {
             check(mkdir())
             File(this, ".neko_locked").writeText("test-marker")
         }
-        val visible = checkNotNull(sibling.parentFile)
+        val visible = File(root, "Long folder name that scrolls while switching visibility").apply { check(mkdir()) }
+        val visibleVideo = video(visible, "Visible.mp4")
+        runBlocking { FolderVideoScanner.reconcileFolderEntry(context, root.path) }
         openFolder()
         waitForText(visible.name)
         val normalCardWidth = compose.onNode(hasText(visible.name) and hasClickAction()).fetchSemanticsNode().boundsInRoot.width
@@ -217,7 +219,7 @@ class HiddenItemsDeviceTest {
         compose.waitUntil(10_000) { compose.onAllNodesWithText(visible.name).fetchSemanticsNodes().isEmpty() }
         compose.onNodeWithText(empty.name).assertIsDisplayed()
         assertFalse(prefs.getBoolean(SHOW_ALL_FOLDERS_KEY, true))
-        assertTrue(sibling.isFile)
+        assertTrue(visibleVideo.isFile)
         assertTrue(privateFolder.isDirectory)
 
         openOrganizer()

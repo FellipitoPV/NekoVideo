@@ -39,6 +39,9 @@
 -keep class com.arthenica.ffmpegkit.** { *; }
 -dontwarn com.arthenica.ffmpegkit.**
 
+# LibVLC also calls back into Java by class and method name through JNI.
+-keep class org.videolan.libvlc.** { *; }
+
 # Folder scanner cache
 -keep class com.nkls.nekovideo.components.helpers.TagRpc { *; }
 -keep class com.nkls.nekovideo.components.helpers.TagRemoteChange { *; }

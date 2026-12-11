@@ -819,9 +819,6 @@ fun MainScreen(
 
     LaunchedEffect(externalVideoReceived) {
         if (externalVideoReceived) {
-            // Aguardar serviço de mídia inicializar
-            delay(800)
-
             openPlayerOverlay(externalSession = true)
 
             val activity = context.findActivity() as? MainActivity
@@ -1889,6 +1886,10 @@ fun MainScreen(
                     arrayOf(
                         "application/x-subrip",
                         "text/vtt",
+                        "text/x-ssa",
+                        "text/x-ass",
+                        "application/x-ssa",
+                        "application/x-ass",
                         "text/plain",
                         "application/octet-stream"
                     )

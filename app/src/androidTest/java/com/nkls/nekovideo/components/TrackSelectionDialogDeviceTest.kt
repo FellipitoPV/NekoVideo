@@ -6,6 +6,7 @@ import androidx.activity.ComponentActivity
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
@@ -46,7 +47,7 @@ class TrackSelectionDialogDeviceTest {
         val title = compose.onNodeWithText(text(R.string.tracks_title))
         val close = compose.onNodeWithContentDescription(text(R.string.close))
         val file = compose.onNodeWithText(text(R.string.subtitle_file_select))
-        val size = compose.onNodeWithText(text(R.string.subtitle_size_title))
+        val formats = compose.onNodeWithText("SRT · VTT · ASS · SSA")
         val firstTrack = compose.onNodeWithText("Subtitle 1")
         firstTrack.assertIsDisplayed()
         file.assertIsDisplayed()
@@ -58,7 +59,8 @@ class TrackSelectionDialogDeviceTest {
         compose.onNodeWithText("Subtitle 20").performClick().assertIsSelected()
         assertEquals(initialTop, title.fetchSemanticsNode().boundsInWindow.top, 1f)
         file.assertIsDisplayed()
-        size.assertIsDisplayed()
+        formats.assertIsDisplayed()
+        compose.onNode(SemanticsMatcher.keyIsDefined(SemanticsActions.SetProgress)).assertDoesNotExist()
         close.assertIsDisplayed()
 
         compose.onNodeWithText(text(R.string.tab_audio)).performClick()
@@ -69,6 +71,16 @@ class TrackSelectionDialogDeviceTest {
         close.performClick()
         title.assertDoesNotExist()
         assertEquals(listOf(Triple("subtitle", 19, 0), Triple("audio", 19, 0)), selected)
+    }
+
+    @Test
+    fun subtitleFileActionOpensThePickerFromTheSubtitleTab() {
+        landscape(false)
+        var pickerOpened = false
+        showDialog(emptyList(), mutableStateOf(emptyList()), onOpenSubtitlePicker = { pickerOpened = true })
+        compose.onNodeWithText("SRT · VTT · ASS · SSA").assertIsDisplayed()
+        compose.onNodeWithText(text(R.string.subtitle_file_select)).performClick()
+        compose.runOnIdle { assertTrue(pickerOpened) }
     }
 
     @Test
@@ -100,7 +112,8 @@ class TrackSelectionDialogDeviceTest {
     private fun showDialog(
         subtitles: List<Tracks.Group>,
         audio: State<List<Tracks.Group>>,
-        selected: MutableList<Triple<String, Int, Int>> = mutableListOf()
+        selected: MutableList<Triple<String, Int, Int>> = mutableListOf(),
+        onOpenSubtitlePicker: () -> Unit = {}
     ) {
         val visible = mutableStateOf(true)
         compose.setContent {
@@ -113,10 +126,8 @@ class TrackSelectionDialogDeviceTest {
                         selectedAudioTrack = null,
                         selectedExternalSubtitleName = null,
                         isExternalSubtitleSelected = false,
-                        subtitleSizeLevel = 1,
                         onSubtitleSelected = { group, track -> selected.add(Triple("subtitle", group, track)) },
-                        onExternalSubtitleClick = {},
-                        onSubtitleSizeLevelChanged = {},
+                        onExternalSubtitleClick = onOpenSubtitlePicker,
                         onSubtitlesDisabled = {},
                         onAudioSelected = { group, track -> selected.add(Triple("audio", group, track)) },
                         onDismiss = { visible.value = false }

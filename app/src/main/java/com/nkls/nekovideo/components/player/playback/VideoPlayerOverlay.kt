@@ -6,6 +6,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.view.LayoutInflater
 import android.content.pm.ActivityInfo
 import android.content.res.Configuration
 import android.graphics.Bitmap
@@ -15,7 +16,6 @@ import android.os.Bundle
 import android.os.Build
 import android.provider.Settings
 import android.util.Log
-import android.util.TypedValue
 import android.view.WindowManager
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
@@ -69,11 +69,11 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -85,19 +85,15 @@ import androidx.core.view.WindowInsetsControllerCompat
 import androidx.media3.common.C
 import androidx.media3.common.Format
 import androidx.media3.common.MediaItem
-import androidx.media3.common.MimeTypes
 import androidx.media3.common.Player
 import androidx.media3.common.TrackSelectionOverride
 import androidx.media3.common.Tracks
 import androidx.media3.common.VideoSize
-import androidx.media3.common.text.Cue
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionCommand
 import androidx.media3.session.SessionToken
 import androidx.media3.ui.PlayerView
-import androidx.media3.ui.SubtitleView
-import com.google.common.util.concurrent.MoreExecutors
 import com.nkls.nekovideo.MainActivity
 import com.nkls.nekovideo.MediaPlaybackService
 import com.nkls.nekovideo.components.AppBottomSheet
@@ -117,6 +113,8 @@ import com.nkls.nekovideo.components.helpers.TagScope
 import com.nkls.nekovideo.components.helpers.VideoTagStore
 import com.nkls.nekovideo.components.player.PlayerUtils.findActivity
 import com.nkls.nekovideo.components.settings.SettingsManager
+import com.nkls.nekovideo.components.player.playback.reportVideoSurfaceSize
+import com.nkls.nekovideo.components.player.playback.ExternalSubtitleFormat
 import com.nkls.nekovideo.services.FolderVideoScanner
 import android.widget.Toast
 import com.nkls.nekovideo.R
@@ -153,14 +151,6 @@ private fun Format.toPreferredTrack(): PreferredTrack {
     )
 }
 
-private fun subtitleSizeSp(level: Int): Float {
-    return when (level.coerceIn(0, 2)) {
-        0 -> 18f
-        2 -> 30f
-        else -> 24f
-    }
-}
-
 @androidx.annotation.OptIn(UnstableApi::class)
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @SuppressLint("OpaqueUnitKey")
@@ -184,7 +174,6 @@ fun VideoPlayerOverlay(
     val volumeBrightnessGesturesEnabled = SettingsManager.areVolumeBrightnessGesturesEnabled(context)
     var mediaController by remember { mutableStateOf<MediaController?>(null) }
     var isFullscreen by remember { mutableStateOf(false) }
-    var hasRefreshed by remember { mutableStateOf(false) }
     var overlayActuallyVisible by remember { mutableStateOf(false) }
     var showDeleteDialog by remember { mutableStateOf(false) }
     var showVideoTagsDialog by remember { mutableStateOf(false) }
@@ -243,6 +232,7 @@ fun VideoPlayerOverlay(
     var lastPlaybackProgressPosition by remember { mutableStateOf(0L) }
     var showBlockingBufferingUi by remember { mutableStateOf(false) }
     var hasRenderedFirstFrame by remember { mutableStateOf(false) }
+    var showFirstFrameProgress by remember { mutableStateOf(false) }
     var sleepTimerActive by remember { mutableStateOf(false) }
     var sleepTimerEndAtMs by remember { mutableStateOf(0L) }
 
@@ -362,42 +352,12 @@ fun VideoPlayerOverlay(
     var isExternalSubtitleSelected by remember { mutableStateOf(false) }
     var appliedExternalSubtitleUri by remember { mutableStateOf<String?>(null) }
     var externalSubtitleVideoUri by remember { mutableStateOf<String?>(null) }
-    var subtitleSizeLevel by remember { mutableIntStateOf(1) }
 
     // PlayerView sem controles nativos
 
     val playerView = remember {
-        PlayerView(context).apply {
-            useController = false
-            setShowBuffering(PlayerView.SHOW_BUFFERING_NEVER)
-            resizeMode = androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FIT
-
-            subtitleView?.apply {
-                setViewType(SubtitleView.VIEW_TYPE_CANVAS)
-
-                setFixedTextSize(TypedValue.COMPLEX_UNIT_SP, subtitleSizeSp(subtitleSizeLevel))
-
-                // Remove estilos e tamanhos embutidos para ter controle total
-                setApplyEmbeddedStyles(false)
-                setApplyEmbeddedFontSizes(false)
-
-                // Ajusta padding inferior (opcional)
-                setBottomPaddingFraction(0.08f)
-            }
-
-            // Ajuste leve da largura das cues sem sobrescrever o posicionamento padrão.
-            player?.addListener(object : Player.Listener {
-                override fun onCues(cues: MutableList<Cue>) {
-                    val adjustedCues = cues.map { cue ->
-                        cue.buildUpon()
-                            // Aumenta largura para 95% da tela
-                            .setSize(0.95f)
-                            .build()
-                    }
-                    subtitleView?.setCues(adjustedCues)
-                }
-            })
-        }
+        // Use the Compose view's own texture so its size and position follow the overlay.
+        LayoutInflater.from(context).inflate(R.layout.view_vlc_player, null) as PlayerView
     }
 
     fun applyRotation(videoSize: VideoSize? = null) {
@@ -419,7 +379,7 @@ fun VideoPlayerOverlay(
             RotationMode.VIDEO -> {
                 if (videoSize != null && videoSize.width > 0 && videoSize.height > 0) {
                     // VideoSize válido - calcular orientação
-                    if (videoSize.width > videoSize.height) {
+                    if (videoSize.width * videoSize.pixelWidthHeightRatio > videoSize.height) {
                         ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
                     } else {
                         ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
@@ -619,16 +579,6 @@ fun VideoPlayerOverlay(
         }
     }
 
-    fun subtitleMimeType(uri: Uri, displayName: String?): String? {
-        val source = (displayName ?: uri.lastPathSegment).orEmpty().lowercase()
-        return when {
-            source.endsWith(".srt") -> MimeTypes.APPLICATION_SUBRIP
-            source.endsWith(".vtt") -> MimeTypes.TEXT_VTT
-            source.endsWith(".ssa") || source.endsWith(".ass") -> MimeTypes.TEXT_SSA
-            else -> null
-        }
-    }
-
     fun applyExternalSubtitle(controller: MediaController, subtitleUri: Uri, displayName: String?): Boolean {
         val currentIndex = controller.currentMediaItemIndex
         val currentItemUri = controller.currentMediaItem?.localConfiguration?.uri?.toString()
@@ -636,8 +586,7 @@ fun VideoPlayerOverlay(
             return false
         }
 
-        val mimeType = subtitleMimeType(subtitleUri, displayName)
-        if (mimeType == null) {
+        if (ExternalSubtitleFormat.fromFile(subtitleUri, displayName) == null) {
             return false
         }
 
@@ -850,7 +799,6 @@ fun VideoPlayerOverlay(
 
     fun setupController(controller: MediaController) {
         mediaController = controller
-        playerView.player = controller
         usableVideoSize(controller.videoSize)?.let { lastKnownVideoSize = it }
         currentPlaybackState = controller.playbackState
         hasLoadedVideo = controller.currentMediaItem != null
@@ -875,17 +823,6 @@ fun VideoPlayerOverlay(
         checkAvailableTracks(controller)
         syncExternalSubtitleWithCurrentItem(controller)
 
-    }
-
-    LaunchedEffect(Unit) {
-        subtitleSizeLevel = SettingsManager.getSubtitleSizeLevel(context)
-    }
-
-    LaunchedEffect(subtitleSizeLevel) {
-        playerView.subtitleView?.setFixedTextSize(
-            TypedValue.COMPLEX_UNIT_SP,
-            subtitleSizeSp(subtitleSizeLevel)
-        )
     }
 
     fun getTagScopeForPath(videoPath: String): TagScope {
@@ -970,7 +907,6 @@ fun VideoPlayerOverlay(
             showMissingVideoDialog = false
             missingVideoTitle = ""
             if (playbackSourceErrorUri != mediaUri) playbackSourceErrorUri = null
-            hasRenderedFirstFrame = false
         }
 
         if (currentPlaybackState == Player.STATE_READY) {
@@ -1321,15 +1257,10 @@ fun VideoPlayerOverlay(
             selectedAudioTrack = selectedAudioTrack,
             selectedExternalSubtitleName = selectedExternalSubtitleName,
             isExternalSubtitleSelected = isExternalSubtitleSelected,
-            subtitleSizeLevel = subtitleSizeLevel,
             onSubtitleSelected = { groupIndex, trackIndex ->
                 selectSubtitleTrack(groupIndex, trackIndex)
             },
             onExternalSubtitleClick = onExternalSubtitleClick,
-            onSubtitleSizeLevelChanged = { newLevel ->
-                subtitleSizeLevel = newLevel
-                SettingsManager.setSubtitleSizeLevel(context, newLevel)
-            },
             onSubtitlesDisabled = { disableSubtitles() },
             onAudioSelected = { groupIndex, trackIndex ->
                 selectAudioTrack(groupIndex, trackIndex)
@@ -1412,69 +1343,8 @@ fun VideoPlayerOverlay(
         syncExternalSubtitleWithCurrentItem(controller)
     }
 
-    // Controlar overlay (mesmo código)
-    LaunchedEffect(isVisible) {
-        if (isVisible && !hasRefreshed) {
-            hasRefreshed = true
-            overlayActuallyVisible = true
-
-            // Primeiro, tenta conectar ao MediaController existente
-            val sessionToken = SessionToken(context, ComponentName(context, MediaPlaybackService::class.java))
-            val controllerFuture = MediaController.Builder(context, sessionToken).buildAsync()
-
-            controllerFuture.addListener({
-                try {
-                    val newController = controllerFuture.get()
-
-                    // Verifica se o controller está funcionando e tem mídia
-                    val needsRefresh = when {
-                        newController.mediaItemCount == 0 -> {
-                            true
-                        }
-                        newController.playbackState == Player.STATE_IDLE -> {
-                            true
-                        }
-                        else -> {
-                            false
-                        }
-                    }
-
-                    if (needsRefresh) {
-                        if (castManager.isConnected) {
-                            setupController(newController)
-                        } else {
-                            // Só faz refresh se realmente precisar
-                            MediaPlaybackService.refreshPlayer(context)
-
-                            // Usa corrotina para o delay e reconexão
-                            coroutineScope.launch {
-                                delay(800)
-
-                                // Reconecta após o refresh
-                                val refreshedControllerFuture = MediaController.Builder(context, sessionToken).buildAsync()
-                                refreshedControllerFuture.addListener({
-                                    try {
-                                        val refreshedController = refreshedControllerFuture.get()
-                                        setupController(refreshedController)
-                                    } catch (e: Exception) {
-                                        Log.e("VideoPlayer", "Erro ao conectar controller após refresh", e)
-                                    }
-                                }, MoreExecutors.directExecutor())
-                            }
-                        }
-                    } else {
-                        // Player está funcionando, só conecta normalmente
-                        setupController(newController)
-                    }
-
-                } catch (e: Exception) {
-                    Log.e("VideoPlayer", "Erro ao conectar controller inicial", e)
-                }
-            }, MoreExecutors.directExecutor())
-
-        } else if (!isVisible) {
-            playerView.player = null
-            hasRefreshed = false
+    DisposableEffect(isVisible, context, playerView) {
+        if (!isVisible) {
             overlayActuallyVisible = false
             isWaitingForRotationGate = false
             resumeAfterRotationGate = false
@@ -1482,6 +1352,40 @@ fun VideoPlayerOverlay(
             hasLoadedVideo = false
             hasRenderedFirstFrame = false
             controlsVisible = false
+            onDispose { }
+        } else {
+            overlayActuallyVisible = true
+            val appContext = context.applicationContext
+            val token = SessionToken(appContext, ComponentName(appContext, MediaPlaybackService::class.java))
+            val future = MediaController.Builder(appContext, token).buildAsync()
+            var disposed = false
+            future.addListener({
+                if (!disposed) {
+                    runCatching { future.get() }.onSuccess { controller ->
+                        setupController(controller)
+                        if (!castManager.isConnected && controller.mediaItemCount > 0 &&
+                            controller.playbackState == Player.STATE_IDLE && controller.playerError == null
+                        ) {
+                            controller.prepare()
+                        }
+                    }.onFailure { Log.e("VideoPlayer", "Could not connect to playback", it) }
+                }
+            }, ContextCompat.getMainExecutor(appContext))
+            onDispose {
+                disposed = true
+                playerView.player = null
+                mediaController = null
+                MediaController.releaseFuture(future)
+            }
+        }
+    }
+
+    LaunchedEffect(overlayActuallyVisible, hasLoadedVideo, hasRenderedFirstFrame, isCasting) {
+        showFirstFrameProgress = false
+        if (overlayActuallyVisible && hasLoadedVideo && !hasRenderedFirstFrame && !isCasting) {
+            delay(180)
+            showFirstFrameProgress = currentPlaybackState == Player.STATE_BUFFERING ||
+                mediaController?.currentTracks?.containsType(C.TRACK_TYPE_VIDEO) == true
         }
     }
 
@@ -1492,6 +1396,10 @@ fun VideoPlayerOverlay(
 
         if (overlayActuallyVisible && controller != null) {
             listener = object : Player.Listener {
+                override fun onSurfaceSizeChanged(width: Int, height: Int) {
+                    controller.reportVideoSurfaceSize(width, height)
+                }
+
                 override fun onVideoSizeChanged(videoSize: VideoSize) {
                     if (!overlayActuallyVisible) return
                     usableVideoSize(videoSize)?.let { lastKnownVideoSize = it }
@@ -1610,10 +1518,13 @@ fun VideoPlayerOverlay(
             }
 
             controller.addListener(listener)
+            playerView.player = controller
+            val surfaceSize = controller.surfaceSize
+            listener.onSurfaceSizeChanged(surfaceSize.width, surfaceSize.height)
             controller.playerError?.let(listener::onPlayerError)
 
             // Apply rotation immediately — onVideoSizeChanged may have fired before
-            // this listener was registered (race between recomposition and ExoPlayer decode)
+            // this listener was registered.
             beginRotationGateIfNeeded(controller)
         }
 
@@ -2119,14 +2030,6 @@ fun VideoPlayerOverlay(
                     }
                 }
 
-                if (isWaitingForRotationGate) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .background(Color.Black)
-                    )
-                }
-
                 // Indicadores visuais de gestos
                 GestureIndicators(
                     seekInfo = seekIndicator,
@@ -2135,7 +2038,9 @@ fun VideoPlayerOverlay(
                     brightnessInfo = brightnessIndicator
                 )
 
-                if (hasLoadedVideo && showBlockingBufferingUi && !isSeekingActive && !isPlaying && !hasRenderedFirstFrame) {
+                if (hasLoadedVideo && !isSeekingActive && !hasRenderedFirstFrame && !isCasting &&
+                    (showFirstFrameProgress || (showBlockingBufferingUi && !isPlaying))
+                ) {
                     Box(
                         modifier = Modifier.fillMaxSize(),
                         contentAlignment = Alignment.Center

@@ -3,7 +3,7 @@
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.0+-blueviolet?logo=kotlin)](https://kotlinlang.org/)
 [![Android](https://img.shields.io/badge/Android-11%2B-green?logo=android)](https://developer.android.com)
 [![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-latest-blue?logo=android)](https://developer.android.com/jetpack/compose)
-[![Media3](https://img.shields.io/badge/Media3%2FExoPlayer-latest-orange?logo=android)](https://developer.android.com/guide/topics/media/media3)
+[![LibVLC + Media3](https://img.shields.io/badge/Playback-LibVLC%20%2B%20Media3-orange?logo=android)](https://code.videolan.org/videolan/libvlcjni)
 [![License](https://img.shields.io/badge/License-GPL%20v3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
 
 NekoVideo is an open-source local video player for Android built with Kotlin and Jetpack Compose.
@@ -13,7 +13,7 @@ The app focuses on local playback, folder-based organization, private folders, t
 ## Highlights
 
 - Folder-based local video library
-- Modern player built on Media3 / ExoPlayer
+- Video playback powered by LibVLC with a Media3 media session
 - Picture-in-Picture, mini player, and background playback
 - Continue Watching with reliable progress sync across sessions
 - Pinned folders for quick access from the home screen
@@ -50,7 +50,8 @@ The app focuses on local playback, folder-based organization, private folders, t
 
 ### Playback
 
-- Uses Media3 / ExoPlayer for local playback
+- Uses [LibVLC](https://code.videolan.org/videolan/vlc-android) for playback and Media3 for the playback controls and media session
+- LibVLC 3.7.5 is distributed by VideoLAN under the [LGPL 2.1](https://www.gnu.org/licenses/old-licenses/lgpl-2.1.en.html). See the [LibVLC Android source](https://code.videolan.org/videolan/libvlcjni).
 - Folder playback with playlist navigation
 - Shuffle playback for the current folder tree, respecting private-folder visibility and confirming before replacing an active playlist; preparation shows its current stage and percentage
 - Double-tap seek with configurable skip duration
@@ -63,7 +64,7 @@ The app focuses on local playback, folder-based organization, private folders, t
 - Keep screen on during playback
 - Pinch-to-zoom during playback, with panning while zoomed and a quick reset to 100%
 - Audio and subtitle track selection in a dialog that adapts to landscape and long track lists
-- External subtitle file selection and subtitle size adjustment
+- External subtitle files in SRT, WebVTT (`.vtt`), ASS, and SSA, with rendering and styling handled by LibVLC
 - Player orientation can follow the video or device rotation, or stay fixed in portrait or landscape; the selected mode is remembered
 - Background playback through `MediaSessionService`, configurable in settings
 - Media notification and lock-screen controls
@@ -166,7 +167,7 @@ The app currently includes support for:
 |---|---|
 | Language | Kotlin + Coroutines |
 | UI | Jetpack Compose + Material 3 |
-| Playback | AndroidX Media3 / ExoPlayer |
+| Playback | LibVLC and AndroidX Media3 |
 | Background media | MediaSessionService |
 | Navigation | Navigation Compose |
 | Thumbnails | Coil, Glide, MediaMetadataRetriever |

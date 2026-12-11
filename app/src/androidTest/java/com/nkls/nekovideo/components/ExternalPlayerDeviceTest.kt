@@ -110,10 +110,12 @@ class ExternalPlayerDeviceTest {
         sourceAvailable: AtomicBoolean = AtomicBoolean(true),
         block: (Uri) -> Unit
     ) {
+        val delayFirstResponse = AtomicBoolean(delayMs > 0L)
         val server = object : NanoHTTPD("127.0.0.1", 0) {
             override fun serve(session: IHTTPSession): Response {
                 if (!sourceAvailable.get()) return newFixedLengthResponse(Response.Status.NOT_FOUND, "text/plain", "")
-                if (delayMs > 0L) SystemClock.sleep(delayMs)
+                // Simulate a slow initial response even if VLC opens another request to read MP4 metadata.
+                if (delayFirstResponse.getAndSet(false)) SystemClock.sleep(delayMs)
                 return newFixedLengthResponse(Response.Status.OK, "video/mp4", video.inputStream(), video.length())
             }
         }
@@ -138,22 +140,18 @@ class ExternalPlayerDeviceTest {
                 try {
                     val controller = future.get(10, TimeUnit.SECONDS)
                     beforePlaybackCheck()
-                    val timeout = SystemClock.elapsedRealtime() + timeoutMs
                     var playbackState = Player.STATE_IDLE
                     var playlistMatched = false
                     var hasVideoTrack = false
-                    while (SystemClock.elapsedRealtime() < timeout) {
+                    compose.waitUntil("The external video is ready in the player", timeoutMs) {
                         instrumentation.runOnMainSync {
                             playlistMatched = PlaylistManager.getFullPlaylist() == listOf(uri.toString())
                             playbackState = controller.playbackState
                             hasVideoTrack = controller.currentTracks.isTypeSupported(C.TRACK_TYPE_VIDEO)
                         }
-                        if (playlistMatched && hasVideoTrack &&
+                        playlistMatched && hasVideoTrack &&
                             (playbackState == Player.STATE_READY || playbackState == Player.STATE_ENDED)
-                        ) return
-                        SystemClock.sleep(100)
                     }
-                    error("External video did not load: playlist matched=$playlistMatched, state=$playbackState, video track=$hasVideoTrack")
                 } finally {
                     instrumentation.runOnMainSync { MediaController.releaseFuture(future) }
                 }

@@ -4,7 +4,6 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.media.MediaMetadataRetriever
-import android.net.Uri
 import android.util.LruCache
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -290,7 +289,7 @@ object OptimizedThumbnailManager {
         return generateThumbnailSync(context, videoPath)
     }
 
-    internal suspend fun loadThumbnailForFolderPreview(context: Context, videoPath: String): Bitmap? =
+    internal suspend fun loadThumbnail(context: Context, videoPath: String): Bitmap? =
         thumbnailSemaphore.withPermit {
             withContext(Dispatchers.IO) { generateThumbnailSync(context, videoPath) }
         }
@@ -412,11 +411,6 @@ object OptimizedThumbnailManager {
         }
     }
 
-    private fun shouldShowThumbnails(context: Context): Boolean {
-        return context.getSharedPreferences("nekovideo_settings", Context.MODE_PRIVATE)
-            .getBoolean("show_thumbnails", true)
-    }
-
     private fun shouldShowDurations(context: Context): Boolean {
         return context.getSharedPreferences("nekovideo_settings", Context.MODE_PRIVATE)
             .getBoolean("show_durations", true)
@@ -453,9 +447,8 @@ object OptimizedThumbnailManager {
     // Carregamento com cache persistente per-folder
     suspend fun loadVideoMetadataWithDelay(
         context: Context,
-        videoUri: Uri,
         videoPath: String,
-        imageLoader: Any?,
+        showThumbnails: Boolean,
         delayMs: Long = 300L,
         onMetadataLoaded: (VideoMetadata) -> Unit,
         onCancelled: () -> Unit = {},
@@ -466,7 +459,6 @@ object OptimizedThumbnailManager {
 
         activeJobs[key]?.cancel()
 
-        val showThumbnails = shouldShowThumbnails(context)
         val showDurations = shouldShowDurations(context)
         val showFileSizes = shouldShowFileSizes(context)
 
@@ -714,7 +706,6 @@ object OptimizedThumbnailManager {
         cleanupJob = null
     }
 
-    fun isShowThumbnailsEnabled(context: Context) = shouldShowThumbnails(context)
     fun isShowDurationsEnabled(context: Context) = shouldShowDurations(context)
     fun isShowFileSizesEnabled(context: Context) = shouldShowFileSizes(context)
     fun getCurrentThumbnailSize(context: Context) = ThumbnailQuality.read(context).sizePx

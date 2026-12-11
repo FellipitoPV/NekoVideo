@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
@@ -29,8 +28,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
@@ -59,7 +56,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.semantics.Role
 import androidx.media3.common.Tracks
 import com.nkls.nekovideo.components.AppBottomSheet
-import kotlin.math.roundToInt
+import com.nkls.nekovideo.components.player.playback.ExternalSubtitleFormat
 import java.util.Locale
 
 private data class TrackOption(
@@ -83,10 +80,8 @@ fun TrackSelectionDialog(
     selectedAudioTrack: Int?,
     selectedExternalSubtitleName: String?,
     isExternalSubtitleSelected: Boolean,
-    subtitleSizeLevel: Int,
     onSubtitleSelected: (groupIndex: Int, trackIndex: Int) -> Unit,
     onExternalSubtitleClick: () -> Unit,
-    onSubtitleSizeLevelChanged: (Int) -> Unit,
     onSubtitlesDisabled: () -> Unit,
     onAudioSelected: (groupIndex: Int, trackIndex: Int) -> Unit,
     onDismiss: () -> Unit,
@@ -97,7 +92,7 @@ fun TrackSelectionDialog(
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
     val subtitleListState = rememberLazyListState()
     val splitSubtitleListState = rememberLazyListState()
-    val subtitleSettingsListState = rememberLazyListState()
+    val subtitleFileListState = rememberLazyListState()
     val audioListState = rememberLazyListState()
     val bottomSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val initialSubtitleMode = remember(isExternalSubtitleSelected, selectedSubtitleTrack) {
@@ -212,7 +207,7 @@ fun TrackSelectionDialog(
                     )
                 }
             }
-            val subtitleSettingsRows: LazyListScope.() -> Unit = {
+            val subtitleFileRows: LazyListScope.() -> Unit = {
                 item {
                     AddSubtitleFileRow(
                         title = selectedExternalSubtitleName ?: stringResource(R.string.subtitle_file_select),
@@ -225,11 +220,7 @@ fun TrackSelectionDialog(
                     )
                 }
                 item {
-                    SubtitleSizeControl(
-                        subtitleSizeLevel = subtitleSizeLevel,
-                        compact = compact,
-                        onSubtitleSizeLevelChanged = onSubtitleSizeLevelChanged
-                    )
+                    SectionLabel(title = ExternalSubtitleFormat.extensionsLabel)
                 }
             }
 
@@ -291,14 +282,14 @@ fun TrackSelectionDialog(
                         )
                         TrackPickerList(
                             modifier = Modifier.weight(1f),
-                            state = subtitleSettingsListState,
+                            state = subtitleFileListState,
                             compact = compact,
-                            content = subtitleSettingsRows
+                            content = subtitleFileRows
                         )
                     }
                 } else if (selectedTab == 0) {
                     TrackPickerList(tabContent.selectableGroup(), subtitleListState, compact) {
-                        subtitleSettingsRows()
+                        subtitleFileRows()
                         subtitleTrackRows()
                     }
                 } else if (audioOptions.isEmpty()) {
@@ -412,86 +403,6 @@ private fun AddSubtitleFileRow(
                 tint = accentColor,
                 modifier = Modifier.size(18.dp)
             )
-        }
-    }
-}
-
-@Composable
-private fun SubtitleSizeControl(
-    subtitleSizeLevel: Int,
-    compact: Boolean,
-    onSubtitleSizeLevelChanged: (Int) -> Unit
-) {
-    val rowBg = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.32f)
-    val accentColor = MaterialTheme.colorScheme.primary
-    val textPrimary = MaterialTheme.colorScheme.onSurface
-    val textMuted = MaterialTheme.colorScheme.onSurfaceVariant
-
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(10.dp))
-            .background(rowBg)
-            .padding(horizontal = 12.dp, vertical = if (compact) 4.dp else 6.dp)
-    ) {
-        val labels = listOf(
-            stringResource(R.string.subtitle_size_small),
-            stringResource(R.string.subtitle_size_medium),
-            stringResource(R.string.subtitle_size_large)
-        )
-
-        Text(
-            text = stringResource(R.string.subtitle_size_title),
-            color = textPrimary,
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.Medium,
-            modifier = Modifier.padding(bottom = 1.dp)
-        )
-
-        Slider(
-            modifier = Modifier.heightIn(min = if (compact) 16.dp else 20.dp),
-            value = subtitleSizeLevel.toFloat(),
-            onValueChange = { onSubtitleSizeLevelChanged(it.roundToInt().coerceIn(0, 2)) },
-            valueRange = 0f..2f,
-            steps = 1,
-            colors = SliderDefaults.colors(
-                thumbColor = accentColor,
-                activeTrackColor = accentColor,
-                inactiveTrackColor = MaterialTheme.colorScheme.surfaceVariant
-            ),
-            thumb = {
-                Box(
-                    modifier = Modifier
-                        .size(12.dp)
-                        .clip(RoundedCornerShape(999.dp))
-                        .background(accentColor)
-                )
-            },
-            track = { sliderState ->
-                SliderDefaults.Track(
-                    sliderState = sliderState,
-                    modifier = Modifier.height(2.dp),
-                    colors = SliderDefaults.colors(
-                        activeTrackColor = accentColor,
-                        inactiveTrackColor = MaterialTheme.colorScheme.surfaceVariant
-                    ),
-                    thumbTrackGapSize = 0.dp,
-                    drawStopIndicator = null
-                )
-            }
-        )
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            labels.forEachIndexed { index, label ->
-                Text(
-                    text = label,
-                    color = if (subtitleSizeLevel == index) textPrimary else textMuted,
-                    style = MaterialTheme.typography.labelSmall
-                )
-            }
         }
     }
 }

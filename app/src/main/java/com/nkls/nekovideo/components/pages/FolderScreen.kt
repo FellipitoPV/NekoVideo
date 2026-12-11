@@ -2223,38 +2223,28 @@ private fun MediaCard(
                         }
                     }
 
-                    val videoUri = if (isSecureMode) Uri.fromFile(File(item.path)) else item.uri
-
-                    videoUri?.let { uri ->
-                        OptimizedThumbnailManager.loadVideoMetadataWithDelay(
-                            context = context,
-                            videoUri = uri,
-                            videoPath = item.path,
-                            imageLoader = null,
-                            delayMs = 0L,
-                            onMetadataLoaded = { metadata ->
-                                // ✅ VERIFICAÇÃO DUPLA: Válido E não reciclado
-                                if (showThumbnails && metadata.thumbnail != null && !metadata.thumbnail.isRecycled) {
-                                    thumbnail = metadata.thumbnail
-                                } else if (showThumbnails && metadata.thumbnail?.isRecycled == true) {
-                                    // ✅ DETECTOU BITMAP RECICLADO → REGENERAR
-                                    regenerateThumbnail()
-                                    return@loadVideoMetadataWithDelay
-                                }
-
-                                if (showDurations) duration = metadata.duration ?: item.durationHint
-                                if (showFileSizes) fileSize = metadata.fileSize
-                                isLoading = false
-                            },
-                            onCancelled = {
-                                thumbnail = null
-                                duration = item.durationHint
-                                fileSize = null
-                                isLoading = false
-                            },
-                            onStateChanged = { }
-                        )
-                    }
+                    OptimizedThumbnailManager.loadVideoMetadataWithDelay(
+                        context = context,
+                        videoPath = item.path,
+                        showThumbnails = showThumbnails,
+                        delayMs = 0L,
+                        onMetadataLoaded = { metadata ->
+                            if (metadata.thumbnail?.isRecycled == true) {
+                                regenerateThumbnail()
+                                return@loadVideoMetadataWithDelay
+                            }
+                            if (showThumbnails && metadata.thumbnail != null) thumbnail = metadata.thumbnail
+                            if (showDurations) duration = metadata.duration ?: item.durationHint
+                            if (showFileSizes) fileSize = metadata.fileSize
+                            isLoading = false
+                        },
+                        onCancelled = {
+                            thumbnail = null
+                            duration = item.durationHint
+                            fileSize = null
+                            isLoading = false
+                        }
+                    )
                 } catch (e: CancellationException) {
                     // Cancelamento normal de coroutine (ex: scroll rápido) — não tratar como erro
                     isLoading = false
@@ -2444,6 +2434,7 @@ private fun FolderContent(
         Text(
             text = folderDisplayName,
             style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
+            color = LocalContentColor.current.let { it.copy(alpha = it.alpha * contentAlpha) },
             maxLines = 1,
             overflow = TextOverflow.Clip,
             textAlign = TextAlign.Center,
@@ -2451,7 +2442,6 @@ private fun FolderContent(
                 .fillMaxWidth()
                 .padding(horizontal = 6.dp, vertical = 2.dp)
                 .basicMarquee(iterations = Int.MAX_VALUE)
-                .alpha(contentAlpha)
         )
 
         if (item.showPinnedPathHint && pinnedSubtitle != null) {

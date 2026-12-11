@@ -13,6 +13,7 @@ import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -48,13 +49,13 @@ class VideoTagsDialogDeviceTest {
     @Test fun portraitPreviewKeepsActionsOnScreenAndTagsUsable() =
         exercisePreview("tag-preview/portrait.mp4")
 
-    @Test fun portraitPreviewInLandscapeWindowKeepsActionsOnScreenAndTagsUsable() =
+    @Test fun landscapeWindowDisablesPreviewAndKeepsTagsUsable() =
         exercisePreview("tag-preview/portrait.mp4", landscapeWindow = true)
 
     @Test fun tallPortraitWithLargeTagLabelsFitsWithoutScrollingTheVideo() =
         exercisePreview("tag-preview/portrait-tall.mp4", largeTagLabels = true)
 
-    @Test fun previewWithoutTagsStillFitsInLandscapeWindow() =
+    @Test fun landscapeWindowDisablesPreviewWithNoTags() =
         exercisePreview("tag-preview/portrait.mp4", landscapeWindow = true, emptyTags = true)
 
     @Test fun onlyDraggingTheHandleCanMoveAndDismissTheDialog() {
@@ -103,7 +104,7 @@ class VideoTagsDialogDeviceTest {
             video.outputStream().use { input.copyTo(it) }
         }
         val visible = mutableStateOf(true)
-        val tagCount = mutableStateOf(3)
+        val tagCount = mutableStateOf(if (emptyTags) 0 else 3)
         try {
             compose.setContent {
                 val typography = MaterialTheme.typography
@@ -127,9 +128,20 @@ class VideoTagsDialogDeviceTest {
                     }
                 }
             }
+            if (landscapeWindow) {
+                compose.onNodeWithText("Preview").assertIsDisplayed().assertIsNotEnabled()
+                compose.onNodeWithTag("video_tags_preview").assertDoesNotExist()
+                if (emptyTags) {
+                    compose.onNodeWithText(context.getString(R.string.video_tags_empty)).assertIsDisplayed()
+                } else {
+                    compose.onNodeWithText("Tag 0").assertIsDisplayed().performClick()
+                }
+                assertActionsInsideWindow()
+                return
+            }
             val dialogId = compose.onNode(isDialog()).fetchSemanticsNode().id
             repeat(10) {
-                compose.runOnIdle { tagCount.value = if (emptyTags) 0 else if (it % 2 == 0) 3 else 60 }
+                compose.runOnIdle { tagCount.value = if (it % 2 == 0) 3 else 60 }
                 compose.onNodeWithText("Preview").assertIsDisplayed().performClick()
                 compose.waitUntil(10_000) {
                     !compose.onNodeWithContentDescription(context.getString(R.string.video_tags_preview_timeline))
@@ -144,18 +156,17 @@ class VideoTagsDialogDeviceTest {
                 assertEquals("Starting preview recreated the dialog", dialogId,
                     compose.onNode(isDialog()).fetchSemanticsNode().id)
                 assertActionsInsideWindow()
-                assertEquals("Only the tags may scroll", if (emptyTags) 0 else 1,
+                assertEquals("Only the tags may scroll", 1,
                     compose.onAllNodes(hasScrollAction()).fetchSemanticsNodes().size)
                 val previewBounds = actualBounds("video_tags_preview")
                 val controlsBounds = actualBounds("video_tags_preview_toggle")
-                val tagsBounds = actualBounds(if (emptyTags) "video_tags_empty" else "video_tags_list")
+                val tagsBounds = actualBounds("video_tags_list")
                 val window = compose.onNode(isDialog()).fetchSemanticsNode().boundsInWindow
                 assertTrue("Preview extends outside the dialog", previewBounds.top >= window.top &&
                     previewBounds.bottom <= controlsBounds.top && previewBounds.left >= window.left &&
                     previewBounds.right <= window.right)
                 assertTrue("Tags overlap the preview controls", controlsBounds.bottom <= tagsBounds.top)
-                if (!emptyTags) assertVisibleTagRows(tagCount.value,
-                    if (tagCount.value == 60 && !landscapeWindow) 4 else null)
+                assertVisibleTagRows(tagCount.value, if (tagCount.value == 60) 4 else null)
                 val timeline = compose.onNodeWithContentDescription(context.getString(R.string.video_tags_preview_timeline))
                 val mute = compose.onNode(
                     hasContentDescription(context.getString(R.string.video_tags_preview_mute)) or
@@ -174,7 +185,7 @@ class VideoTagsDialogDeviceTest {
                         bitmap.recycle()
                     }
                 }
-                if (!emptyTags) compose.onNodeWithText("Tag ${tagCount.value - 1}").performScrollTo().performClick()
+                compose.onNodeWithText("Tag ${tagCount.value - 1}").performScrollTo().performClick()
                 assertEquals("Scrolling tags moved the video", previewBounds, actualBounds("video_tags_preview"))
                 assertEquals("Scrolling tags moved the close action", controlsBounds, actualBounds("video_tags_preview_toggle"))
                 assertActionsInsideWindow()
