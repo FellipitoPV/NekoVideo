@@ -39,8 +39,8 @@
 -keep class com.arthenica.ffmpegkit.** { *; }
 -dontwarn com.arthenica.ffmpegkit.**
 
-# LibVLC also calls back into Java by class and method name through JNI.
--keep class org.videolan.libvlc.** { *; }
+# libmpv calls back into the Android binding by class and method name.
+-keep class dev.jdtech.mpv.MPVLib { *; }
 
 # Folder scanner cache
 -keep class com.nkls.nekovideo.components.helpers.TagRpc { *; }

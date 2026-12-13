@@ -24,11 +24,10 @@ import androidx.media3.common.util.Util
 import androidx.media3.datasource.DataSource
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
-import org.videolan.libvlc.LibVLC
 
-/** Adapts LibVLC playback to the Media3 session and the app's existing video controls. */
+/** Adapts libmpv playback to the Media3 session and the app's existing video controls. */
 @OptIn(UnstableApi::class)
-internal class VlcPlayer(
+internal class MpvPlayer(
     private val context: Context,
     private val dataSourceFactory: DataSource.Factory,
     private val handleAudioFocus: Boolean = true
@@ -38,7 +37,7 @@ internal class VlcPlayer(
     private val handler = Handler(applicationLooper)
     private val queue = mutableListOf<QueueItem>()
     private var queueTimeline = Timeline.EMPTY
-    private var timeline: VlcTimeline? = null
+    private var timeline: PlaybackTimeline? = null
     private var index = 0
     private var playRequested = false
     private var prepared = false
@@ -49,8 +48,7 @@ internal class VlcPlayer(
     private var output: Any? = null
     private var remoteOutputSize: Size? = null
     private var hasHadVideoOutput = false
-    private var library: LibVLC? = null
-    private var backend: VlcPlayback? = null
+    private var backend: MpvPlayback? = null
     private var startupError: PlaybackException? = null
     private var parameters = PlaybackParameters.DEFAULT
     private var trackSelection = TrackSelectionParameters.DEFAULT
@@ -66,7 +64,7 @@ internal class VlcPlayer(
         val position = finishedAt ?: startPosition
         val mediaTimeline = if (active == null) queueTimeline else {
             timeline?.takeIf { it.matches(queueTimeline, index, duration, seekable) }
-                ?: VlcTimeline(queueTimeline, index, duration, seekable).also { timeline = it }
+                ?: PlaybackTimeline(queueTimeline, index, duration, seekable).also { timeline = it }
         }
         return State.Builder()
             .setAvailableCommands(commands)
@@ -103,13 +101,14 @@ internal class VlcPlayer(
             .build()
     }
 
-    private fun openCurrentItem() {
+    private fun openCurrentItem(hardwareDecoding: Boolean = true) {
         closeBackend()
         val item = queue.getOrNull(index)?.item ?: return
         try {
-            val vlc = library ?: LibVLC(context, arrayListOf("--stats")).also { library = it }
-            val playback = VlcPlayback(context, vlc, handler, playRequested, handleAudioFocus,
-                hasHadVideoOutput, ::onBackendChanged, ::onItemEnded)
+            val playback = MpvPlayback(
+                context, handler, playRequested, handleAudioFocus, hasHadVideoOutput,
+                hardwareDecoding, ::onBackendChanged, ::onItemEnded, ::onDecoderStalled
+            )
             backend = playback
             playback.open(item, dataSourceFactory, startPosition)
             playback.setVolume(playerVolume)
@@ -126,7 +125,7 @@ internal class VlcPlayer(
     }
 
     private fun onStartupFailure(error: Throwable) {
-        Log.w("VlcPlayer", "Could not open video", error)
+        Log.w("MpvPlayer", "Could not open video", error)
         closeBackend()
         startupError = PlaybackException("Could not open video", error, PlaybackException.ERROR_CODE_UNSPECIFIED)
     }
@@ -136,14 +135,14 @@ internal class VlcPlayer(
         invalidateState()
     }
 
-    private fun onItemEnded(interruptedPositionMs: Long?) {
+    private fun onDecoderStalled() {
+        startPosition = backend?.positionMs ?: startPosition
+        openCurrentItem(hardwareDecoding = false)
+        invalidateState()
+    }
+
+    private fun onItemEnded() {
         val playback = backend ?: return
-        if (interruptedPositionMs != null) {
-            startPosition = interruptedPositionMs
-            openCurrentItem()
-            invalidateState()
-            return
-        }
         val next = when {
             repeat == Player.REPEAT_MODE_ONE -> index
             index + 1 < queue.size -> index + 1
@@ -203,8 +202,6 @@ internal class VlcPlayer(
     override fun handleRelease(): ListenableFuture<*> = completed {
         closeBackend()
         handler.removeCallbacksAndMessages(null)
-        library?.release()
-        library = null
         output = null
     }
 
@@ -332,7 +329,7 @@ internal class VlcPlayer(
         return Futures.immediateVoidFuture()
     }
 
-    private class VlcTimeline(
+    private class PlaybackTimeline(
         private val source: Timeline,
         private val index: Int,
         private val duration: Long,

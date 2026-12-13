@@ -34,7 +34,7 @@ import com.nkls.nekovideo.components.helpers.PlaylistPlaybackOrder
 import com.nkls.nekovideo.components.player.PlaybackModeSettings
 import com.nkls.nekovideo.components.player.RepeatMode
 import com.nkls.nekovideo.components.player.playback.ExternalSubtitleFormat
-import com.nkls.nekovideo.components.player.playback.VlcPlayer
+import com.nkls.nekovideo.components.player.playback.MpvPlayer
 import com.nkls.nekovideo.components.helpers.VideoProgressStore
 import com.nkls.nekovideo.components.helpers.PlaylistNavigator
 import com.nkls.nekovideo.components.helpers.ContinueWatchingStore
@@ -211,7 +211,7 @@ class MediaPlaybackService : MediaSessionService() {
     private var trackedMediaItemUri: String? = null
 
     private fun createConfiguredPlayer(): Player {
-        return VlcPlayer(this, HybridDataSourceFactory(this)).apply {
+        return MpvPlayer(this, HybridDataSourceFactory(this)).apply {
             addListener(playerListener)
         }
     }
@@ -309,7 +309,7 @@ class MediaPlaybackService : MediaSessionService() {
         ): ListenableFuture<SessionResult> {
             when (customCommand.customAction) {
                 COMMAND_SET_VIDEO_SURFACE_SIZE -> {
-                    val output = player as? VlcPlayer
+                    val output = player as? MpvPlayer
                     val width = args.getInt(EXTRA_SURFACE_WIDTH)
                     val height = args.getInt(EXTRA_SURFACE_HEIGHT)
                     if (controller.uid != applicationInfo.uid || output == null || width <= 0 || height <= 0) {

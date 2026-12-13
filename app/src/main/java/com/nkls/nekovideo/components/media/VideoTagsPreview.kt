@@ -55,7 +55,7 @@ import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.common.MediaItem
-import com.nkls.nekovideo.components.player.playback.VlcPlayer
+import com.nkls.nekovideo.components.player.playback.MpvPlayer
 import androidx.media3.ui.PlayerView
 import com.nkls.nekovideo.R
 import com.nkls.nekovideo.components.helpers.HybridDataSourceFactory
@@ -106,7 +106,7 @@ internal fun VideoTagsPreview(
     val previewHeight = previewWidth / aspectRatio
 
     val player = remember(videoUri, lifecycle) {
-        VlcPlayer(context, HybridDataSourceFactory(context), handleAudioFocus = false).apply {
+        MpvPlayer(context, HybridDataSourceFactory(context), handleAudioFocus = false).apply {
             volume = if (isMuted) 0f else 1f
         }
     }

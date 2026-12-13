@@ -123,7 +123,7 @@ dependencies {
     implementation(libs.androidx.media3.datasource)
     implementation(libs.androidx.media3.ui)
     implementation(libs.androidx.media3.session)
-    implementation(libs.libvlc)
+    implementation(libs.libmpv)
     add("recoveryLabImplementation", libs.androidx.media3.exoplayer)
     implementation(libs.material.icons.extended.v168)
 

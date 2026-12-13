@@ -16,7 +16,7 @@ import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.DataSpec
 import java.io.IOException
 
-/** Gives LibVLC seekable access to private videos without creating a decrypted file. */
+/** Gives the player seekable access to private videos without creating a decrypted file. */
 @OptIn(UnstableApi::class)
 internal fun openPrivateVideoDescriptor(
     context: Context,
