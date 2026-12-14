@@ -2,9 +2,11 @@ package com.nkls.nekovideo.components
 
 import android.content.ComponentName
 import android.content.Intent
+import android.content.res.Configuration
 import android.os.Bundle
 import android.os.SystemClock
 import android.view.MotionEvent
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -12,6 +14,8 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.performClick
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.media3.common.Player
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionCommand
@@ -111,37 +115,119 @@ class PlayerShuffleControlsDeviceTest {
         }
     }
 
-    private fun showControls(scenario: ActivityScenario<MainActivity>) {
-        compose.waitUntil(10_000) {
-            compose.onAllNodesWithContentDescription(description(RepeatMode.NONE)).fetchSemanticsNodes().isNotEmpty().also { visible ->
-                if (!visible) scenario.onActivity { activity ->
-                    // Dispatch inside our own instrumented window; no global input permission is required.
-                    val view = activity.window.decorView
-                    val time = SystemClock.uptimeMillis()
-                    listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP).forEach { action ->
-                        val event = MotionEvent.obtain(time, time + action, action, view.width / 2f, view.height / 2f, 0)
-                        view.dispatchTouchEvent(event)
-                        event.recycle()
-                    }
-                }
+    @Test fun systemBarsFollowControlsInPortrait() =
+        verifySystemBars(RotationMode.PORTRAIT, Configuration.ORIENTATION_PORTRAIT)
+
+    @Test fun systemBarsFollowControlsInLandscape() =
+        verifySystemBars(RotationMode.LANDSCAPE, Configuration.ORIENTATION_LANDSCAPE)
+
+    private fun verifySystemBars(rotation: RotationMode, orientation: Int) =
+        withPlayer(rotation, fixture = "video-framing/wide.mp4") { scenario, player, _ ->
+            compose.waitUntil(5_000) {
+                var hasOrientation = false
+                scenario.onActivity { hasOrientation = it.resources.configuration.orientation == orientation }
+                hasOrientation
+            }
+            awaitSystemBars(scenario, visible = false)
+            showControls(scenario)
+            awaitSystemBars(scenario, visible = true)
+
+            var safeArea = Rect.Zero
+            scenario.onActivity { activity ->
+                val view = activity.window.decorView
+                val insets = checkNotNull(ViewCompat.getRootWindowInsets(view)).getInsets(
+                    WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+                )
+                safeArea = Rect(
+                    insets.left.toFloat(), insets.top.toFloat(),
+                    (view.width - insets.right).toFloat(), (view.height - insets.bottom).toFloat()
+                )
+            }
+            val back = context.getString(R.string.player_back)
+            val repeatMode = description(RepeatMode.NONE)
+            for (label in listOf(back, repeatMode)) {
+                val bounds = compose.onNodeWithContentDescription(label).assertIsDisplayed()
+                    .fetchSemanticsNode().boundsInWindow
+                assertTrue("$label bounds $bounds overlap the system area outside $safeArea",
+                    bounds.left >= safeArea.left && bounds.top >= safeArea.top &&
+                        bounds.right <= safeArea.right && bounds.bottom <= safeArea.bottom)
+            }
+
+            tapVideo(scenario)
+            awaitSystemBars(scenario, visible = false)
+            compose.waitUntil(5_000) {
+                compose.onAllNodesWithContentDescription(back).fetchSemanticsNodes().isEmpty()
+            }
+            showControls(scenario)
+            awaitSystemBars(scenario, visible = true)
+            main { player.play() }
+            await { player.isPlaying }
+            awaitSystemBars(scenario, visible = false)
+            main { player.pause() }
+            compose.waitUntil(5_000) {
+                compose.onAllNodesWithContentDescription(back).fetchSemanticsNodes().isEmpty()
+            }
+            showControls(scenario)
+            compose.onNodeWithContentDescription(back).performClick()
+            compose.waitUntil(5_000) {
+                compose.onAllNodesWithContentDescription(back).fetchSemanticsNodes().isEmpty()
+            }
+            awaitSystemBars(scenario, visible = true)
+        }
+
+    private fun awaitSystemBars(scenario: ActivityScenario<MainActivity>, visible: Boolean) {
+        compose.waitUntil("Status and navigation bars visible=$visible", 8_000) {
+            var match = false
+            scenario.onActivity {
+                val insets = ViewCompat.getRootWindowInsets(it.window.decorView)
+                match = insets != null && insets.isVisible(WindowInsetsCompat.Type.statusBars()) == visible &&
+                    insets.isVisible(WindowInsetsCompat.Type.navigationBars()) == visible
+            }
+            match
+        }
+    }
+
+    private fun tapVideo(scenario: ActivityScenario<MainActivity>) {
+        // Keep successive taps outside the player's double-tap seek window.
+        SystemClock.sleep(450)
+        scenario.onActivity { activity ->
+            // Dispatch in our own window to keep the test independent of global input permissions.
+            val view = activity.window.decorView
+            val time = SystemClock.uptimeMillis()
+            listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP).forEach { action ->
+                val event = MotionEvent.obtain(time, time + action, action, view.width / 2f, view.height / 3f, 0)
+                view.dispatchTouchEvent(event)
+                event.recycle()
             }
         }
     }
 
-    private fun withPlayer(block: (ActivityScenario<MainActivity>, MediaController, List<String>) -> Unit) {
+    private fun showControls(scenario: ActivityScenario<MainActivity>) {
+        compose.waitUntil(10_000) {
+            compose.onAllNodesWithContentDescription(description(RepeatMode.NONE)).fetchSemanticsNodes().isNotEmpty().also { visible ->
+                if (!visible) tapVideo(scenario)
+            }
+        }
+    }
+
+    private fun withPlayer(
+        rotation: RotationMode = RotationMode.PORTRAIT,
+        fixture: String = "embedded-covers/plain.mp4",
+        block: (ActivityScenario<MainActivity>, MediaController, List<String>) -> Unit
+    ) {
         check(context.packageName == "com.nkls.nekovideo.debug")
         val savedMode = PlaybackModeSettings.get(context)
         val savedRotation = SettingsManager.getRotationMode(context)
         val directory = File(context.cacheDir, "shuffle-controls-${UUID.randomUUID()}").apply { check(mkdir()) }
         val queue = (0..3).map { index ->
             val file = File(directory, "shuffle-video-$index.mp4")
-            instrumentation.context.assets.open("embedded-covers/plain.mp4").use { input ->
+            instrumentation.context.assets.open(fixture).use { input ->
                 file.outputStream().use { input.copyTo(it) }
             }
             android.net.Uri.fromFile(file).toString()
         }
         PlaybackModeSettings.set(context, RepeatMode.NONE)
-        SettingsManager.setRotationMode(context, RotationMode.PORTRAIT)
+        SettingsManager.setRotationMode(context, rotation)
         try {
             // Keep the launch Intent unchanged so ActivityScenario can track its full lifecycle.
             ActivityScenario.launch<MainActivity>(Intent(context, MainActivity::class.java).setAction("OPEN_PLAYER")).use { scenario ->

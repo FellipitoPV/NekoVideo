@@ -12,10 +12,13 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -40,13 +43,14 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.systemBarsIgnoringVisibility
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.AspectRatio
@@ -148,7 +152,7 @@ private val CtrlDrawerDeleteTint = Color(0xFFFF8A80)
 
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class, FlowPreview::class)
 @Composable
-fun CustomVideoControls(
+internal fun AnimatedVisibilityScope.CustomVideoControls(
     mediaController: MediaController?,
     castManager: DLNACastManager,
     currentPosition: Long,
@@ -392,17 +396,30 @@ fun CustomVideoControls(
         label = "sleepTimerPulseAlpha"
     )
 
-    Box(modifier = Modifier.fillMaxSize()) {
+    val controlsScrim = if (showSleepTimerDialog) Modifier else Modifier.background(
+        Brush.verticalGradient(
+            0f to Color.Black.copy(alpha = 0.58f),
+            0.15f to Color.Black.copy(alpha = 0.24f),
+            0.85f to Color.Black.copy(alpha = 0.24f),
+            1f to Color.Black.copy(alpha = 0.58f)
+        )
+    )
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .then(controlsScrim)
+            .windowInsetsPadding(WindowInsets.systemBarsIgnoringVisibility.union(WindowInsets.displayCutout))
+            .clipToBounds()
+    ) {
         if (!showSleepTimerDialog) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(Color.Black.copy(alpha = 0.24f))
-            )
-
             // Header com gradiente
             Box(
                 modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .animateEnterExit(
+                        enter = slideInVertically(tween(300)) { -it },
+                        exit = slideOutVertically(tween(300)) { -it }
+                    )
                     .fillMaxWidth()
                     .background(
                         Brush.verticalGradient(
@@ -597,6 +614,10 @@ fun CustomVideoControls(
             Column(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
+                    .animateEnterExit(
+                        enter = slideInVertically(tween(300)) { it },
+                        exit = slideOutVertically(tween(300)) { it }
+                    )
                     .fillMaxWidth()
                     .background(
                         Brush.verticalGradient(
@@ -606,7 +627,6 @@ fun CustomVideoControls(
                             )
                         )
                     )
-                    .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom))
                     .padding(horizontal = 12.dp)
             ) {
                 // Seek bar
