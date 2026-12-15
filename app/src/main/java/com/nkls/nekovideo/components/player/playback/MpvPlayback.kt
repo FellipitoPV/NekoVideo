@@ -240,7 +240,7 @@ internal class MpvPlayback(
             "gpu-context" to "android",
             "opengl-es" to "yes",
             "hwdec" to if (hardwareDecoding) "mediacodec" else "no",
-            "ao" to "aaudio,audiotrack,opensles",
+            "ao" to "opensles,aaudio,audiotrack",
             "pause" to "yes",
             "tls-verify" to "yes",
             "ytdl" to "no",
