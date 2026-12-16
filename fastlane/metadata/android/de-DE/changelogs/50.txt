@@ -1,0 +1,5 @@
+Der Player nutzt jetzt mpv und unterstützt WMV.
+
+Neuer MP4-Hinweis bei DLNA-Übertragungen. Die Steuerelemente dunkeln das Video gleichmäßig ab.
+
+Externe Untertitel in SRT, WebVTT, ASS und SSA.

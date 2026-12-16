@@ -1,0 +1,5 @@
+Le lecteur utilise désormais mpv et prend en charge le WMV.
+
+Nouvel avertissement lors de la diffusion de MP4 via DLNA. Les commandes assombrissent l’image uniformément.
+
+Sous-titres externes en SRT, WebVTT, ASS et SSA.

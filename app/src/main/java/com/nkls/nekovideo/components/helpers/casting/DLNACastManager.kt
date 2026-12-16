@@ -83,6 +83,9 @@ class DLNACastManager(private val context: Context) {
     var currentVideoPath = ""
         private set
 
+    internal val currentVideoIsMp4: Boolean
+        get() = videoFileNameFor(currentVideoPath).endsWith(".mp4", ignoreCase = true)
+
     var onConnectionStateChanged: ((Boolean) -> Unit)? = null
     var onDevicesFound: ((List<DLNADevice>, isComplete: Boolean) -> Unit)? = null
     var onStateChanged: (() -> Unit)? = null
@@ -424,13 +427,16 @@ class DLNACastManager(private val context: Context) {
         }
     }
 
-    private fun videoUrlFor(videoPath: String): String {
-        val name = if (videoPath.startsWith("locked://")) {
+    private fun videoFileNameFor(videoPath: String): String =
+        if (videoPath.startsWith("locked://")) {
             val obfuscated = File(videoPath.removePrefix("locked://")).name
             LockedPlaybackSession.getOriginalName(obfuscated) ?: obfuscated
         } else {
             File(videoPath.removePrefix("file://")).name
         }
+
+    private fun videoUrlFor(videoPath: String): String {
+        val name = videoFileNameFor(videoPath)
         val ip = connectedDevice?.localAddress
             ?: videoServer?.getLocalIpAddress(connectedDevice?.baseUrl)
             ?: "127.0.0.1"
@@ -439,15 +445,8 @@ class DLNACastManager(private val context: Context) {
         return "http://$ip:$port/video/$encoded"
     }
 
-    private fun mimeTypeFor(videoPath: String): String {
-        val name = if (videoPath.startsWith("locked://")) {
-            val obfuscated = File(videoPath.removePrefix("locked://")).name
-            LockedPlaybackSession.getOriginalName(obfuscated) ?: obfuscated
-        } else {
-            File(videoPath.removePrefix("file://")).name
-        }
-        return mimeTypeForVideoFileName(name)
-    }
+    private fun mimeTypeFor(videoPath: String): String =
+        mimeTypeForVideoFileName(videoFileNameFor(videoPath))
 
     private fun buildDIDLMetadata(title: String, url: String, mimeType: String): String {
         val didl = """<DIDL-Lite xmlns="urn:schemas-upnp-org:metadata-1-0/DIDL-Lite/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:upnp="urn:schemas-upnp-org:metadata-1-0/upnp/"><item id="0" parentID="-1" restricted="false"><dc:title>${title.escapeXml()}</dc:title><upnp:class>object.item.videoItem</upnp:class><res protocolInfo="http-get:*:$mimeType:DLNA.ORG_OP=01;DLNA.ORG_FLAGS=01500000000000000000000000000000">${url.escapeXml()}</res></item></DIDL-Lite>"""

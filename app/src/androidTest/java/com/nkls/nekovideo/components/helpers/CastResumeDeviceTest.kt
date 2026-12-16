@@ -6,18 +6,116 @@ import android.content.ContextWrapper
 import android.content.Intent
 import android.os.Bundle
 import android.os.SystemClock
+import androidx.activity.ComponentActivity
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.runAndroidComposeUiTest
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.nkls.nekovideo.R
+import com.nkls.nekovideo.components.player.VideoPlayerOverlay
 import fi.iki.elonen.NanoHTTPD
 import java.io.File
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
+import kotlin.io.path.createTempDirectory
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class CastResumeDeviceTest {
+    @OptIn(ExperimentalTestApi::class)
+    @Test
+    fun castPlayerShowsWarningForTheCurrentMp4() = runAndroidComposeUiTest<ComponentActivity> {
+        val context = requireNotNull(activity)
+        val manager = DLNACastManager.getInstance(context)
+        val receiver = BufferingReceiver()
+        val folder = createTempDirectory(context.cacheDir.toPath(), "cast-warning").toFile()
+        val mp4 = File(folder, "sample.MP4").apply { createNewFile() }
+        val mkv = File(folder, "sample.mkv").apply { createNewFile() }
+        val m4v = File(folder, "sample.m4v").apply { createNewFile() }
+        val locked = File(folder, "encrypted").apply { createNewFile() }
+        val warning = context.getString(R.string.cast_mp4_playback_warning)
+
+        fun waitForWarning(visible: Boolean) {
+            waitUntil(timeoutMillis = 5_000) {
+                onAllNodesWithText(warning).fetchSemanticsNodes().isNotEmpty() == visible
+            }
+            if (visible) onNodeWithText(warning).assertIsDisplayed()
+        }
+
+        fun waitForPlaybackButton(label: Int) {
+            val description = context.getString(label)
+            waitUntil(timeoutMillis = 5_000) {
+                onAllNodesWithContentDescription(description).fetchSemanticsNodes().isNotEmpty()
+            }
+        }
+
+        try {
+            receiver.start()
+            val url = "http://127.0.0.1:${receiver.listeningPort}"
+            runOnIdle {
+                manager.connectToDevice(DLNACastManager.DLNADevice("Test receiver", url, url, "127.0.0.1"))
+            }
+            setContent {
+                MaterialTheme {
+                    VideoPlayerOverlay(isVisible = true, canControlRotation = false, onDismiss = {})
+                }
+            }
+            onNodeWithText(warning).assertDoesNotExist()
+
+            runOnIdle {
+                manager.castPlaylist(listOf("file://${mp4.path}", "file://${mkv.path}"), listOf("MP4", "MKV"))
+            }
+            waitForWarning(true)
+            waitForPlaybackButton(R.string.player_pause)
+            runOnIdle { manager.pause() }
+            waitForPlaybackButton(R.string.player_play)
+            waitForWarning(true)
+            runOnIdle { manager.next() }
+            waitForWarning(false)
+            runOnIdle { manager.previous() }
+            waitForWarning(true)
+
+            runOnIdle { manager.castVideo("file://${m4v.path}", "M4V") }
+            waitForWarning(false)
+            runOnIdle {
+                LockedPlaybackSession.start(
+                    ByteArray(32) { 7 },
+                    LockedFolderManifest(
+                        folder.absolutePath,
+                        folder.name,
+                        listOf(LockedFileEntry(locked.name, "original.mp4", 0)),
+                        salt = "AAAAAAAAAAAAAAAAAAAAAA==",
+                        lockedAt = 1
+                    ),
+                    folder.absolutePath,
+                    "test-only"
+                )
+                manager.castVideo("locked://${locked.path}", "Protected MP4")
+            }
+            waitForWarning(true)
+            runOnIdle { manager.stopPlayback() }
+            waitForWarning(false)
+            runOnIdle { manager.castVideo("file://${mp4.path}", "") }
+            waitForWarning(true)
+            runOnIdle { manager.disconnect() }
+            waitForWarning(false)
+        } finally {
+            runOnIdle {
+                manager.disconnect()
+                LockedPlaybackSession.removeSession(folder.absolutePath)
+            }
+            receiver.stop()
+            listOf(mp4, mkv, m4v, locked, folder).forEach { it.delete() }
+        }
+    }
+
     @Test
     fun waitsForPlaybackAndRetriesUntilReceiverAdvancesFromSavedPosition() {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
@@ -93,6 +191,7 @@ class CastResumeDeviceTest {
         @Volatile private var startedAtMs = 0L
         @Volatile private var resumedAtMs = 0L
         @Volatile private var echoedUntilMs = 0L
+        @Volatile private var transportState = "STOPPED"
         private var seekCount = 0
 
         override fun serve(session: IHTTPSession): Response {
@@ -104,6 +203,15 @@ class CastResumeDeviceTest {
             return when (session.headers["soapaction"]?.substringAfter('#')?.trim('"')) {
                 "Play" -> {
                     startedAtMs = now
+                    transportState = "PLAYING"
+                    ok("")
+                }
+                "Pause" -> {
+                    transportState = "PAUSED_PLAYBACK"
+                    ok("")
+                }
+                "Stop" -> {
+                    transportState = "STOPPED"
                     ok("")
                 }
                 "GetPositionInfo" -> {
@@ -115,9 +223,7 @@ class CastResumeDeviceTest {
                     val position = "0:${(seconds / 60).toString().padStart(2, '0')}:${(seconds % 60).toString().padStart(2, '0')}"
                     ok("<RelTime>$position</RelTime><TrackDuration>0:04:00</TrackDuration>")
                 }
-                "GetTransportInfo" -> ok(
-                    "<CurrentTransportState>${if (startedAtMs > 0L) "PLAYING" else "STOPPED"}</CurrentTransportState>"
-                )
+                "GetTransportInfo" -> ok("<CurrentTransportState>$transportState</CurrentTransportState>")
                 "Seek" -> {
                     val target = body["postData"].orEmpty().substringAfter("<Target>").substringBefore("</Target>")
                     when {

@@ -89,6 +89,7 @@
     <string name="cast_disconnect_title">Übertragung beenden?</string>
     <string name="cast_disconnect_message">Die Wiedergabe auf %s wird gestoppt.</string>
     <string name="cast_disconnect_confirm">Trennen</string>
+    <string name="cast_mp4_playback_warning">Bei der Übertragung dieses .mp4-Videos können Wiedergabeprobleme auftreten. Versuche es in diesem Fall mit einer .mkv-, .webm- oder .avi-Version, die dein Fernseher unterstützt.</string>
     <string name="cast_notification_channel_name">Cast-Steuerung</string>
     <string name="cast_notification_casting_to">Wird auf %s übertragen</string>
     <string name="cast_notification_idle">Bereit zum Übertragen</string>
@@ -579,20 +580,14 @@
     <string name="organize_folders_description">Markiere die Ordner, die hier angezeigt werden sollen.</string>
     <string name="organize_folders_empty">Keine Unterordner verfügbar.</string>
     <string name="organize_folders_apply">Anwenden</string>
-    <string name="changelog_playlist_shuffle_title">Zufallswiedergabe im Player</string>
-    <string name="changelog_playlist_shuffle_description">Tippe unten rechts im Player auf die <b>Taste für den Wiedergabemodus</b> (<annotation icon="playlist_play">Normale Wiedergabe</annotation> im normalen Modus), bis <annotation icon="shuffle">Zufällige Wiedergabe</annotation> <annotation emphasis="primary">Zufallswiedergabe</annotation> erscheint. Das aktuelle Video bleibt erhalten und deine Auswahl wird gespeichert. Die zufällige Reihenfolge bleibt beim Moduswechsel erhalten; erneutes Auswählen der Zufallswiedergabe erzeugt eine <b>neue Reihenfolge</b>. Ein kurzer Hinweis bestätigt den Modus.</string>
-    <string name="changelog_hidden_items_title">Ausblenden oder löschen</string>
-    <string name="changelog_hidden_items_description">Wähle beim Löschen zwischen <b>in NekoVideo ausblenden</b> und dauerhaft vom Gerät löschen. Die Bestätigung für Ordner schließt Dateien und Unterordner ein. Unter <annotation emphasis="primary">Einstellungen → Anzeige → Ausgeblendete Elemente</annotation> kannst du Elemente wieder einblenden.</string>
-    <string name="changelog_folder_visibility_title">Sichtbare Ordner auswählen</string>
-    <string name="changelog_folder_visibility_description">Mit <annotation emphasis="primary">Ordnersichtbarkeit</annotation> bestimmst du, welche Unterordner im Raster erscheinen, <b>auch leere Ordner</b>. Lange Ordnernamen <b>laufen horizontal durch</b>, damit sie vollständig lesbar sind.</string>
-    <string name="changelog_folder_previews_title">Ordnervorschau und Miniaturqualität</string>
-    <string name="changelog_folder_previews_description">Ordnerkarten zeigen <b>bis zu vier Videos</b> in der aktuellen Sortierung. Private Ordner zeigen während einer authentifizierten Sitzung ebenfalls Vorschauen, gesperrte Ordner mit Schloss. Unter <annotation emphasis="primary">Speicher und Cache</annotation> stehen Scharf (Standard), Mittel und Niedrig zur Wahl; Miniaturen werden beim Anzeigen aktualisiert. Kleinere Symbole oben rechts kennzeichnen normale, angeheftete und gesperrte Ordner.</string>
-    <string name="changelog_library_refresh_title">Schnellere Bibliotheksaktualisierung</string>
-    <string name="changelog_library_refresh_description">Beim Start mit gespeichertem Index werden <b>das Stammverzeichnis und die ersten Ordner bevorzugt aktualisiert</b>. Die manuelle Aktualisierung durchsucht weiterhin den gesamten zugänglichen Speicher. Löschungen, Verschiebungen und Datenschutzänderungen erscheinen nach Abschluss des Vorgangs, auch bei laufender Hintergrundaktualisierung.</string>
-    <string name="changelog_compact_actions_title">Kompakteres Aktionsmenü</string>
-    <string name="changelog_compact_actions_description">Aktionen erscheinen in <b>vier Spalten</b> mit ausgerichteten Symbolen und Beschriftungen. <annotation emphasis="primary">Zufallswiedergabe</annotation> und <annotation emphasis="primary">Neuer Ordner</annotation> stehen zuerst. In sicheren Ordner verschieben hat ein eigenes Symbol. Neuer Ordner erscheint nur ohne Auswahl. Anheften und Lösen werden nur bei einer reinen Ordnerauswahl angeboten.</string>
-    <string name="changelog_private_access_guide_title">Hinweis zu privaten Ordnern</string>
-    <string name="changelog_private_access_guide_description">Nach dem ersten Passwort und dem Biometrieangebot erklärt ein Dialog den Zugriff: <b>dreimal schnell auf das App-Symbol in der oberen Leiste tippen</b> und mit Passwort oder aktivierter Biometrie authentifizieren. Der feste Hinweis auf der Startseite wurde entfernt.</string>
+    <string name="changelog_mpv_formats_title">Neuer mpv-Player mit WMV-Unterstützung</string>
+    <string name="changelog_mpv_formats_description">Für die Wiedergabe kommt jetzt <b>mpv</b> zum Einsatz. Der Player unterstützt auch <annotation emphasis="primary">WMV</annotation>-Videos.</string>
+    <string name="changelog_player_display_title">Videodarstellung und Player-Steuerung</string>
+    <string name="changelog_player_display_description">Videos im Hoch- und Querformat bleiben <b>zentriert und behalten ihr Seitenverhältnis</b>. Die Steuerelemente dunkeln das Video gleichmäßig um <annotation emphasis="primary">25 %</annotation> ab. Die Android-Systemleisten erscheinen mit den Steuerelementen, und Fortschrittsleiste und Schaltflächen rücken näher an den unteren Rand.</string>
+    <string name="changelog_cast_mp4_notice_title">MP4-Hinweis bei der Übertragung</string>
+    <string name="changelog_cast_mp4_notice_description">Solange ein <annotation emphasis="primary">MP4</annotation>-Video für die Übertragung ausgewählt ist, erscheint ein Hinweis. Bei Wiedergabeproblemen versuche es mit einer <b>MKV-, WebM- oder AVI-Version</b>, die dein Fernseher unterstützt.</string>
+    <string name="changelog_subtitle_formats_title">Externe Untertitel</string>
+    <string name="changelog_subtitle_formats_description">Die Dateiauswahl unterstützt <annotation emphasis="primary">SRT, WebVTT, ASS und SSA</annotation> und übernimmt die Schriftgröße aus der Datei, sofern sie angegeben ist. Wir haben die <b>Abstände in SRT</b> korrigiert. ASS- und SSA-Stile bleiben erhalten.</string>
     <string name="private_folders_guide_title">Zugriff auf private Ordner</string>
     <string name="private_folders_guide_message">Tippe dreimal schnell auf das App-Symbol in der oberen Leiste, um private Ordner anzuzeigen. Verwende dein Passwort oder die aktivierte Biometrie.\n\nTippe erneut dreimal auf dasselbe Symbol, um sie auszublenden.</string>
     <string name="private_folders_guide_confirm">Verstanden</string>

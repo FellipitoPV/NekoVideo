@@ -1,0 +1,5 @@
+The player now uses mpv and supports WMV.
+
+New MP4 warning when casting over DLNA. Visible controls dim the video evenly.
+
+External subtitles in SRT, WebVTT, ASS, and SSA.

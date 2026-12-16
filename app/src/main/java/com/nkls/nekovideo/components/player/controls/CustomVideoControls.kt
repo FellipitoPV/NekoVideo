@@ -11,6 +11,7 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.fadeIn
@@ -19,6 +20,7 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -90,6 +92,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -106,7 +109,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -133,6 +140,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.sample
 import kotlinx.coroutines.withContext
+import kotlin.math.roundToInt
 import java.io.File
 
 // Design tokens — sistema de cores unificado para os controles
@@ -159,6 +167,8 @@ internal fun AnimatedVisibilityScope.CustomVideoControls(
     duration: Long,
     isPlaying: Boolean,
     hideTransportControls: Boolean = false,
+    showPlaylistLoading: Boolean,
+    controlFeedback: Int?,
     videoTitle: String,
     videoPath: String = "",
     allowTimelinePreview: Boolean = false,
@@ -175,6 +185,7 @@ internal fun AnimatedVisibilityScope.CustomVideoControls(
     onSpeedDialogOpen: () -> Unit,
     onSpeedDialogClose: () -> Unit,
     isCasting: Boolean,
+    showCastMp4Warning: Boolean,
     onDisconnectClick: () -> Unit,
     currentVideoTagCount: Int,
     onCastClick: (Boolean) -> Unit,
@@ -206,6 +217,9 @@ internal fun AnimatedVisibilityScope.CustomVideoControls(
     var showSleepTimerStatusDialog by remember { mutableStateOf(false) }
     var resumeAfterSleepTimerStatusDialog by remember { mutableStateOf(false) }
     var sleepTimerRemainingMs by remember { mutableStateOf(0L) }
+    var transportBottomInRoot by remember { mutableIntStateOf(0) }
+    var timelineCenterInRoot by remember { mutableIntStateOf(0) }
+    var feedbackTopInRoot by remember { mutableIntStateOf(0) }
     var tempPosition by remember(videoPath) { mutableLongStateOf(currentPosition) }
     var isDragging by remember(videoPath) { mutableStateOf(false) }
     var scrubPreviewBitmap by remember(videoPath) { mutableStateOf<Bitmap?>(null) }
@@ -396,14 +410,18 @@ internal fun AnimatedVisibilityScope.CustomVideoControls(
         label = "sleepTimerPulseAlpha"
     )
 
-    val controlsScrim = if (showSleepTimerDialog) Modifier else Modifier.background(
-        Brush.verticalGradient(
-            0f to Color.Black.copy(alpha = 0.58f),
-            0.15f to Color.Black.copy(alpha = 0.24f),
-            0.85f to Color.Black.copy(alpha = 0.24f),
-            1f to Color.Black.copy(alpha = 0.58f)
+    val controlsScrim = when {
+        showSleepTimerDialog -> Modifier
+        !isCasting -> Modifier.background(Color.Black.copy(alpha = 0.25f))
+        else -> Modifier.background(
+            Brush.verticalGradient(
+                0f to Color.Black.copy(alpha = 0.58f),
+                0.15f to Color.Black.copy(alpha = 0.24f),
+                0.85f to Color.Black.copy(alpha = 0.24f),
+                1f to Color.Black.copy(alpha = 0.58f)
+            )
         )
-    )
+    }
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -412,8 +430,7 @@ internal fun AnimatedVisibilityScope.CustomVideoControls(
             .clipToBounds()
     ) {
         if (!showSleepTimerDialog) {
-            // Header com gradiente
-            Box(
+            Column(
                 modifier = Modifier
                     .align(Alignment.TopCenter)
                     .animateEnterExit(
@@ -421,13 +438,12 @@ internal fun AnimatedVisibilityScope.CustomVideoControls(
                         exit = slideOutVertically(tween(300)) { -it }
                     )
                     .fillMaxWidth()
-                    .background(
-                        Brush.verticalGradient(
-                            colors = listOf(
-                                Color.Black.copy(alpha = 0.75f),
-                                Color.Transparent
+                    .then(
+                        if (isCasting) Modifier.background(
+                            Brush.verticalGradient(
+                                colors = listOf(Color.Black.copy(alpha = 0.75f), Color.Transparent)
                             )
-                        )
+                        ) else Modifier
                     )
                     .padding(horizontal = 12.dp, vertical = 10.dp)
             ) {
@@ -546,11 +562,31 @@ internal fun AnimatedVisibilityScope.CustomVideoControls(
                         }
                     }
                 }
+                if (showCastMp4Warning) {
+                    Surface(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 8.dp),
+                        shape = RoundedCornerShape(12.dp),
+                        color = MaterialTheme.colorScheme.tertiaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onTertiaryContainer
+                    ) {
+                        Text(
+                            text = stringResource(R.string.cast_mp4_playback_warning),
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
+                }
             }
 
             // Controles centrais
             if (!hideTransportControls) Row(
-                modifier = Modifier.align(Alignment.Center),
+                modifier = Modifier
+                    .align(Alignment.Center)
+                    .onGloballyPositioned {
+                        transportBottomInRoot = (it.positionInRoot().y + it.size.height).roundToInt()
+                    },
                 horizontalArrangement = Arrangement.spacedBy(28.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -571,25 +607,29 @@ internal fun AnimatedVisibilityScope.CustomVideoControls(
                     )
                 }
 
-                IconButton(
-                    onClick = {
-                        if (isPlaying) {
-                            pauseActivePlayback()
-                        } else {
-                            resumeActivePlayback()
-                        }
-                    },
-                    modifier = Modifier
-                        .background(Color.White, CircleShape)
-                        .border(2.dp, Color.White.copy(alpha = 0.25f), CircleShape)
-                        .size(70.dp)
-                ) {
-                    Icon(
-                        imageVector = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
-                        contentDescription = if (isPlaying) stringResource(R.string.player_pause) else stringResource(R.string.player_play),
-                        tint = Color.Black,
-                        modifier = Modifier.size(36.dp)
-                    )
+                if (showPlaylistLoading) {
+                    Spacer(Modifier.size(70.dp))
+                } else {
+                    IconButton(
+                        onClick = {
+                            if (isPlaying) {
+                                pauseActivePlayback()
+                            } else {
+                                resumeActivePlayback()
+                            }
+                        },
+                        modifier = Modifier
+                            .background(Color.White, CircleShape)
+                            .border(2.dp, Color.White.copy(alpha = 0.25f), CircleShape)
+                            .size(70.dp)
+                    ) {
+                        Icon(
+                            imageVector = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
+                            contentDescription = if (isPlaying) stringResource(R.string.player_pause) else stringResource(R.string.player_play),
+                            tint = Color.Black,
+                            modifier = Modifier.size(36.dp)
+                        )
+                    }
                 }
 
                 IconButton(
@@ -619,13 +659,12 @@ internal fun AnimatedVisibilityScope.CustomVideoControls(
                         exit = slideOutVertically(tween(300)) { it }
                     )
                     .fillMaxWidth()
-                    .background(
-                        Brush.verticalGradient(
-                            colors = listOf(
-                                Color.Transparent,
-                                Color.Black.copy(alpha = 0.85f)
+                    .then(
+                        if (isCasting) Modifier.background(
+                            Brush.verticalGradient(
+                                colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.85f))
                             )
-                        )
+                        ) else Modifier
                     )
                     .padding(horizontal = 12.dp)
             ) {
@@ -676,7 +715,11 @@ internal fun AnimatedVisibilityScope.CustomVideoControls(
                             track = { sliderState ->
                                 SliderDefaults.Track(
                                     sliderState = sliderState,
-                                    modifier = Modifier.height(3.dp),
+                                    modifier = Modifier
+                                        .height(3.dp)
+                                        .onGloballyPositioned {
+                                            timelineCenterInRoot = (it.positionInRoot().y + it.size.height / 2f).roundToInt()
+                                        },
                                     colors = SliderDefaults.colors(
                                         activeTrackColor = Color.White,
                                         inactiveTrackColor = Color.White.copy(alpha = 0.22f)
@@ -955,6 +998,48 @@ internal fun AnimatedVisibilityScope.CustomVideoControls(
                             }
                         }
                     }
+                }
+            }
+        }
+
+        Box(
+            modifier = Modifier
+                .matchParentSize()
+                .onGloballyPositioned { feedbackTopInRoot = it.positionInRoot().y.roundToInt() }
+        ) {
+            AnimatedContent(
+                targetState = controlFeedback.takeUnless { showSleepTimerDialog },
+                modifier = Modifier.matchParentSize().layout { measurable, constraints ->
+                    val width = constraints.maxWidth
+                    val height = constraints.maxHeight
+                    val gapTop = transportBottomInRoot - feedbackTopInRoot
+                    val gapBottom = timelineCenterInRoot - feedbackTopInRoot
+                    val feedback = measurable.measure(constraints.copy(minWidth = 0, minHeight = 0))
+                    layout(width, height) {
+                        if (gapTop > 0 && gapBottom <= height && feedback.height <= gapBottom - gapTop) {
+                            feedback.placeRelative(
+                                (width - feedback.width) / 2,
+                                (gapTop + gapBottom - feedback.height) / 2
+                            )
+                        }
+                    }
+                },
+                transitionSpec = { (fadeIn(tween(160)) togetherWith fadeOut(tween(160))).using(null) },
+                contentAlignment = Alignment.Center,
+                label = "playerControlFeedback"
+            ) { message ->
+                if (message != null) {
+                    Text(
+                        text = stringResource(message),
+                        modifier = Modifier
+                            .padding(horizontal = 16.dp)
+                            .background(Color.Black.copy(alpha = 0.82f), RoundedCornerShape(16.dp))
+                            .padding(horizontal = 14.dp, vertical = 8.dp),
+                        color = Color.White,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Medium,
+                        textAlign = TextAlign.Center
+                    )
                 }
             }
         }

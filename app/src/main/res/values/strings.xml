@@ -90,6 +90,7 @@
     <string name="cast_disconnect_title">Encerrar transmissão?</string>
     <string name="cast_disconnect_message">A reprodução em %s será interrompida.</string>
     <string name="cast_disconnect_confirm">Desconectar</string>
+    <string name="cast_mp4_playback_warning">Este vídeo .mp4 pode apresentar problemas no Cast. Se isso acontecer, tente uma versão .mkv, .webm ou .avi compatível com sua TV.</string>
     <string name="cast_notification_channel_name">Controles de Cast</string>
     <string name="cast_notification_casting_to">Transmitindo para %s</string>
     <string name="cast_notification_idle">Pronto para transmitir</string>
@@ -583,18 +584,12 @@
     <string name="private_folders_guide_title">Como acessar suas pastas privadas</string>
     <string name="private_folders_guide_message">Para mostrar suas pastas privadas, toque 3 vezes rapidamente no ícone do app na barra superior e use sua senha ou biometria, se ativada.\n\nPara ocultá-las novamente, toque 3 vezes no mesmo ícone.</string>
     <string name="private_folders_guide_confirm">Entendi</string>
-    <string name="changelog_playlist_shuffle_title">Aleatório no player</string>
-    <string name="changelog_playlist_shuffle_description">Na parte inferior direita do player, toque no <b>botão de modo de reprodução</b> (<annotation icon="playlist_play">Reprodução normal</annotation> no modo normal) até aparecer <annotation icon="shuffle">Reprodução aleatória</annotation> <annotation emphasis="primary">Aleatório</annotation>. O vídeo atual é mantido e sua escolha fica salva. A ordem sorteada é preservada ao trocar de modo; selecionar Aleatório novamente faz um <b>novo sorteio</b>. Um aviso confirma o modo escolhido.</string>
-    <string name="changelog_hidden_items_title">Ocultar ou excluir</string>
-    <string name="changelog_hidden_items_description">Ao excluir, escolha entre <b>ocultar no NekoVideo</b> ou apagar permanentemente do dispositivo. A confirmação de exclusão de pastas inclui arquivos e subpastas. Para reexibir itens ocultos, acesse <annotation emphasis="primary">Configurações → Visualização → Itens ocultos</annotation>.</string>
-    <string name="changelog_folder_visibility_title">Escolha quais pastas aparecem</string>
-    <string name="changelog_folder_visibility_description">Use <annotation emphasis="primary">Visibilidade de pastas</annotation> para marcar as subpastas que aparecem na grade, <b>inclusive pastas vazias</b>. Nomes longos de pastas <b>rolam horizontalmente</b> para permitir a leitura completa.</string>
-    <string name="changelog_folder_previews_title">Prévias e qualidade das miniaturas</string>
-    <string name="changelog_folder_previews_description">Os cartões de pasta mostram <b>até quatro vídeos</b>, seguindo a ordenação atual. Pastas privadas também têm prévias durante a sessão autenticada, com cadeado nas pastas trancadas. Em <annotation emphasis="primary">Armazenamento e Cache</annotation>, escolha Nítida (padrão), Média ou Baixa; as miniaturas são atualizadas conforme aparecem. Indicadores menores no canto superior direito distinguem pastas normais, fixadas e trancadas.</string>
-    <string name="changelog_library_refresh_title">Biblioteca atualizada mais rápido</string>
-    <string name="changelog_library_refresh_description">Ao abrir o app com o índice salvo, a atualização <b>prioriza a raiz e as primeiras pastas</b>. A atualização manual continua buscando vídeos em todo o armazenamento acessível. Exclusões, movimentações e mudanças de privacidade aparecem assim que a operação termina, mesmo durante uma atualização em segundo plano.</string>
-    <string name="changelog_compact_actions_title">Menu de ações mais compacto</string>
-    <string name="changelog_compact_actions_description">As ações aparecem em <b>quatro colunas</b>, com ícones e rótulos alinhados. <annotation emphasis="primary">Aleatório</annotation> e <annotation emphasis="primary">Nova Pasta</annotation> vêm primeiro, e Mover para pasta segura ganhou um ícone próprio. Nova Pasta só aparece sem seleção; Fixar e Desfixar ficam restritos a seleções compostas somente por pastas.</string>
-    <string name="changelog_private_access_guide_title">Orientação para pastas privadas</string>
-    <string name="changelog_private_access_guide_description">Depois de criar a primeira senha e concluir a oferta de biometria, um diálogo explica como acessar as pastas privadas: <b>três toques rápidos no ícone do app na barra superior</b> e autenticação por senha ou biometria, se ativada. O aviso fixo da tela inicial foi removido.</string>
+    <string name="changelog_mpv_formats_title">Novo player mpv e suporte a WMV</string>
+    <string name="changelog_mpv_formats_description">A reprodução agora usa <b>mpv</b> e inclui suporte a vídeos <annotation emphasis="primary">WMV</annotation>.</string>
+    <string name="changelog_player_display_title">Imagem e controles do player</string>
+    <string name="changelog_player_display_description">Vídeos verticais e horizontais ficam <b>centralizados e com as proporções preservadas</b>. Os controles escurecem a imagem de forma uniforme em <annotation emphasis="primary">25%</annotation>. As barras do Android acompanham os controles, e a barra de progresso e os botões ficam mais próximos da parte inferior.</string>
+    <string name="changelog_cast_mp4_notice_title">Aviso de MP4 no Cast</string>
+    <string name="changelog_cast_mp4_notice_description">O Cast mostra um aviso enquanto um vídeo <annotation emphasis="primary">MP4</annotation> estiver selecionado. Em caso de problemas, tente uma versão <b>MKV, WebM ou AVI</b> compatível com sua TV.</string>
+    <string name="changelog_subtitle_formats_title">Legendas externas</string>
+    <string name="changelog_subtitle_formats_description">O seletor aceita <annotation emphasis="primary">SRT, WebVTT, ASS e SSA</annotation> e usa o tamanho da fonte definido no arquivo quando disponível. Corrigimos o <b>espaçamento do SRT</b> e preservamos os estilos de ASS e SSA.</string>
 </resources>

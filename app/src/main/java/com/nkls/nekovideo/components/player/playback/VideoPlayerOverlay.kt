@@ -34,7 +34,6 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.WindowInsets
@@ -74,6 +73,8 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -137,6 +138,8 @@ private const val BUFFERING_PROGRESS_EPSILON_MS = 200L
 private const val VERTICAL_GESTURE_FULL_RANGE_RATIO = 0.6f
 private const val MAX_VIDEO_ZOOM = 4f
 
+private data class LocalPlaybackItem(val index: Int, val uri: Uri?)
+
 private data class PreferredTrack(
     val label: String?,
     val language: String?,
@@ -199,6 +202,9 @@ fun VideoPlayerOverlay(
     }
     val castManager = remember { DLNACastManager.getInstance(context) }
     var isCasting by remember { mutableStateOf(castManager.isConnected) }
+    var showCastMp4Warning by remember(isCasting) {
+        mutableStateOf(isCasting && castManager.currentVideoIsMp4)
+    }
     // The parent may not recompose when this composable's Cast listener updates
     // isCasting. Derive rotation availability locally so disconnect immediately
     // re-enables the local player's orientation handling.
@@ -236,13 +242,14 @@ fun VideoPlayerOverlay(
     var showBlockingBufferingUi by remember { mutableStateOf(false) }
     var hasRenderedFirstFrame by remember { mutableStateOf(false) }
     var showFirstFrameProgress by remember { mutableStateOf(false) }
+    var waitingForPlaylistFrame by remember { mutableStateOf(false) }
+    var localPlaybackItem by remember { mutableStateOf<LocalPlaybackItem?>(null) }
     var sleepTimerActive by remember { mutableStateOf(false) }
     var sleepTimerEndAtMs by remember { mutableStateOf(0L) }
 
     //Controle de rotação
     var rotationMode by remember { mutableStateOf(SettingsManager.getRotationMode(context)) }
     var rotationFeedbackMode by rememberSaveable { mutableStateOf<RotationMode?>(null) }
-    var lastRotationFeedbackMode by rememberSaveable { mutableStateOf(rotationMode) }
     var rotationFeedbackTarget by rememberSaveable { mutableIntStateOf(Configuration.ORIENTATION_UNDEFINED) }
     var rotationFeedbackVisible by remember { mutableStateOf(false) }
     var playbackFeedbackMode by remember { mutableStateOf<RepeatMode?>(null) }
@@ -804,12 +811,16 @@ fun VideoPlayerOverlay(
         mediaController = controller
         usableVideoSize(controller.videoSize)?.let { lastKnownVideoSize = it }
         currentPlaybackState = controller.playbackState
-        hasLoadedVideo = controller.currentMediaItem != null
+        val currentItem = controller.currentMediaItem
+        hasLoadedVideo = currentItem != null
+        localPlaybackItem = currentItem?.let {
+            LocalPlaybackItem(controller.currentMediaItemIndex, it.localConfiguration?.uri)
+        }
         pendingAutoPlayOnReady = controller.playWhenReady && controller.playbackState != Player.STATE_READY
         repeatMode = PlaybackModeSettings.get(context)
         controller.setPlaybackSpeed(playbackSpeed.value)
 
-        controller.currentMediaItem?.localConfiguration?.uri?.let { uri ->
+        currentItem?.localConfiguration?.uri?.let { uri ->
             val uriStr = uri.toString()
             clearExternalSubtitleSelectionForNewVideo(uriStr)
             if (uriStr.startsWith("locked://")) {
@@ -1099,13 +1110,15 @@ fun VideoPlayerOverlay(
             controlsVisible = true
             showBlockingBufferingUi = false
             hasRenderedFirstFrame = true
+            waitingForPlaylistFrame = false
             while (isCasting) {
                 if (!isSeekingActive) currentPosition = castManager.currentPositionMs
                 duration = castManager.durationMs
                 isPlaying = castManager.isPlaying
                 currentVideoTitle = castManager.currentTitle
                 currentVideoPath = castManager.currentVideoPath
-                hasLoadedVideo = castManager.currentTitle.isNotBlank()
+                showCastMp4Warning = castManager.currentVideoIsMp4
+                hasLoadedVideo = currentVideoPath.isNotBlank()
                 delay(500)
             }
         }
@@ -1340,6 +1353,8 @@ fun VideoPlayerOverlay(
             gatedMediaUri = null
             hasLoadedVideo = false
             hasRenderedFirstFrame = false
+            waitingForPlaylistFrame = false
+            localPlaybackItem = null
             controlsVisible = false
             onDispose { }
         } else {
@@ -1374,7 +1389,8 @@ fun VideoPlayerOverlay(
         if (overlayActuallyVisible && hasLoadedVideo && !hasRenderedFirstFrame && !isCasting) {
             delay(180)
             showFirstFrameProgress = currentPlaybackState == Player.STATE_BUFFERING ||
-                mediaController?.currentTracks?.containsType(C.TRACK_TYPE_VIDEO) == true
+                (currentPlaybackState == Player.STATE_READY &&
+                    mediaController?.currentTracks?.isTypeSelected(C.TRACK_TYPE_VIDEO) == true)
         }
     }
 
@@ -1402,6 +1418,7 @@ fun VideoPlayerOverlay(
                 override fun onRenderedFirstFrame() {
                     hasRenderedFirstFrame = true
                     showBlockingBufferingUi = false
+                    waitingForPlaylistFrame = false
                 }
 
                 override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
@@ -1409,17 +1426,30 @@ fun VideoPlayerOverlay(
 
                     val wasControlsVisible = controlsVisible
                     currentPlaybackState = controller.playbackState
-                    hasLoadedVideo = controller.currentMediaItem != null
+                    hasLoadedVideo = mediaItem != null
+                    val previousItem = localPlaybackItem
+                    val nextItem = mediaItem?.let {
+                        LocalPlaybackItem(controller.currentMediaItemIndex, it.localConfiguration?.uri)
+                    }
+                    localPlaybackItem = nextItem
 
-                    mediaItem?.localConfiguration?.uri?.let { uri ->
+                    // Artwork updates can report a transition for the same playing item.
+                    val switchedPlaylistItem = previousItem != nextItem &&
+                        (reason == Player.MEDIA_ITEM_TRANSITION_REASON_SEEK ||
+                            reason == Player.MEDIA_ITEM_TRANSITION_REASON_AUTO)
+                    if (mediaItem == null) {
+                        waitingForPlaylistFrame = false
+                    } else if (!isCasting && switchedPlaylistItem) {
+                        waitingForPlaylistFrame = true
+                    }
+
+                    if (previousItem?.uri != nextItem?.uri || switchedPlaylistItem) {
+                        hasRenderedFirstFrame = false
+                        showBlockingBufferingUi = false
+                    }
+
+                    nextItem?.uri?.let { uri ->
                         val uriStr = uri.toString()
-                        val isDifferentMedia = uriStr != bufferingRecoveryUri
-
-                        if (isDifferentMedia) {
-                            hasRenderedFirstFrame = false
-                            showBlockingBufferingUi = false
-                        }
-
                         pendingAutoPlayOnReady = controller.playWhenReady
                         if (uriStr.startsWith("locked://")) {
                             currentVideoPath = uriStr.removePrefix("locked://")
@@ -1448,6 +1478,16 @@ fun VideoPlayerOverlay(
 
                     // ✅ REMOVIDO: A atualização de window agora é centralizada no MediaPlaybackService
                     // Isso evita duplicação de chamadas e dessincronização
+                }
+
+                override fun onEvents(player: Player, events: Player.Events) {
+                    val state = player.playbackState
+                    if (state == Player.STATE_IDLE || state == Player.STATE_ENDED ||
+                        (state == Player.STATE_READY && !player.currentTracks.isTypeSelected(C.TRACK_TYPE_VIDEO))
+                    ) {
+                        waitingForPlaylistFrame = false
+                        showFirstFrameProgress = false
+                    }
                 }
 
                 override fun onPlaybackStateChanged(playbackState: Int) {
@@ -1524,10 +1564,30 @@ fun VideoPlayerOverlay(
         }
     }
 
+    val showPlaylistLoading = !isCasting && waitingForPlaylistFrame
+    val showInitialFrameLoading = !isCasting && hasLoadedVideo && !isSeekingActive && !hasRenderedFirstFrame &&
+        (showFirstFrameProgress || (showBlockingBufferingUi && !isPlaying))
     val showPlayerControls = isVisible && !isInPiPMode && hasLoadedVideo &&
         (controlsVisible || isSeekingActive || isCasting) &&
-        (!showBlockingBufferingUi || isSeekingActive || isCasting)
+        (!showBlockingBufferingUi || isSeekingActive || isCasting || showPlaylistLoading)
     val showSystemBars by rememberUpdatedState(showPlayerControls)
+    val controlFeedback = when {
+        playbackFeedbackVisible -> when (playbackFeedbackMode) {
+            RepeatMode.NONE -> R.string.player_repeat_normal
+            RepeatMode.SHUFFLE -> R.string.player_shuffle
+            RepeatMode.REPEAT_ALL -> R.string.player_repeat_all
+            RepeatMode.REPEAT_ONE -> R.string.player_repeat_one
+            null -> null
+        }
+        rotationFeedbackVisible -> when (rotationFeedbackMode) {
+            RotationMode.VIDEO -> R.string.player_rotation_feedback_video
+            RotationMode.SENSOR -> R.string.player_rotation_feedback_sensor
+            RotationMode.PORTRAIT -> R.string.player_rotation_feedback_portrait
+            RotationMode.LANDSCAPE -> R.string.player_rotation_feedback_landscape
+            null -> null
+        }
+        else -> null
+    }
 
     DisposableEffect(activity, isVisible) {
         if (activity == null || !isVisible) return@DisposableEffect onDispose {}
@@ -1997,27 +2057,29 @@ fun VideoPlayerOverlay(
                     }
                 }
 
-                // Indicadores visuais de gestos
-                GestureIndicators(
-                    seekInfo = seekIndicator,
-                    seekAlignment = seekSide,
-                    volumeInfo = volumeIndicator,
-                    brightnessInfo = brightnessIndicator
-                )
-
-                if (hasLoadedVideo && !isSeekingActive && !hasRenderedFirstFrame && !isCasting &&
-                    (showFirstFrameProgress || (showBlockingBufferingUi && !isPlaying))
-                ) {
+                if (showPlaylistLoading || showInitialFrameLoading) {
+                    val loadingDescription = stringResource(R.string.loading)
                     Box(
-                        modifier = Modifier.fillMaxSize(),
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(if (showPlaylistLoading) Color.Black else Color.Transparent),
                         contentAlignment = Alignment.Center
                     ) {
                         CircularProgressIndicator(
                             color = Color.White,
                             strokeWidth = 3.dp,
-                            modifier = Modifier.size(42.dp)
+                            modifier = Modifier.size(42.dp).semantics { contentDescription = loadingDescription }
                         )
                     }
+                }
+
+                if (!showPlaylistLoading) {
+                    GestureIndicators(
+                        seekInfo = seekIndicator,
+                        seekAlignment = seekSide,
+                        volumeInfo = volumeIndicator,
+                        brightnessInfo = brightnessIndicator
+                    )
                 }
 
                 // Interface customizada com ícones de volume e brilho
@@ -2033,6 +2095,8 @@ fun VideoPlayerOverlay(
                         duration = duration,
                         isPlaying = isPlaying,
                         hideTransportControls = isCasting && seekIndicator != null,
+                        showPlaylistLoading = showPlaylistLoading,
+                        controlFeedback = controlFeedback,
                         videoTitle = currentVideoTitle,
                         videoPath = currentVideoPath,
                         allowTimelinePreview = allowTimelinePreview,
@@ -2115,6 +2179,7 @@ fun VideoPlayerOverlay(
                             resumePlaybackAfterOverlayDialog()
                         },
                         isCasting = isCasting,
+                        showCastMp4Warning = showCastMp4Warning,
                         onDisconnectClick = { showCastDisconnectDialog = true },
                         currentVideoTagCount = currentVideoTagCount,
                         onCastClick = { shouldResumeAfterDrawer ->
@@ -2159,7 +2224,6 @@ fun VideoPlayerOverlay(
                             }
                             rotationMode = newMode
                             SettingsManager.setRotationMode(context, newMode)
-                            lastRotationFeedbackMode = newMode
                             rotationFeedbackMode = newMode
                             val controller = mediaController
                             if (controller != null) {
@@ -2206,45 +2270,6 @@ fun VideoPlayerOverlay(
                         },
                         onSleepTimerConfirmed = {}
                     )
-                }
-
-                AnimatedVisibility(
-                    visible = (rotationFeedbackVisible || playbackFeedbackVisible) && !isInPiPMode,
-                    modifier = Modifier
-                        .align(Alignment.Center)
-                        .offset(y = 64.dp)
-                        .padding(horizontal = 16.dp),
-                    enter = fadeIn(animationSpec = tween(160)),
-                    exit = fadeOut(animationSpec = tween(160))
-                ) {
-                    val message = if (playbackFeedbackMode != null && (playbackFeedbackVisible || !rotationFeedbackVisible)) {
-                        when (playbackFeedbackMode) {
-                            RepeatMode.NONE -> R.string.player_repeat_normal
-                            RepeatMode.SHUFFLE -> R.string.player_shuffle
-                            RepeatMode.REPEAT_ALL -> R.string.player_repeat_all
-                            RepeatMode.REPEAT_ONE -> R.string.player_repeat_one
-                            null -> R.string.player_repeat_normal
-                        }
-                    } else when (lastRotationFeedbackMode) {
-                        RotationMode.VIDEO -> R.string.player_rotation_feedback_video
-                        RotationMode.SENSOR -> R.string.player_rotation_feedback_sensor
-                        RotationMode.PORTRAIT -> R.string.player_rotation_feedback_portrait
-                        RotationMode.LANDSCAPE -> R.string.player_rotation_feedback_landscape
-                    }
-                    Box(
-                        modifier = Modifier
-                            .background(Color.Black.copy(alpha = 0.82f), RoundedCornerShape(16.dp))
-                            .padding(horizontal = 14.dp, vertical = 8.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = stringResource(message),
-                            color = Color.White,
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.Medium,
-                            textAlign = androidx.compose.ui.text.style.TextAlign.Center
-                        )
-                    }
                 }
 
                 AnimatedVisibility(

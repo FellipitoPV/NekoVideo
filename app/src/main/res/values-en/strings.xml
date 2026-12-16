@@ -91,6 +91,7 @@
     <string name="cast_disconnect_title">Stop casting?</string>
     <string name="cast_disconnect_message">Playback on %s will be stopped.</string>
     <string name="cast_disconnect_confirm">Disconnect</string>
+    <string name="cast_mp4_playback_warning">This .mp4 video may have playback issues when casting. If that happens, try a .mkv, .webm, or .avi version compatible with your TV.</string>
     <string name="cast_notification_channel_name">Cast Controls</string>
     <string name="cast_notification_casting_to">Casting to %s</string>
     <string name="cast_notification_idle">Ready to cast</string>
@@ -583,18 +584,12 @@
     <string name="private_folders_guide_title">How to access your private folders</string>
     <string name="private_folders_guide_message">To show your private folders, quickly tap the app icon in the top bar 3 times and use your password or biometrics, if enabled.\n\nTo hide them again, tap the same icon 3 times.</string>
     <string name="private_folders_guide_confirm">Got it</string>
-    <string name="changelog_playlist_shuffle_title">Shuffle in the player</string>
-    <string name="changelog_playlist_shuffle_description">At the bottom right of the player, tap the <b>playback mode button</b> (<annotation icon="playlist_play">Normal playback</annotation> in normal mode) until <annotation icon="shuffle">Shuffle playlist</annotation> <annotation emphasis="primary">Shuffle</annotation> appears. The current video is kept and your choice is saved. The shuffled order is preserved when switching modes; selecting Shuffle again creates a <b>new order</b>. A brief message confirms the selected mode.</string>
-    <string name="changelog_hidden_items_title">Hide or delete</string>
-    <string name="changelog_hidden_items_description">When deleting, choose between <b>hiding in NekoVideo</b> and permanently deleting from your device. Folder deletion confirmation includes files and subfolders. Restore hidden items in <annotation emphasis="primary">Settings → Display → Hidden items</annotation>.</string>
-    <string name="changelog_folder_visibility_title">Choose which folders appear</string>
-    <string name="changelog_folder_visibility_description">Use <annotation emphasis="primary">Folder visibility</annotation> to choose the subfolders shown in the grid, <b>including empty folders</b>. Long folder names <b>scroll horizontally</b> so you can read them in full.</string>
-    <string name="changelog_folder_previews_title">Folder previews and thumbnail quality</string>
-    <string name="changelog_folder_previews_description">Folder cards preview <b>up to four videos</b> in the current sort order. Private folders also show previews during an authenticated session, with a lock on locked folders. In <annotation emphasis="primary">Storage and Cache</annotation>, choose Sharp (default), Medium or Low; thumbnails update as they appear. Smaller indicators at the top right distinguish normal, pinned and locked folders.</string>
-    <string name="changelog_library_refresh_title">Faster library updates</string>
-    <string name="changelog_library_refresh_description">When opening the app with a saved index, updates <b>prioritize the root and the first folders</b>. Manual refresh still searches all accessible storage. Deletions, moves and privacy changes appear as soon as the operation finishes, even during a background update.</string>
-    <string name="changelog_compact_actions_title">A more compact action menu</string>
-    <string name="changelog_compact_actions_description">Actions now appear in <b>four columns</b> with aligned icons and labels. <annotation emphasis="primary">Shuffle</annotation> and <annotation emphasis="primary">New Folder</annotation> come first, and Move to secure folder has its own icon. New Folder appears only without a selection; Pin and Unpin are limited to selections containing only folders.</string>
-    <string name="changelog_private_access_guide_title">Private folder guidance</string>
-    <string name="changelog_private_access_guide_description">After creating your first password and finishing the biometric offer, a dialog explains access: <b>quickly tap the app icon in the top bar three times</b> and authenticate with your password or biometrics, if enabled. The fixed home screen hint has been removed.</string>
+    <string name="changelog_mpv_formats_title">New mpv player with WMV support</string>
+    <string name="changelog_mpv_formats_description">Playback now uses <b>mpv</b> and supports <annotation emphasis="primary">WMV</annotation> videos.</string>
+    <string name="changelog_player_display_title">Video layout and player controls</string>
+    <string name="changelog_player_display_description">Portrait and landscape videos stay <b>centered at their original proportions</b>. The controls dim the video evenly by <annotation emphasis="primary">25%</annotation>. The Android system bars appear with the controls, and the progress bar and buttons sit closer to the bottom.</string>
+    <string name="changelog_cast_mp4_notice_title">MP4 warning when casting</string>
+    <string name="changelog_cast_mp4_notice_description">The Cast player shows a warning while an <annotation emphasis="primary">MP4</annotation> video is selected. If you have playback issues, try an <b>MKV, WebM, or AVI</b> version your TV supports.</string>
+    <string name="changelog_subtitle_formats_title">External subtitles</string>
+    <string name="changelog_subtitle_formats_description">The picker accepts <annotation emphasis="primary">SRT, WebVTT, ASS, and SSA</annotation> and uses the font size set in the file when available. We fixed <b>SRT spacing</b> and preserved ASS and SSA styles.</string>
 </resources>

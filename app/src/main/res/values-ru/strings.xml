@@ -89,6 +89,7 @@
     <string name="cast_disconnect_title">Остановить трансляцию?</string>
     <string name="cast_disconnect_message">Воспроизведение на %s будет остановлено.</string>
     <string name="cast_disconnect_confirm">Отключить</string>
+    <string name="cast_mp4_playback_warning">При трансляции этого видео в формате .mp4 могут возникнуть проблемы с воспроизведением. В этом случае попробуйте версию в формате .mkv, .webm или .avi, которую поддерживает ваш телевизор.</string>
     <string name="cast_notification_channel_name">Управление трансляцией</string>
     <string name="cast_notification_casting_to">Трансляция на %s</string>
     <string name="cast_notification_idle">Готово к трансляции</string>
@@ -589,20 +590,14 @@
     <string name="organize_folders_description">Отметьте папки, которые хотите видеть здесь.</string>
     <string name="organize_folders_empty">Нет доступных вложенных папок.</string>
     <string name="organize_folders_apply">Применить</string>
-    <string name="changelog_playlist_shuffle_title">Случайный порядок в плеере</string>
-    <string name="changelog_playlist_shuffle_description">В правой нижней части плеера нажимайте <b>кнопку режима воспроизведения</b> (<annotation icon="playlist_play">Обычное воспроизведение</annotation> в обычном режиме), пока не появится <annotation icon="shuffle">Случайное воспроизведение</annotation> <annotation emphasis="primary">Случайный порядок</annotation>. Текущее видео сохраняется, выбор запоминается. При смене режима случайный порядок не меняется; повторный выбор создаёт <b>новую последовательность</b>. Короткое сообщение подтверждает выбранный режим.</string>
-    <string name="changelog_hidden_items_title">Скрыть или удалить</string>
-    <string name="changelog_hidden_items_description">При удалении можно выбрать <b>скрытие в NekoVideo</b> или безвозвратное удаление с устройства. Подтверждение удаления папки включает файлы и подпапки. Вернуть скрытые элементы можно в <annotation emphasis="primary">Настройки → Отображение → Скрытые элементы</annotation>.</string>
-    <string name="changelog_folder_visibility_title">Выбор видимых папок</string>
-    <string name="changelog_folder_visibility_description">В разделе <annotation emphasis="primary">Видимость папок</annotation> выберите подпапки для отображения в сетке, <b>включая пустые</b>. Длинные названия папок <b>прокручиваются по горизонтали</b>, чтобы их можно было прочитать полностью.</string>
-    <string name="changelog_folder_previews_title">Предпросмотр папок и качество миниатюр</string>
-    <string name="changelog_folder_previews_description">Карточки папок показывают <b>до четырёх видео</b> в текущем порядке сортировки. Приватные папки также показывают превью во время авторизованного сеанса, а заблокированные отмечены замком. В разделе <annotation emphasis="primary">Хранилище и кэш</annotation> выберите высокое качество (по умолчанию), среднее или низкое; миниатюры обновляются при появлении на экране. Небольшие значки справа вверху различают обычные, закреплённые и заблокированные папки.</string>
-    <string name="changelog_library_refresh_title">Быстрое обновление библиотеки</string>
-    <string name="changelog_library_refresh_description">При запуске с сохранённым индексом обновление <b>начинается с корня и первых папок</b>. Ручное обновление по-прежнему проверяет всё доступное хранилище. Удаления, перемещения и изменения приватности отображаются сразу после завершения операции, даже во время фонового обновления.</string>
-    <string name="changelog_compact_actions_title">Компактное меню действий</string>
-    <string name="changelog_compact_actions_description">Действия расположены в <b>четыре столбца</b> с выровненными значками и подписями. <annotation emphasis="primary">Случайный порядок</annotation> и <annotation emphasis="primary">Новая папка</annotation> идут первыми, а перемещение в защищённую папку получило отдельный значок. Новая папка доступна только без выделения. Закрепление и открепление предлагаются только при выборе одних папок.</string>
-    <string name="changelog_private_access_guide_title">Подсказка о приватных папках</string>
-    <string name="changelog_private_access_guide_description">После создания первого пароля и предложения биометрии диалог объясняет доступ: <b>быстро нажмите три раза на значок приложения в верхней панели</b> и используйте пароль или включённую биометрию. Постоянная подсказка на главном экране удалена.</string>
+    <string name="changelog_mpv_formats_title">Новый плеер mpv с поддержкой WMV</string>
+    <string name="changelog_mpv_formats_description">Для воспроизведения теперь используется <b>mpv</b>. Плеер поддерживает видео в формате <annotation emphasis="primary">WMV</annotation>.</string>
+    <string name="changelog_player_display_title">Видео и управление плеером</string>
+    <string name="changelog_player_display_description">Вертикальные и горизонтальные видео <b>центрируются с сохранением пропорций</b>. Когда видны элементы управления, изображение равномерно затемняется на <annotation emphasis="primary">25%</annotation>. Системные панели Android появляются вместе с элементами управления, а шкала воспроизведения и кнопки расположены ближе к нижнему краю.</string>
+    <string name="changelog_cast_mp4_notice_title">Предупреждение о MP4 при трансляции</string>
+    <string name="changelog_cast_mp4_notice_description">При выборе видео в формате <annotation emphasis="primary">MP4</annotation> для трансляции плеер показывает предупреждение. При проблемах с воспроизведением попробуйте версию <b>MKV, WebM или AVI</b>, которую поддерживает ваш телевизор.</string>
+    <string name="changelog_subtitle_formats_title">Внешние субтитры</string>
+    <string name="changelog_subtitle_formats_description">При выборе субтитров доступны форматы <annotation emphasis="primary">SRT, WebVTT, ASS и SSA</annotation>. Плеер применяет размер шрифта из файла, если он задан. Исправлены <b>интервалы в SRT</b>, стили ASS и SSA сохраняются.</string>
     <string name="private_folders_guide_title">Доступ к приватным папкам</string>
     <string name="private_folders_guide_message">Чтобы показать приватные папки, быстро нажмите 3 раза на значок приложения в верхней панели и используйте пароль или биометрию, если она включена.\n\nЧтобы скрыть их снова, нажмите 3 раза на тот же значок.</string>
     <string name="private_folders_guide_confirm">Понятно</string>

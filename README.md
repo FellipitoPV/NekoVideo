@@ -51,7 +51,8 @@ The app focuses on local playback, folder-based organization, private folders, t
 ### Playback
 
 - Uses [libmpv for Android](https://github.com/jarnedemeulemeester/libmpv-android) for playback and Media3 for the playback controls and media session
-- Folder playback with playlist navigation
+- Folder playback with playlist navigation and a loading indicator until the selected video's first frame appears
+- The video dims evenly while player controls are visible, and the Android status and navigation bars appear alongside them
 - Shuffle playback for the current folder tree, respecting private-folder visibility and confirming before replacing an active playlist; preparation shows its current stage and percentage
 - Double-tap seek with configurable skip duration
 - Gesture-based seeking in the player, including stacked double-tap skips
@@ -92,6 +93,7 @@ The app focuses on local playback, folder-based organization, private folders, t
 - Streams local files through an embedded HTTP server
 - Supports playlist casting, next/previous navigation, and playback state polling
 - Controls Cast playback from the player overlay, with timeline seeking and thumbnail previews
+- Shows an MP4 compatibility notice while casting, with other formats to try if playback has issues
 - Transfers the active video, playlist, and position when connecting; playback remains paused locally after disconnect
 - Continue Watching resumes at the saved position when starting a video on a connected renderer
 - Detects unavailable receivers and returns to paused local playback at the last known position
@@ -103,7 +105,7 @@ The app focuses on local playback, folder-based organization, private folders, t
 - Assign tags to one or many videos
 - Use No tags in the sort menu to see untagged videos and counts of matching videos and subfolders. The shortcut on a video lets you add tags directly from the folder
 - Preview a single selected video directly from the tags dialog with play/pause, timeline seeking, and a remembered mute setting, without interrupting other audio
-- Adapts the preview to horizontal and vertical videos, keeps it open at the end, and places its name and close control near the tags
+- In portrait mode, the preview adapts to both video orientations, stays open at the end, and places its name and close control near the tags
 - Keep separate tag scopes for normal content and private content
 - Shuffle videos using tag include/exclude filters
 - Preserves tag references when files or folders are renamed or moved
@@ -200,7 +202,7 @@ Project info:
 
 - `minSdk = 30`
 - `targetSdk = 36`
-- Current app version in the project: `1.13.0` (`versionCode = 49`)
+- Current app version in the project: `1.14.0` (`versionCode = 50`)
 
 ## License
 

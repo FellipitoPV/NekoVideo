@@ -1,0 +1,5 @@
+播放器现已使用 mpv，并支持 WMV。
+
+新增 DLNA 投屏 MP4 提示。显示控件时，画面会均匀变暗。
+
+支持 SRT、WebVTT、ASS 和 SSA 外部字幕。

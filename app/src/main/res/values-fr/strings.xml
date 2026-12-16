@@ -89,6 +89,7 @@
     <string name="cast_disconnect_title">Arrêter la diffusion ?</string>
     <string name="cast_disconnect_message">La lecture sur %s sera interrompue.</string>
     <string name="cast_disconnect_confirm">Déconnecter</string>
+    <string name="cast_mp4_playback_warning">Cette vidéo .mp4 peut présenter des problèmes de lecture lors de la diffusion. Si cela se produit, essayez une version .mkv, .webm ou .avi compatible avec votre téléviseur.</string>
     <string name="cast_notification_channel_name">Contrôles de diffusion</string>
     <string name="cast_notification_casting_to">Diffusion vers %s</string>
     <string name="cast_notification_idle">Prêt à diffuser</string>
@@ -579,20 +580,14 @@
     <string name="organize_folders_description">Cochez les dossiers que vous souhaitez afficher ici.</string>
     <string name="organize_folders_empty">Aucun sous-dossier disponible.</string>
     <string name="organize_folders_apply">Appliquer</string>
-    <string name="changelog_playlist_shuffle_title">Lecture aléatoire dans le lecteur</string>
-    <string name="changelog_playlist_shuffle_description">En bas à droite du lecteur, touchez le <b>bouton du mode de lecture</b> (<annotation icon="playlist_play">Lecture normale</annotation> en mode normal) jusqu’à voir <annotation icon="shuffle">Lecture aléatoire</annotation> <annotation emphasis="primary">Aléatoire</annotation>. La vidéo actuelle est conservée et votre choix est mémorisé. L’ordre mélangé reste inchangé lors du changement de mode ; sélectionner à nouveau Aléatoire crée un <b>nouvel ordre</b>. Un message confirme le mode choisi.</string>
-    <string name="changelog_hidden_items_title">Masquer ou supprimer</string>
-    <string name="changelog_hidden_items_description">Lors de la suppression, choisissez entre <b>masquer dans NekoVideo</b> et supprimer définitivement de l’appareil. La confirmation pour un dossier inclut les fichiers et sous-dossiers. Retrouvez les éléments masqués dans <annotation emphasis="primary">Paramètres → Affichage → Éléments masqués</annotation>.</string>
-    <string name="changelog_folder_visibility_title">Choisir les dossiers visibles</string>
-    <string name="changelog_folder_visibility_description">Utilisez <annotation emphasis="primary">Visibilité des dossiers</annotation> pour choisir les sous-dossiers affichés dans la grille, <b>y compris les dossiers vides</b>. Les noms de dossier longs <b>défilent horizontalement</b> pour rester entièrement lisibles.</string>
-    <string name="changelog_folder_previews_title">Aperçus et qualité des miniatures</string>
-    <string name="changelog_folder_previews_description">Les cartes de dossier affichent <b>jusqu’à quatre vidéos</b> selon le tri actuel. Les dossiers privés ont aussi des aperçus pendant la session authentifiée, avec un cadenas pour les dossiers verrouillés. Dans <annotation emphasis="primary">Stockage et cache</annotation>, choisissez Nette (par défaut), Moyenne ou Basse ; les miniatures sont actualisées à leur affichage. De petits indicateurs en haut à droite distinguent les dossiers normaux, épinglés et verrouillés.</string>
-    <string name="changelog_library_refresh_title">Mise à jour plus rapide de la bibliothèque</string>
-    <string name="changelog_library_refresh_description">Au démarrage avec un index enregistré, la mise à jour <b>privilégie la racine et les premiers dossiers</b>. L’actualisation manuelle parcourt toujours tout le stockage accessible. Suppressions, déplacements et changements de confidentialité apparaissent dès la fin de l’opération, même pendant une mise à jour en arrière-plan.</string>
-    <string name="changelog_compact_actions_title">Menu d’actions plus compact</string>
-    <string name="changelog_compact_actions_description">Les actions sont disposées en <b>quatre colonnes</b>, avec icônes et libellés alignés. <annotation emphasis="primary">Aléatoire</annotation> et <annotation emphasis="primary">Nouveau dossier</annotation> viennent en premier. Déplacer vers un dossier sécurisé possède sa propre icône. Nouveau dossier apparaît uniquement sans sélection. Épingler et Désépingler sont proposés seulement si la sélection contient uniquement des dossiers.</string>
-    <string name="changelog_private_access_guide_title">Aide pour les dossiers privés</string>
-    <string name="changelog_private_access_guide_description">Après la création du premier mot de passe et la proposition de biométrie, un dialogue explique l’accès : <b>touchez rapidement trois fois l’icône de l’app dans la barre supérieure</b>, puis utilisez le mot de passe ou la biométrie activée. Le message fixe de l’accueil a été retiré.</string>
+    <string name="changelog_mpv_formats_title">Nouveau lecteur mpv compatible avec le WMV</string>
+    <string name="changelog_mpv_formats_description">La lecture utilise désormais <b>mpv</b> et prend en charge les vidéos <annotation emphasis="primary">WMV</annotation>.</string>
+    <string name="changelog_player_display_title">Affichage et commandes du lecteur</string>
+    <string name="changelog_player_display_description">Les vidéos verticales et horizontales restent <b>centrées et conservent leurs proportions</b>. Les commandes assombrissent l’image uniformément de <annotation emphasis="primary">25 %</annotation>. Les barres système d’Android apparaissent avec les commandes, et la barre de progression et les boutons sont plus près du bas de l’écran.</string>
+    <string name="changelog_cast_mp4_notice_title">Avertissement MP4 pendant la diffusion</string>
+    <string name="changelog_cast_mp4_notice_description">Le lecteur affiche un avertissement lorsqu’une vidéo <annotation emphasis="primary">MP4</annotation> est sélectionnée pour la diffusion. En cas de problème de lecture, essayez une version <b>MKV, WebM ou AVI</b> compatible avec votre téléviseur.</string>
+    <string name="changelog_subtitle_formats_title">Sous-titres externes</string>
+    <string name="changelog_subtitle_formats_description">Le sélecteur accepte les formats <annotation emphasis="primary">SRT, WebVTT, ASS et SSA</annotation> et applique la taille de police définie dans le fichier si elle est disponible. L’<b>espacement des sous-titres SRT</b> a été corrigé et les styles ASS et SSA sont conservés.</string>
     <string name="private_folders_guide_title">Accéder à vos dossiers privés</string>
     <string name="private_folders_guide_message">Pour afficher vos dossiers privés, touchez rapidement 3 fois l’icône de l’app dans la barre supérieure et utilisez votre mot de passe ou la biométrie, si elle est activée.\n\nPour les masquer à nouveau, touchez 3 fois la même icône.</string>
     <string name="private_folders_guide_confirm">Compris</string>

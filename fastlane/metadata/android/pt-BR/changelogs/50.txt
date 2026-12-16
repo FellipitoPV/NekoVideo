@@ -1,0 +1,5 @@
+O player agora usa mpv e reproduz WMV.
+
+Novo aviso ao transmitir MP4 por DLNA. Os controles escurecem a imagem de maneira uniforme.
+
+Legendas externas em SRT, WebVTT, ASS e SSA.

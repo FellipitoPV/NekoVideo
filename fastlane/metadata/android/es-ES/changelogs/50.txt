@@ -1,0 +1,5 @@
+El reproductor ahora usa mpv y admite WMV.
+
+Nuevo aviso al transmitir MP4 por DLNA. Los controles oscurecen la imagen de forma uniforme.
+
+Subtítulos externos en SRT, WebVTT, ASS y SSA.

@@ -89,6 +89,7 @@
     <string name="cast_disconnect_title">कास्ट बंद करें?</string>
     <string name="cast_disconnect_message">%s पर प्लेबैक रुक जाएगा।</string>
     <string name="cast_disconnect_confirm">डिस्कनेक्ट करें</string>
+    <string name="cast_mp4_playback_warning">कास्ट करते समय इस .mp4 वीडियो को चलाने में समस्या आ सकती है। ऐसा होने पर, अपने टीवी के साथ संगत .mkv, .webm या .avi संस्करण आज़माएँ।</string>
     <string name="cast_notification_channel_name">कास्ट नियंत्रण</string>
     <string name="cast_notification_casting_to">%s पर कास्ट हो रहा है</string>
     <string name="cast_notification_idle">कास्ट के लिए तैयार</string>
@@ -579,20 +580,14 @@
     <string name="organize_folders_description">जिन फ़ोल्डर को यहाँ देखना चाहते हैं, उन्हें चुनें।</string>
     <string name="organize_folders_empty">कोई सबफ़ोल्डर उपलब्ध नहीं है।</string>
     <string name="organize_folders_apply">लागू करें</string>
-    <string name="changelog_playlist_shuffle_title">प्लेयर में शफ़ल</string>
-    <string name="changelog_playlist_shuffle_description">प्लेयर के नीचे दाईं ओर <b>प्लेबैक मोड बटन</b> (सामान्य मोड में <annotation icon="playlist_play">सामान्य प्लेबैक</annotation>) पर तब तक टैप करें जब तक <annotation icon="shuffle">रैंडम प्लेबैक</annotation> <annotation emphasis="primary">शफ़ल</annotation> न दिखे। मौजूदा वीडियो बना रहता है और आपका चयन सहेजा जाता है। मोड बदलने पर शफ़ल क्रम बना रहता है; दोबारा शफ़ल चुनने पर <b>नया क्रम</b> बनता है। एक छोटा संदेश चुने हुए मोड की पुष्टि करता है।</string>
-    <string name="changelog_hidden_items_title">छिपाएँ या हटाएँ</string>
-    <string name="changelog_hidden_items_description">हटाते समय <b>NekoVideo में छिपाने</b> या डिवाइस से हमेशा के लिए हटाने का विकल्प चुनें। फ़ोल्डर हटाने की पुष्टि में फ़ाइलें और सबफ़ोल्डर शामिल हैं। छिपे आइटम वापस दिखाने के लिए <annotation emphasis="primary">सेटिंग्स → डिस्प्ले → छिपे आइटम</annotation> खोलें।</string>
-    <string name="changelog_folder_visibility_title">दिखने वाले फ़ोल्डर चुनें</string>
-    <string name="changelog_folder_visibility_description"><annotation emphasis="primary">फ़ोल्डर दृश्यता</annotation> से चुनें कि ग्रिड में कौन से सबफ़ोल्डर दिखें, <b>खाली फ़ोल्डर भी</b>। लंबे फ़ोल्डर नाम <b>क्षैतिज रूप से स्क्रॉल होते हैं</b>, ताकि उन्हें पूरा पढ़ा जा सके।</string>
-    <string name="changelog_folder_previews_title">फ़ोल्डर प्रीव्यू और थंबनेल गुणवत्ता</string>
-    <string name="changelog_folder_previews_description">फ़ोल्डर कार्ड मौजूदा क्रम के अनुसार <b>चार वीडियो तक</b> दिखाते हैं। प्रमाणित सत्र में निजी फ़ोल्डर भी प्रीव्यू दिखाते हैं और लॉक किए फ़ोल्डर पर ताला दिखता है। <annotation emphasis="primary">स्टोरेज और कैश</annotation> में स्पष्ट (डिफ़ॉल्ट), मध्यम या कम चुनें; थंबनेल स्क्रीन पर दिखने के साथ अपडेट होते हैं। ऊपर दाईं ओर छोटे संकेतक सामान्य, पिन किए और लॉक किए फ़ोल्डरों की पहचान बताते हैं।</string>
-    <string name="changelog_library_refresh_title">लाइब्रेरी अपडेट अब तेज़</string>
-    <string name="changelog_library_refresh_description">सहेजे हुए इंडेक्स के साथ ऐप खोलने पर अपडेट <b>रूट और शुरुआती फ़ोल्डरों को प्राथमिकता देता है</b>। मैनुअल रिफ़्रेश अब भी पूरे सुलभ स्टोरेज में खोजता है। हटाने, स्थान बदलने और गोपनीयता में बदलाव का परिणाम काम पूरा होते ही दिखता है, बैकग्राउंड अपडेट के दौरान भी।</string>
-    <string name="changelog_compact_actions_title">अधिक कॉम्पैक्ट एक्शन मेनू</string>
-    <string name="changelog_compact_actions_description">एक्शन अब <b>चार कॉलम</b> में व्यवस्थित आइकन और लेबल के साथ दिखते हैं। <annotation emphasis="primary">शफ़ल</annotation> और <annotation emphasis="primary">नया फ़ोल्डर</annotation> पहले हैं। सुरक्षित फ़ोल्डर में ले जाने का अपना आइकन है। नया फ़ोल्डर केवल बिना चयन के दिखता है। पिन और अनपिन तभी दिखते हैं जब सभी चुने आइटम फ़ोल्डर हों।</string>
-    <string name="changelog_private_access_guide_title">निजी फ़ोल्डरों के लिए मार्गदर्शन</string>
-    <string name="changelog_private_access_guide_description">पहला पासवर्ड बनाने और बायोमेट्रिक प्रस्ताव पूरा करने के बाद एक डायलॉग तरीका बताता है: <b>ऊपरी बार में ऐप आइकन पर तेज़ी से तीन बार टैप करें</b>, फिर पासवर्ड या चालू बायोमेट्रिक्स से प्रमाणित करें। होम स्क्रीन का स्थायी संदेश हटा दिया गया है।</string>
+    <string name="changelog_mpv_formats_title">नया mpv प्लेयर और WMV सपोर्ट</string>
+    <string name="changelog_mpv_formats_description">अब वीडियो चलाने के लिए <b>mpv</b> इस्तेमाल होता है और प्लेयर <annotation emphasis="primary">WMV</annotation> वीडियो भी चला सकता है।</string>
+    <string name="changelog_player_display_title">वीडियो का आकार और प्लेयर कंट्रोल</string>
+    <string name="changelog_player_display_description">खड़े और आड़े वीडियो <b>अपने मूल अनुपात में स्क्रीन के बीच में</b> दिखते हैं। कंट्रोल वीडियो को समान रूप से <annotation emphasis="primary">25%</annotation> गहरा करते हैं। Android की सिस्टम बार कंट्रोल के साथ दिखाई देती हैं और प्रोग्रेस बार व बटन स्क्रीन के निचले किनारे के करीब हैं।</string>
+    <string name="changelog_cast_mp4_notice_title">कास्ट करते समय MP4 की सूचना</string>
+    <string name="changelog_cast_mp4_notice_description">कास्ट के लिए <annotation emphasis="primary">MP4</annotation> वीडियो चुने जाने पर एक सूचना दिखती है। वीडियो चलाने में दिक्कत हो तो अपने टीवी के साथ संगत <b>MKV, WebM या AVI</b> संस्करण आज़माएँ।</string>
+    <string name="changelog_subtitle_formats_title">बाहरी सबटाइटल</string>
+    <string name="changelog_subtitle_formats_description">फ़ाइल पिकर <annotation emphasis="primary">SRT, WebVTT, ASS और SSA</annotation> फ़ॉर्मैट स्वीकार करता है। फ़ाइल में फ़ॉन्ट का आकार दिया गया हो तो उसी का इस्तेमाल होता है। <b>SRT में स्पेसिंग</b> ठीक की गई है और ASS व SSA की शैलियाँ बनी रहती हैं।</string>
     <string name="private_folders_guide_title">अपने निजी फ़ोल्डर कैसे खोलें</string>
     <string name="private_folders_guide_message">निजी फ़ोल्डर दिखाने के लिए ऊपरी बार में ऐप आइकन पर तेज़ी से 3 बार टैप करें और पासवर्ड या चालू बायोमेट्रिक्स का उपयोग करें।\n\nउन्हें फिर से छिपाने के लिए उसी आइकन पर 3 बार टैप करें।</string>
     <string name="private_folders_guide_confirm">समझ गया</string>

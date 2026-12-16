@@ -89,6 +89,7 @@
     <string name="cast_disconnect_title">停止投屏？</string>
     <string name="cast_disconnect_message">将停止在 %s 上的播放。</string>
     <string name="cast_disconnect_confirm">断开连接</string>
+    <string name="cast_mp4_playback_warning">投屏播放此 .mp4 视频时可能遇到问题。如果出现问题，请尝试使用电视支持的 .mkv、.webm 或 .avi 版本。</string>
     <string name="cast_notification_channel_name">投屏控制</string>
     <string name="cast_notification_casting_to">正在投屏到 %s</string>
     <string name="cast_notification_idle">准备投屏</string>
@@ -564,20 +565,14 @@
     <string name="organize_folders_description">勾选要在此处显示的文件夹。</string>
     <string name="organize_folders_empty">没有可用的子文件夹。</string>
     <string name="organize_folders_apply">应用</string>
-    <string name="changelog_playlist_shuffle_title">播放器随机播放</string>
-    <string name="changelog_playlist_shuffle_description">在播放器右下方点击<b>播放模式按钮</b>（正常模式下为 <annotation icon="playlist_play">正常播放</annotation>），直到出现 <annotation icon="shuffle">随机播放</annotation> <annotation emphasis="primary">随机播放</annotation>。当前视频会保留，所选模式也会被记住。切换模式时保留已打乱的顺序，再次选择随机播放会<b>重新打乱顺序</b>。简短提示会确认所选模式。</string>
-    <string name="changelog_hidden_items_title">隐藏或删除</string>
-    <string name="changelog_hidden_items_description">删除时可选择<b>在 NekoVideo 中隐藏</b>或从设备永久删除。文件夹删除确认包含其中的文件和子文件夹。可在<annotation emphasis="primary">设置 → 显示 → 隐藏的项目</annotation>中恢复显示。</string>
-    <string name="changelog_folder_visibility_title">选择可见文件夹</string>
-    <string name="changelog_folder_visibility_description">使用<annotation emphasis="primary">文件夹可见性</annotation>选择网格中显示的子文件夹，<b>包括空文件夹</b>。文件夹名称过长时会<b>水平滚动</b>，方便完整阅读。</string>
-    <string name="changelog_folder_previews_title">文件夹预览与缩略图质量</string>
-    <string name="changelog_folder_previews_description">文件夹卡片按当前排序预览<b>最多四个视频</b>。私密文件夹在身份验证会话期间也可显示预览，已锁定文件夹会显示锁图标。在<annotation emphasis="primary">存储与缓存</annotation>中可选择清晰（默认）、中或低；缩略图会在显示时更新。右上角的小图标用于区分普通、已固定和已锁定的文件夹。</string>
-    <string name="changelog_library_refresh_title">更快的媒体库更新</string>
-    <string name="changelog_library_refresh_description">使用已保存的索引启动时，更新会<b>优先处理根目录和前几个文件夹</b>。手动刷新仍会搜索所有可访问的存储空间。删除、移动和隐私更改会在操作完成后立即显示，即使后台正在更新。</string>
-    <string name="changelog_compact_actions_title">更紧凑的操作菜单</string>
-    <string name="changelog_compact_actions_description">操作菜单改为<b>四列</b>排列，图标与文字对齐。<annotation emphasis="primary">随机播放</annotation>和<annotation emphasis="primary">新建文件夹</annotation>位于最前面，移至安全文件夹也有了专用图标。仅在未选择项目时显示新建文件夹；仅当所选项目全部为文件夹时才提供固定和取消固定。</string>
-    <string name="changelog_private_access_guide_title">私密文件夹使用提示</string>
-    <string name="changelog_private_access_guide_description">首次创建密码并完成生物识别设置提示后，对话框会说明访问方法：<b>快速点击顶部栏的应用图标三次</b>，然后使用密码或已启用的生物识别进行验证。首页的固定提示已移除。</string>
+    <string name="changelog_mpv_formats_title">全新 mpv 播放器，支持 WMV</string>
+    <string name="changelog_mpv_formats_description">现在使用 <b>mpv</b> 播放视频，并支持 <annotation emphasis="primary">WMV</annotation> 格式。</string>
+    <string name="changelog_player_display_title">画面与播放控件</string>
+    <string name="changelog_player_display_description">横向和纵向视频均<b>居中显示并保持原始比例</b>。控件出现时，画面会均匀变暗 <annotation emphasis="primary">25%</annotation>。Android 系统栏与控件同时显示，进度条和按钮也更靠近屏幕底部。</string>
+    <string name="changelog_cast_mp4_notice_title">投屏时的 MP4 提示</string>
+    <string name="changelog_cast_mp4_notice_description">投屏时，只要当前视频为 <annotation emphasis="primary">MP4</annotation> 格式，播放器就会显示提示。遇到播放问题时，可以尝试电视支持的 <b>MKV、WebM 或 AVI</b> 版本。</string>
+    <string name="changelog_subtitle_formats_title">外部字幕</string>
+    <string name="changelog_subtitle_formats_description">文件选择器支持 <annotation emphasis="primary">SRT、WebVTT、ASS 和 SSA</annotation>。如果文件指定了字号，播放器会使用该字号。已修正 <b>SRT 字幕的间距</b>，并保留 ASS 与 SSA 字幕的样式。</string>
     <string name="private_folders_guide_title">如何访问私密文件夹</string>
     <string name="private_folders_guide_message">要显示私密文件夹，请快速点击顶部栏的应用图标 3 次，然后使用密码或已启用的生物识别进行验证。\n\n要再次隐藏，请点击同一个图标 3 次。</string>
     <string name="private_folders_guide_confirm">知道了</string>

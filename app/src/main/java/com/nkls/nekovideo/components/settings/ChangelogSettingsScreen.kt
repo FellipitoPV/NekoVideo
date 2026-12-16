@@ -22,14 +22,12 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Shuffle
-import androidx.compose.material.icons.filled.VisibilityOff
-import androidx.compose.material.icons.filled.FolderOpen
-import androidx.compose.material.icons.filled.Image
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Apps
-import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.AspectRatio
+import androidx.compose.material.icons.filled.Cast
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.PlaylistPlay
+import androidx.compose.material.icons.filled.Shuffle
+import androidx.compose.material.icons.filled.Subtitles
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -71,39 +69,24 @@ private val changelogInlineIcons = mapOf(
 
 private val changelogEntries = listOf(
     ChangelogEntry(
-        Icons.Default.Shuffle,
-        R.string.changelog_playlist_shuffle_title,
-        R.string.changelog_playlist_shuffle_description
+        Icons.Default.PlayArrow,
+        R.string.changelog_mpv_formats_title,
+        R.string.changelog_mpv_formats_description
     ),
     ChangelogEntry(
-        Icons.Default.VisibilityOff,
-        R.string.changelog_hidden_items_title,
-        R.string.changelog_hidden_items_description
+        Icons.Default.AspectRatio,
+        R.string.changelog_player_display_title,
+        R.string.changelog_player_display_description
     ),
     ChangelogEntry(
-        Icons.Default.FolderOpen,
-        R.string.changelog_folder_visibility_title,
-        R.string.changelog_folder_visibility_description
+        Icons.Default.Cast,
+        R.string.changelog_cast_mp4_notice_title,
+        R.string.changelog_cast_mp4_notice_description
     ),
     ChangelogEntry(
-        Icons.Default.Image,
-        R.string.changelog_folder_previews_title,
-        R.string.changelog_folder_previews_description
-    ),
-    ChangelogEntry(
-        Icons.Default.Refresh,
-        R.string.changelog_library_refresh_title,
-        R.string.changelog_library_refresh_description
-    ),
-    ChangelogEntry(
-        Icons.Default.Apps,
-        R.string.changelog_compact_actions_title,
-        R.string.changelog_compact_actions_description
-    ),
-    ChangelogEntry(
-        Icons.Default.Lock,
-        R.string.changelog_private_access_guide_title,
-        R.string.changelog_private_access_guide_description
+        Icons.Default.Subtitles,
+        R.string.changelog_subtitle_formats_title,
+        R.string.changelog_subtitle_formats_description
     )
 )
 
