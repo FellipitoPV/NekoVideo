@@ -45,17 +45,9 @@ class AdvertisedFormatsDeviceTest {
 
     @Test
     fun playsAdvertisedFormats() {
-        val assets = instrumentation.context.assets
-        // The fixtures are synthetic FFmpeg test patterns with a two-second sine tone.
-        val directory = "playback-formats"
-        val samples = assets.list(directory).orEmpty().sorted()
-        val coveredExtensions = samples.map { it.substringAfterLast('.') }.toSet()
-        val missing = supportedVideoExtensions - coveredExtensions
-        assertTrue("Missing fixtures for $missing", missing.isEmpty())
-
         val failures = mutableListOf<String>()
         withPlayer { scenario, controller ->
-            for (sample in samples) {
+            for (sample in formatSamples()) {
                 val file = File.createTempFile("format-test-", "-$sample", context.cacheDir)
                 try {
                     copyFixture(sample, file)
@@ -66,6 +58,40 @@ class AdvertisedFormatsDeviceTest {
                 } finally {
                     file.delete()
                 }
+            }
+        }
+        assertTrue(failures.joinToString("\n"), failures.isEmpty())
+    }
+
+    @Test
+    fun generatesThumbnailsForAdvertisedFormats() {
+        assumeTrue(InstrumentationRegistry.getArguments().getString("advertisedFormats") == "true")
+        val targetSize = OptimizedThumbnailManager.getCurrentThumbnailSize(context)
+        val failures = mutableListOf<String>()
+        for (sample in formatSamples()) {
+            val file = File.createTempFile("format-thumbnail-", "-$sample", context.cacheDir)
+            try {
+                copyFixture(sample, file)
+                val thumbnail = OptimizedThumbnailManager.generateThumbnailSync(context, file.path)
+                val failure = if (thumbnail == null) {
+                    "no thumbnail"
+                } else {
+                    val pixels = IntArray(thumbnail.width * thumbnail.height)
+                    thumbnail.getPixels(pixels, 0, thumbnail.width, 0, 0, thumbnail.width, thumbnail.height)
+                    when {
+                        thumbnail.width != targetSize || thumbnail.height != targetSize -> "unexpected thumbnail size"
+                        pixels.all { it == pixels.first() } -> "thumbnail is a blank frame"
+                        OptimizedThumbnailManager.loadThumbnailFromDiskSync(context, file.path) == null ->
+                            "thumbnail could not be read from disk"
+                        else -> null
+                    }
+                }
+                val result = if (failure == null) "PASS thumbnail $sample" else "FAIL thumbnail $sample: $failure"
+                instrumentation.sendStatus(2, Bundle().apply { putString("stream", "$result\n") })
+                if (failure != null) failures.add(result)
+            } finally {
+                OptimizedThumbnailManager.clearCacheForPath(context, file.path)
+                file.delete()
             }
         }
         assertTrue(failures.joinToString("\n"), failures.isEmpty())
@@ -228,6 +254,14 @@ class AdvertisedFormatsDeviceTest {
             video.delete()
             subtitles.forEach { it.delete() }
         }
+    }
+
+    private fun formatSamples(): List<String> {
+        // The fixtures are synthetic FFmpeg test patterns with a two-second sine tone.
+        val samples = instrumentation.context.assets.list("playback-formats").orEmpty().sorted()
+        val missing = supportedVideoExtensions - samples.map { it.substringAfterLast('.') }.toSet()
+        assertTrue("Missing fixtures for $missing", missing.isEmpty())
+        return samples
     }
 
     private fun copyFixture(sample: String, target: File) {

@@ -226,15 +226,13 @@ object OptimizedThumbnailManager {
         }
 
         // 3. Busca a capa incorporada antes de extrair um quadro.
-        val retriever = MediaMetadataRetriever()
-        return try {
-            if (!File(cleanPath).exists()) return null
+        val video = File(cleanPath)
+        if (!video.isFile) return null
 
-            val bitmap = EmbeddedVideoArtwork.fromMatroska(File(cleanPath), thumbnailSize) ?: run {
-                retriever.setDataSource(cleanPath)
-                EmbeddedVideoArtwork.fromMetadata(retriever, thumbnailSize)
-                    ?: extractThumbnailFrame(retriever, thumbnailSize)
-            }
+        return try {
+            val bitmap = EmbeddedVideoArtwork.fromMatroska(video, thumbnailSize)
+                ?: extractAndroidThumbnail(video, thumbnailSize)
+                ?: MpvThumbnailFrame.extract(context, video, thumbnailSize)
 
             if (bitmap != null) {
                 // Redimensiona para tamanho otimizado COM CENTER CROP
@@ -258,13 +256,16 @@ object OptimizedThumbnailManager {
         } catch (e: Exception) {
             e.printStackTrace()
             null
-        } finally {
-            try {
-                retriever.release()
-            } catch (e: Exception) {
-                // Ignora erro ao liberar
-            }
         }
+    }
+
+    private fun extractAndroidThumbnail(video: File, targetSize: Int): Bitmap? = try {
+        MediaMetadataRetriever().use { retriever ->
+            retriever.setDataSource(video.absolutePath)
+            EmbeddedVideoArtwork.fromMetadata(retriever, targetSize) ?: extractThumbnailFrame(retriever, targetSize)
+        }
+    } catch (_: Exception) {
+        null
     }
 
     internal fun extractThumbnailFrame(retriever: MediaMetadataRetriever, targetSize: Int): Bitmap? {

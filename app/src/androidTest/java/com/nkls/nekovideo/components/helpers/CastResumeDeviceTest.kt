@@ -8,6 +8,8 @@ import android.os.Bundle
 import android.os.SystemClock
 import androidx.activity.ComponentActivity
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -17,12 +19,14 @@ import androidx.compose.ui.test.runAndroidComposeUiTest
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.nkls.nekovideo.R
+import com.nkls.nekovideo.components.OptimizedThumbnailManager
 import com.nkls.nekovideo.components.player.VideoPlayerOverlay
 import fi.iki.elonen.NanoHTTPD
 import java.io.File
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
 import kotlin.io.path.createTempDirectory
+import kotlin.math.abs
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -32,11 +36,16 @@ class CastResumeDeviceTest {
     @OptIn(ExperimentalTestApi::class)
     @Test
     fun castPlayerShowsWarningForTheCurrentMp4() = runAndroidComposeUiTest<ComponentActivity> {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
         val context = requireNotNull(activity)
         val manager = DLNACastManager.getInstance(context)
         val receiver = BufferingReceiver()
         val folder = createTempDirectory(context.cacheDir.toPath(), "cast-warning").toFile()
-        val mp4 = File(folder, "sample.MP4").apply { createNewFile() }
+        val mp4 = File(folder, "sample.MP4").also { file ->
+            instrumentation.context.assets.open("video-framing/wide.mp4").use { input ->
+                file.outputStream().use { output -> input.copyTo(output) }
+            }
+        }
         val mkv = File(folder, "sample.mkv").apply { createNewFile() }
         val m4v = File(folder, "sample.m4v").apply { createNewFile() }
         val locked = File(folder, "encrypted").apply { createNewFile() }
@@ -74,6 +83,16 @@ class CastResumeDeviceTest {
             }
             waitForWarning(true)
             waitForPlaybackButton(R.string.player_pause)
+            waitUntil("Cast controls dim the thumbnail evenly by 25%", 8_000) {
+                val screen = instrumentation.uiAutomation.takeScreenshot()?.asImageBitmap()?.toPixelMap()
+                    ?: return@waitUntil false
+                val x = screen.width / 8
+                val top = screen[x, screen.height / 5].red
+                val middle = screen[x, screen.height / 3].red
+                val bottom = screen[x, screen.height * 4 / 5].red
+                listOf(top, middle, bottom).all { it in 0.70f..0.79f } &&
+                    abs(top - middle) < 0.04f && abs(bottom - middle) < 0.04f
+            }
             runOnIdle { manager.pause() }
             waitForPlaybackButton(R.string.player_play)
             waitForWarning(true)
@@ -112,6 +131,7 @@ class CastResumeDeviceTest {
                 LockedPlaybackSession.removeSession(folder.absolutePath)
             }
             receiver.stop()
+            OptimizedThumbnailManager.clearCacheForPath(context, mp4.path)
             listOf(mp4, mkv, m4v, locked, folder).forEach { it.delete() }
         }
     }

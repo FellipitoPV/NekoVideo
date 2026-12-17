@@ -104,7 +104,6 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
@@ -410,18 +409,7 @@ internal fun AnimatedVisibilityScope.CustomVideoControls(
         label = "sleepTimerPulseAlpha"
     )
 
-    val controlsScrim = when {
-        showSleepTimerDialog -> Modifier
-        !isCasting -> Modifier.background(Color.Black.copy(alpha = 0.25f))
-        else -> Modifier.background(
-            Brush.verticalGradient(
-                0f to Color.Black.copy(alpha = 0.58f),
-                0.15f to Color.Black.copy(alpha = 0.24f),
-                0.85f to Color.Black.copy(alpha = 0.24f),
-                1f to Color.Black.copy(alpha = 0.58f)
-            )
-        )
-    }
+    val controlsScrim = if (showSleepTimerDialog) Modifier else Modifier.background(Color.Black.copy(alpha = 0.25f))
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -438,13 +426,6 @@ internal fun AnimatedVisibilityScope.CustomVideoControls(
                         exit = slideOutVertically(tween(300)) { -it }
                     )
                     .fillMaxWidth()
-                    .then(
-                        if (isCasting) Modifier.background(
-                            Brush.verticalGradient(
-                                colors = listOf(Color.Black.copy(alpha = 0.75f), Color.Transparent)
-                            )
-                        ) else Modifier
-                    )
                     .padding(horizontal = 12.dp, vertical = 10.dp)
             ) {
                 Row(
@@ -659,13 +640,6 @@ internal fun AnimatedVisibilityScope.CustomVideoControls(
                         exit = slideOutVertically(tween(300)) { it }
                     )
                     .fillMaxWidth()
-                    .then(
-                        if (isCasting) Modifier.background(
-                            Brush.verticalGradient(
-                                colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.85f))
-                            )
-                        ) else Modifier
-                    )
                     .padding(horizontal = 12.dp)
             ) {
                 // Seek bar
