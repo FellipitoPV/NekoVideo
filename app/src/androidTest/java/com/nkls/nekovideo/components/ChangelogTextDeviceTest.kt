@@ -68,14 +68,12 @@ class ChangelogTextDeviceTest {
         for (locale in listOf("pt-BR", "en", "es", "de", "fr", "ru", "hi", "zh-CN", "zh-TW")) {
             val config = Configuration(context.resources.configuration).apply { setLocale(Locale.forLanguageTag(locale)) }
             val resources = context.createConfigurationContext(config).resources
-            val source = resources.getText(R.string.changelog_mpv_formats_description)
+            val source = resources.getText(R.string.changelog_cast_controls_shading_description)
             val result = source.toChangelogText(Color.Blue)
             assertEquals(locale, source.toString(), result.text)
+            assertTrue(locale, result.spanStyles.any { it.item.fontWeight == FontWeight.Bold })
             assertTrue(locale, result.spanStyles.any {
-                it.item.fontWeight == FontWeight.Bold && result.text.substring(it.start, it.end) == "mpv"
-            })
-            assertTrue(locale, result.spanStyles.any {
-                it.item.color == Color.Blue && result.text.substring(it.start, it.end) == "WMV"
+                it.item.color == Color.Blue && result.text.substring(it.start, it.end).filterNot(Char::isWhitespace) == "25%"
             })
         }
     }
@@ -88,8 +86,9 @@ class ChangelogTextDeviceTest {
         val theme = ThemeManager(host)
         var displayedAccent = Color.Unspecified
         val title = host.getString(R.string.changelog_latest_title, BuildConfig.VERSION_NAME)
-        val playerDescription = host.getString(R.string.changelog_mpv_formats_description)
-        val lastCard = host.getString(R.string.changelog_subtitle_formats_title)
+        val firstCard = host.getString(R.string.changelog_local_screen_on_title)
+        val castDescription = host.getString(R.string.changelog_cast_controls_shading_description)
+        val lastCard = host.getString(R.string.changelog_video_thumbnails_title)
         val accents = mutableSetOf<Color>()
 
         try {
@@ -105,7 +104,9 @@ class ChangelogTextDeviceTest {
                 val cards = onNode(hasScrollAction())
                 cards.performScrollToIndex(0)
                 onNodeWithText(title).assertIsDisplayed()
-                val description = onNodeWithText(playerDescription).assertIsDisplayed()
+                onNodeWithText(firstCard).assertIsDisplayed()
+                cards.performScrollToNode(hasText(castDescription))
+                val description = onNodeWithText(castDescription).assertIsDisplayed()
                     .fetchSemanticsNode().config[SemanticsProperties.Text].single()
                 val accent = runOnIdle { displayedAccent }
                 assertTrue(mode, accents.add(accent))

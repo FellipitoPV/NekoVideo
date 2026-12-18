@@ -61,7 +61,7 @@ The app focuses on local playback, folder-based organization, private folders, t
 - Playlist modes: normal, repeat playlist, repeat one, and shuffle; the selected mode is saved and confirmed with a brief message
 - Shuffle keeps the current video and preserves its shuffled order across mode changes; selecting Shuffle again reshuffles the current playlist
 - Sleep timer that pauses playback after a chosen duration
-- Keep screen on during playback
+- Keeps the screen on while video is playing in the local player and lets it time out when paused
 - Pinch-to-zoom during playback, with panning while zoomed and a quick reset to 100%
 - Audio and subtitle track selection in a dialog that adapts to landscape and long track lists
 - External subtitle files in SRT, WebVTT (`.vtt`), ASS, and SSA. mpv renders ASS and SSA styles through libass. WebVTT CSS style blocks are unsupported.
@@ -202,7 +202,7 @@ Project info:
 
 - `minSdk = 30`
 - `targetSdk = 36`
-- Current app version in the project: `1.14.0` (`versionCode = 50`)
+- Current app version in the project: `1.14.1` (`versionCode = 51`)
 
 ## License
 

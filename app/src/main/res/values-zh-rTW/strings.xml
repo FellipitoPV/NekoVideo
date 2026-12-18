@@ -565,14 +565,12 @@
     <string name="organize_folders_description">勾選要在這裡顯示的資料夾。</string>
     <string name="organize_folders_empty">沒有可用的子資料夾。</string>
     <string name="organize_folders_apply">套用</string>
-    <string name="changelog_mpv_formats_title">新版 mpv 播放器支援 WMV</string>
-    <string name="changelog_mpv_formats_description">現在使用 <b>mpv</b> 播放影片，並支援 <annotation emphasis="primary">WMV</annotation> 格式。</string>
-    <string name="changelog_player_display_title">畫面與播放控制項</string>
-    <string name="changelog_player_display_description">橫向及直向影片都會<b>置中顯示並維持原始比例</b>。顯示控制項時，畫面會均勻變暗 <annotation emphasis="primary">25%</annotation>。Android 系統列與控制項一同顯示，進度列和按鈕也更靠近畫面底部。</string>
-    <string name="changelog_cast_mp4_notice_title">投放時的 MP4 提示</string>
-    <string name="changelog_cast_mp4_notice_description">投放期間，只要目前的影片是 <annotation emphasis="primary">MP4</annotation> 格式，播放器就會顯示提示。遇到播放問題時，可以試試電視支援的 <b>MKV、WebM 或 AVI</b> 版本。</string>
-    <string name="changelog_subtitle_formats_title">外部字幕</string>
-    <string name="changelog_subtitle_formats_description">檔案選擇器支援 <annotation emphasis="primary">SRT、WebVTT、ASS 和 SSA</annotation>。如果檔案有指定字型大小，播放器會套用該設定。已修正 <b>SRT 字幕的間距</b>，並保留 ASS 和 SSA 字幕的樣式。</string>
+    <string name="changelog_local_screen_on_title">播放時保持螢幕常亮</string>
+    <string name="changelog_local_screen_on_description">修正了<b>本機播放影片時螢幕熄滅</b>的問題。暫停後，包括睡眠定時觸發的暫停，螢幕可在閒置時自動熄滅。</string>
+    <string name="changelog_cast_controls_shading_title">投放控制</string>
+    <string name="changelog_cast_controls_shading_description">顯示投放控制按鈕時，畫面會<b>均勻變暗</b> <annotation emphasis="primary">25%</annotation>，與本機播放器一致。</string>
+    <string name="changelog_video_thumbnails_title">影片縮圖</string>
+    <string name="changelog_video_thumbnails_description">修正了部分 <annotation emphasis="primary">WMV、AVI 和 FLV</annotation> 影片無法產生縮圖的問題。</string>
     <string name="private_folders_guide_title">如何存取私人資料夾</string>
     <string name="private_folders_guide_message">若要顯示私人資料夾，請快速點選頂端列的應用程式圖示 3 次，然後使用密碼或已啟用的生物辨識驗證。\n\n若要再次隱藏，請點選同一個圖示 3 次。</string>
     <string name="private_folders_guide_confirm">瞭解</string>

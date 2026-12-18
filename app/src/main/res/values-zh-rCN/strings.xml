@@ -565,14 +565,12 @@
     <string name="organize_folders_description">勾选要在此处显示的文件夹。</string>
     <string name="organize_folders_empty">没有可用的子文件夹。</string>
     <string name="organize_folders_apply">应用</string>
-    <string name="changelog_mpv_formats_title">全新 mpv 播放器，支持 WMV</string>
-    <string name="changelog_mpv_formats_description">现在使用 <b>mpv</b> 播放视频，并支持 <annotation emphasis="primary">WMV</annotation> 格式。</string>
-    <string name="changelog_player_display_title">画面与播放控件</string>
-    <string name="changelog_player_display_description">横向和纵向视频均<b>居中显示并保持原始比例</b>。控件出现时，画面会均匀变暗 <annotation emphasis="primary">25%</annotation>。Android 系统栏与控件同时显示，进度条和按钮也更靠近屏幕底部。</string>
-    <string name="changelog_cast_mp4_notice_title">投屏时的 MP4 提示</string>
-    <string name="changelog_cast_mp4_notice_description">投屏时，只要当前视频为 <annotation emphasis="primary">MP4</annotation> 格式，播放器就会显示提示。遇到播放问题时，可以尝试电视支持的 <b>MKV、WebM 或 AVI</b> 版本。</string>
-    <string name="changelog_subtitle_formats_title">外部字幕</string>
-    <string name="changelog_subtitle_formats_description">文件选择器支持 <annotation emphasis="primary">SRT、WebVTT、ASS 和 SSA</annotation>。如果文件指定了字号，播放器会使用该字号。已修正 <b>SRT 字幕的间距</b>，并保留 ASS 与 SSA 字幕的样式。</string>
+    <string name="changelog_local_screen_on_title">播放时保持屏幕常亮</string>
+    <string name="changelog_local_screen_on_description">修复了<b>本地播放视频时屏幕熄灭</b>的问题。暂停后，包括睡眠定时触发的暂停，屏幕可在无操作时自动熄灭。</string>
+    <string name="changelog_cast_controls_shading_title">投屏控制</string>
+    <string name="changelog_cast_controls_shading_description">显示投屏控制按钮时，画面会<b>均匀变暗</b> <annotation emphasis="primary">25%</annotation>，与本地播放器一致。</string>
+    <string name="changelog_video_thumbnails_title">视频缩略图</string>
+    <string name="changelog_video_thumbnails_description">修复了部分 <annotation emphasis="primary">WMV、AVI 和 FLV</annotation> 视频无法生成缩略图的问题。</string>
     <string name="private_folders_guide_title">如何访问私密文件夹</string>
     <string name="private_folders_guide_message">要显示私密文件夹，请快速点击顶部栏的应用图标 3 次，然后使用密码或已启用的生物识别进行验证。\n\n要再次隐藏，请点击同一个图标 3 次。</string>
     <string name="private_folders_guide_confirm">知道了</string>

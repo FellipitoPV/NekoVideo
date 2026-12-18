@@ -580,14 +580,12 @@
     <string name="organize_folders_description">Cochez les dossiers que vous souhaitez afficher ici.</string>
     <string name="organize_folders_empty">Aucun sous-dossier disponible.</string>
     <string name="organize_folders_apply">Appliquer</string>
-    <string name="changelog_mpv_formats_title">Nouveau lecteur mpv compatible avec le WMV</string>
-    <string name="changelog_mpv_formats_description">La lecture utilise désormais <b>mpv</b> et prend en charge les vidéos <annotation emphasis="primary">WMV</annotation>.</string>
-    <string name="changelog_player_display_title">Affichage et commandes du lecteur</string>
-    <string name="changelog_player_display_description">Les vidéos verticales et horizontales restent <b>centrées et conservent leurs proportions</b>. Les commandes assombrissent l’image uniformément de <annotation emphasis="primary">25 %</annotation>. Les barres système d’Android apparaissent avec les commandes, et la barre de progression et les boutons sont plus près du bas de l’écran.</string>
-    <string name="changelog_cast_mp4_notice_title">Avertissement MP4 pendant la diffusion</string>
-    <string name="changelog_cast_mp4_notice_description">Le lecteur affiche un avertissement lorsqu’une vidéo <annotation emphasis="primary">MP4</annotation> est sélectionnée pour la diffusion. En cas de problème de lecture, essayez une version <b>MKV, WebM ou AVI</b> compatible avec votre téléviseur.</string>
-    <string name="changelog_subtitle_formats_title">Sous-titres externes</string>
-    <string name="changelog_subtitle_formats_description">Le sélecteur accepte les formats <annotation emphasis="primary">SRT, WebVTT, ASS et SSA</annotation> et applique la taille de police définie dans le fichier si elle est disponible. L’<b>espacement des sous-titres SRT</b> a été corrigé et les styles ASS et SSA sont conservés.</string>
+    <string name="changelog_local_screen_on_title">Écran allumé pendant la lecture</string>
+    <string name="changelog_local_screen_on_description">Correction d’un problème qui faisait <b>s’éteindre l’écran pendant la lecture locale</b>. En pause, y compris après le déclenchement du minuteur de sommeil, l’écran peut s’éteindre après le délai d’inactivité.</string>
+    <string name="changelog_cast_controls_shading_title">Commandes Cast</string>
+    <string name="changelog_cast_controls_shading_description">Quand les commandes Cast sont visibles, l’image <b>s’assombrit uniformément</b> de <annotation emphasis="primary">25 %</annotation>, comme dans le lecteur local.</string>
+    <string name="changelog_video_thumbnails_title">Miniatures des vidéos</string>
+    <string name="changelog_video_thumbnails_description">Correction de la génération des miniatures pour les vidéos <annotation emphasis="primary">WMV, AVI et FLV</annotation> qui n’avaient aucun aperçu.</string>
     <string name="private_folders_guide_title">Accéder à vos dossiers privés</string>
     <string name="private_folders_guide_message">Pour afficher vos dossiers privés, touchez rapidement 3 fois l’icône de l’app dans la barre supérieure et utilisez votre mot de passe ou la biométrie, si elle est activée.\n\nPour les masquer à nouveau, touchez 3 fois la même icône.</string>
     <string name="private_folders_guide_confirm">Compris</string>

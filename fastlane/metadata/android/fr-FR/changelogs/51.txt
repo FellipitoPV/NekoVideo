@@ -1,0 +1,5 @@
+Correction de l’extinction de l’écran pendant la lecture locale. En pause, l’écran peut s’éteindre après le délai d’inactivité.
+
+Les commandes Cast assombrissent désormais l’image uniformément.
+
+Correction des miniatures manquantes pour les vidéos WMV, AVI et FLV.

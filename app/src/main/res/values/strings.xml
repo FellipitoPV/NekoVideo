@@ -584,12 +584,10 @@
     <string name="private_folders_guide_title">Como acessar suas pastas privadas</string>
     <string name="private_folders_guide_message">Para mostrar suas pastas privadas, toque 3 vezes rapidamente no ícone do app na barra superior e use sua senha ou biometria, se ativada.\n\nPara ocultá-las novamente, toque 3 vezes no mesmo ícone.</string>
     <string name="private_folders_guide_confirm">Entendi</string>
-    <string name="changelog_mpv_formats_title">Novo player mpv e suporte a WMV</string>
-    <string name="changelog_mpv_formats_description">A reprodução agora usa <b>mpv</b> e inclui suporte a vídeos <annotation emphasis="primary">WMV</annotation>.</string>
-    <string name="changelog_player_display_title">Imagem e controles do player</string>
-    <string name="changelog_player_display_description">Vídeos verticais e horizontais ficam <b>centralizados e com as proporções preservadas</b>. Os controles escurecem a imagem de forma uniforme em <annotation emphasis="primary">25%</annotation>. As barras do Android acompanham os controles, e a barra de progresso e os botões ficam mais próximos da parte inferior.</string>
-    <string name="changelog_cast_mp4_notice_title">Aviso de MP4 no Cast</string>
-    <string name="changelog_cast_mp4_notice_description">O Cast mostra um aviso enquanto um vídeo <annotation emphasis="primary">MP4</annotation> estiver selecionado. Em caso de problemas, tente uma versão <b>MKV, WebM ou AVI</b> compatível com sua TV.</string>
-    <string name="changelog_subtitle_formats_title">Legendas externas</string>
-    <string name="changelog_subtitle_formats_description">O seletor aceita <annotation emphasis="primary">SRT, WebVTT, ASS e SSA</annotation> e usa o tamanho da fonte definido no arquivo quando disponível. Corrigimos o <b>espaçamento do SRT</b> e preservamos os estilos de ASS e SSA.</string>
+    <string name="changelog_local_screen_on_title">Tela ligada durante a reprodução</string>
+    <string name="changelog_local_screen_on_description">Corrigimos um problema que fazia <b>a tela apagar durante a reprodução local</b>. Ao pausar o vídeo, inclusive pelo timer de sleep, a tela pode apagar por inatividade.</string>
+    <string name="changelog_cast_controls_shading_title">Controles do Cast</string>
+    <string name="changelog_cast_controls_shading_description">Quando os controles do Cast aparecem, a imagem <b>escurece de forma uniforme</b> em <annotation emphasis="primary">25%</annotation>, como no player local.</string>
+    <string name="changelog_video_thumbnails_title">Miniaturas de vídeos</string>
+    <string name="changelog_video_thumbnails_description">Corrigimos a geração de miniaturas para vídeos <annotation emphasis="primary">WMV, AVI e FLV</annotation> que apareciam sem prévia.</string>
 </resources>

@@ -590,14 +590,12 @@
     <string name="organize_folders_description">Отметьте папки, которые хотите видеть здесь.</string>
     <string name="organize_folders_empty">Нет доступных вложенных папок.</string>
     <string name="organize_folders_apply">Применить</string>
-    <string name="changelog_mpv_formats_title">Новый плеер mpv с поддержкой WMV</string>
-    <string name="changelog_mpv_formats_description">Для воспроизведения теперь используется <b>mpv</b>. Плеер поддерживает видео в формате <annotation emphasis="primary">WMV</annotation>.</string>
-    <string name="changelog_player_display_title">Видео и управление плеером</string>
-    <string name="changelog_player_display_description">Вертикальные и горизонтальные видео <b>центрируются с сохранением пропорций</b>. Когда видны элементы управления, изображение равномерно затемняется на <annotation emphasis="primary">25%</annotation>. Системные панели Android появляются вместе с элементами управления, а шкала воспроизведения и кнопки расположены ближе к нижнему краю.</string>
-    <string name="changelog_cast_mp4_notice_title">Предупреждение о MP4 при трансляции</string>
-    <string name="changelog_cast_mp4_notice_description">При выборе видео в формате <annotation emphasis="primary">MP4</annotation> для трансляции плеер показывает предупреждение. При проблемах с воспроизведением попробуйте версию <b>MKV, WebM или AVI</b>, которую поддерживает ваш телевизор.</string>
-    <string name="changelog_subtitle_formats_title">Внешние субтитры</string>
-    <string name="changelog_subtitle_formats_description">При выборе субтитров доступны форматы <annotation emphasis="primary">SRT, WebVTT, ASS и SSA</annotation>. Плеер применяет размер шрифта из файла, если он задан. Исправлены <b>интервалы в SRT</b>, стили ASS и SSA сохраняются.</string>
+    <string name="changelog_local_screen_on_title">Экран включён во время воспроизведения</string>
+    <string name="changelog_local_screen_on_description">Исправлена ошибка, из-за которой <b>экран выключался при локальном воспроизведении</b>. На паузе, в том числе после срабатывания таймера сна, экран может выключиться по тайм-ауту.</string>
+    <string name="changelog_cast_controls_shading_title">Управление трансляцией</string>
+    <string name="changelog_cast_controls_shading_description">Когда видны элементы управления трансляцией, изображение <b>равномерно затемняется</b> на <annotation emphasis="primary">25%</annotation>, как в локальном плеере.</string>
+    <string name="changelog_video_thumbnails_title">Миниатюры видео</string>
+    <string name="changelog_video_thumbnails_description">Исправлено создание миниатюр для видео <annotation emphasis="primary">WMV, AVI и FLV</annotation>, которые отображались без предпросмотра.</string>
     <string name="private_folders_guide_title">Доступ к приватным папкам</string>
     <string name="private_folders_guide_message">Чтобы показать приватные папки, быстро нажмите 3 раза на значок приложения в верхней панели и используйте пароль или биометрию, если она включена.\n\nЧтобы скрыть их снова, нажмите 3 раза на тот же значок.</string>
     <string name="private_folders_guide_confirm">Понятно</string>

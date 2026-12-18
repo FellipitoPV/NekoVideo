@@ -1,0 +1,5 @@
+Ein Fehler wurde behoben, durch den der Bildschirm bei der lokalen Wiedergabe ausging. Beim Pausieren gilt wieder die Bildschirm-Zeitüberschreitung des Geräts.
+
+Die Cast-Steuerung dunkelt das Bild jetzt gleichmäßig ab.
+
+Fehlende Vorschaubilder für WMV-, AVI- und FLV-Videos wurden korrigiert.

@@ -580,14 +580,12 @@
     <string name="organize_folders_description">Markiere die Ordner, die hier angezeigt werden sollen.</string>
     <string name="organize_folders_empty">Keine Unterordner verfügbar.</string>
     <string name="organize_folders_apply">Anwenden</string>
-    <string name="changelog_mpv_formats_title">Neuer mpv-Player mit WMV-Unterstützung</string>
-    <string name="changelog_mpv_formats_description">Für die Wiedergabe kommt jetzt <b>mpv</b> zum Einsatz. Der Player unterstützt auch <annotation emphasis="primary">WMV</annotation>-Videos.</string>
-    <string name="changelog_player_display_title">Videodarstellung und Player-Steuerung</string>
-    <string name="changelog_player_display_description">Videos im Hoch- und Querformat bleiben <b>zentriert und behalten ihr Seitenverhältnis</b>. Die Steuerelemente dunkeln das Video gleichmäßig um <annotation emphasis="primary">25 %</annotation> ab. Die Android-Systemleisten erscheinen mit den Steuerelementen, und Fortschrittsleiste und Schaltflächen rücken näher an den unteren Rand.</string>
-    <string name="changelog_cast_mp4_notice_title">MP4-Hinweis bei der Übertragung</string>
-    <string name="changelog_cast_mp4_notice_description">Solange ein <annotation emphasis="primary">MP4</annotation>-Video für die Übertragung ausgewählt ist, erscheint ein Hinweis. Bei Wiedergabeproblemen versuche es mit einer <b>MKV-, WebM- oder AVI-Version</b>, die dein Fernseher unterstützt.</string>
-    <string name="changelog_subtitle_formats_title">Externe Untertitel</string>
-    <string name="changelog_subtitle_formats_description">Die Dateiauswahl unterstützt <annotation emphasis="primary">SRT, WebVTT, ASS und SSA</annotation> und übernimmt die Schriftgröße aus der Datei, sofern sie angegeben ist. Wir haben die <b>Abstände in SRT</b> korrigiert. ASS- und SSA-Stile bleiben erhalten.</string>
+    <string name="changelog_local_screen_on_title">Bildschirm bleibt bei der Wiedergabe an</string>
+    <string name="changelog_local_screen_on_description">Ein Fehler wurde behoben, durch den <b>der Bildschirm bei der lokalen Videowiedergabe ausging</b>. Beim Pausieren, auch durch den Sleep-Timer, kann sich der Bildschirm bei Inaktivität wieder ausschalten.</string>
+    <string name="changelog_cast_controls_shading_title">Cast-Steuerung</string>
+    <string name="changelog_cast_controls_shading_description">Wenn die Cast-Steuerung sichtbar ist, wird das Bild wie im lokalen Player <b>gleichmäßig</b> um <annotation emphasis="primary">25 %</annotation> abgedunkelt.</string>
+    <string name="changelog_video_thumbnails_title">Videovorschaubilder</string>
+    <string name="changelog_video_thumbnails_description">Die Erstellung fehlender Vorschaubilder für <annotation emphasis="primary">WMV-, AVI- und FLV-Videos</annotation> wurde korrigiert.</string>
     <string name="private_folders_guide_title">Zugriff auf private Ordner</string>
     <string name="private_folders_guide_message">Tippe dreimal schnell auf das App-Symbol in der oberen Leiste, um private Ordner anzuzeigen. Verwende dein Passwort oder die aktivierte Biometrie.\n\nTippe erneut dreimal auf dasselbe Symbol, um sie auszublenden.</string>
     <string name="private_folders_guide_confirm">Verstanden</string>

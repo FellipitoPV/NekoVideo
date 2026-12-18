@@ -580,14 +580,12 @@
     <string name="organize_folders_description">Marca las carpetas que quieres ver aquí.</string>
     <string name="organize_folders_empty">No hay subcarpetas disponibles.</string>
     <string name="organize_folders_apply">Aplicar</string>
-    <string name="changelog_mpv_formats_title">Nuevo reproductor mpv con soporte para WMV</string>
-    <string name="changelog_mpv_formats_description">La reproducción ahora usa <b>mpv</b> y admite vídeos <annotation emphasis="primary">WMV</annotation>.</string>
-    <string name="changelog_player_display_title">Imagen y controles del reproductor</string>
-    <string name="changelog_player_display_description">Los vídeos verticales y horizontales se muestran <b>centrados y con sus proporciones originales</b>. Los controles oscurecen la imagen de forma uniforme un <annotation emphasis="primary">25%</annotation>. Las barras de Android aparecen junto a los controles, y la barra de progreso y los botones quedan más cerca del borde inferior.</string>
-    <string name="changelog_cast_mp4_notice_title">Aviso de MP4 al transmitir</string>
-    <string name="changelog_cast_mp4_notice_description">El reproductor muestra un aviso mientras hay un vídeo <annotation emphasis="primary">MP4</annotation> seleccionado para la transmisión. Si tienes problemas de reproducción, prueba una versión <b>MKV, WebM o AVI</b> compatible con tu televisor.</string>
-    <string name="changelog_subtitle_formats_title">Subtítulos externos</string>
-    <string name="changelog_subtitle_formats_description">El selector admite <annotation emphasis="primary">SRT, WebVTT, ASS y SSA</annotation> y usa el tamaño de letra indicado en el archivo cuando está disponible. Corregimos el <b>espaciado en SRT</b> y conservamos los estilos de ASS y SSA.</string>
+    <string name="changelog_local_screen_on_title">Pantalla encendida durante la reproducción</string>
+    <string name="changelog_local_screen_on_description">Se corrigió un fallo que hacía que <b>la pantalla se apagara durante la reproducción local</b>. Al pausar el vídeo, incluso con el temporizador de sueño, la pantalla puede apagarse por inactividad.</string>
+    <string name="changelog_cast_controls_shading_title">Controles de Cast</string>
+    <string name="changelog_cast_controls_shading_description">Al mostrar los controles de Cast, la imagen <b>se oscurece de manera uniforme</b> un <annotation emphasis="primary">25 %</annotation>, igual que en el reproductor local.</string>
+    <string name="changelog_video_thumbnails_title">Miniaturas de vídeos</string>
+    <string name="changelog_video_thumbnails_description">Se corrigió la generación de miniaturas de vídeos <annotation emphasis="primary">WMV, AVI y FLV</annotation> que aparecían sin vista previa.</string>
     <string name="private_folders_guide_title">Cómo acceder a tus carpetas privadas</string>
     <string name="private_folders_guide_message">Para mostrar tus carpetas privadas, toca rápidamente 3 veces el icono de la app en la barra superior y usa tu contraseña o biometría, si está activada.\n\nPara ocultarlas de nuevo, toca 3 veces el mismo icono.</string>
     <string name="private_folders_guide_confirm">Entendido</string>

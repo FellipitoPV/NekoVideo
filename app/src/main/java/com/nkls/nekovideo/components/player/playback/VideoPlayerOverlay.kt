@@ -77,6 +77,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.compose.ui.unit.dp
@@ -1623,19 +1624,27 @@ fun VideoPlayerOverlay(
         }
     }
 
-    DisposableEffect(isVisible, isPlaying) {
-        val window = activity?.window
-
-        if (window != null) {
-            if (isVisible && isPlaying) {
-                window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-            } else {
-                window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+    val playbackWindow = activity?.window
+    val localController = mediaController
+    if (isVisible && !isCasting && !isInPiPMode && playbackWindow != null && localController != null) {
+        LifecycleResumeEffect(playbackWindow, localController) {
+            val flag = WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
+            fun updateKeepScreenOn(isPlaying: Boolean) {
+                if (isPlaying) playbackWindow.addFlags(flag) else playbackWindow.clearFlags(flag)
             }
-        }
 
-        onDispose {
-            window?.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            val listener = object : Player.Listener {
+                override fun onIsPlayingChanged(isPlaying: Boolean) {
+                    updateKeepScreenOn(isPlaying)
+                }
+            }
+
+            localController.addListener(listener)
+            updateKeepScreenOn(localController.isPlaying)
+            onPauseOrDispose {
+                localController.removeListener(listener)
+                playbackWindow.clearFlags(flag)
+            }
         }
     }
 

@@ -1,0 +1,5 @@
+Corrigido um problema que fazia a tela apagar enquanto um vídeo tocava no player local. Ao pausar, vale o tempo de inatividade do aparelho.
+
+Os controles do Cast agora escurecem a imagem de maneira uniforme.
+
+Corrigidas as miniaturas ausentes em vídeos WMV, AVI e FLV.

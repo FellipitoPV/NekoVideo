@@ -22,12 +22,11 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AspectRatio
 import androidx.compose.material.icons.filled.Cast
-import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.PlaylistPlay
 import androidx.compose.material.icons.filled.Shuffle
-import androidx.compose.material.icons.filled.Subtitles
+import androidx.compose.material.icons.filled.StayCurrentPortrait
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -69,24 +68,19 @@ private val changelogInlineIcons = mapOf(
 
 private val changelogEntries = listOf(
     ChangelogEntry(
-        Icons.Default.PlayArrow,
-        R.string.changelog_mpv_formats_title,
-        R.string.changelog_mpv_formats_description
-    ),
-    ChangelogEntry(
-        Icons.Default.AspectRatio,
-        R.string.changelog_player_display_title,
-        R.string.changelog_player_display_description
+        Icons.Default.StayCurrentPortrait,
+        R.string.changelog_local_screen_on_title,
+        R.string.changelog_local_screen_on_description
     ),
     ChangelogEntry(
         Icons.Default.Cast,
-        R.string.changelog_cast_mp4_notice_title,
-        R.string.changelog_cast_mp4_notice_description
+        R.string.changelog_cast_controls_shading_title,
+        R.string.changelog_cast_controls_shading_description
     ),
     ChangelogEntry(
-        Icons.Default.Subtitles,
-        R.string.changelog_subtitle_formats_title,
-        R.string.changelog_subtitle_formats_description
+        Icons.Default.Image,
+        R.string.changelog_video_thumbnails_title,
+        R.string.changelog_video_thumbnails_description
     )
 )
 

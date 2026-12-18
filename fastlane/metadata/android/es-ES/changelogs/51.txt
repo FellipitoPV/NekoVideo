@@ -1,0 +1,5 @@
+Se corrigió un fallo que apagaba la pantalla durante la reproducción local. Al pausar, se aplica el tiempo de inactividad del dispositivo.
+
+Los controles de Cast ahora oscurecen la imagen de manera uniforme.
+
+Se corrigieron las miniaturas que faltaban en vídeos WMV, AVI y FLV.

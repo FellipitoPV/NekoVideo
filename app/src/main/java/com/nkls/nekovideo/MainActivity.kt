@@ -9,7 +9,6 @@ import android.os.Build
 import android.os.Bundle
 import android.util.Log
 import android.util.Rational
-import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
@@ -265,14 +264,6 @@ class MainActivity : AppCompatActivity() {
         OptimizedThumbnailManager.clearOldCentralizedCache(this)
     }
 
-    fun keepScreenOn(keep: Boolean) {
-        if (keep) {
-            window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        } else {
-            window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        }
-    }
-
     private fun pausePlaybackForBackgroundIfNeeded() {
         if (isFinishing) return
 
@@ -308,7 +299,6 @@ class MainActivity : AppCompatActivity() {
 
     override fun onPause() {
         super.onPause()
-        keepScreenOn(false)
         OptimizedThumbnailManager.cancelLoading("")
     }
 

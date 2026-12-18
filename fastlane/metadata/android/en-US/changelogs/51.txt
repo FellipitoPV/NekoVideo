@@ -1,0 +1,5 @@
+Fixed the screen turning off during local playback. Pausing lets the screen time out.
+
+Visible Cast controls now dim the picture evenly.
+
+Fixed missing thumbnails for WMV, AVI, and FLV videos.

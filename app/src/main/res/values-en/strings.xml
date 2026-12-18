@@ -584,12 +584,10 @@
     <string name="private_folders_guide_title">How to access your private folders</string>
     <string name="private_folders_guide_message">To show your private folders, quickly tap the app icon in the top bar 3 times and use your password or biometrics, if enabled.\n\nTo hide them again, tap the same icon 3 times.</string>
     <string name="private_folders_guide_confirm">Got it</string>
-    <string name="changelog_mpv_formats_title">New mpv player with WMV support</string>
-    <string name="changelog_mpv_formats_description">Playback now uses <b>mpv</b> and supports <annotation emphasis="primary">WMV</annotation> videos.</string>
-    <string name="changelog_player_display_title">Video layout and player controls</string>
-    <string name="changelog_player_display_description">Portrait and landscape videos stay <b>centered at their original proportions</b>. The controls dim the video evenly by <annotation emphasis="primary">25%</annotation>. The Android system bars appear with the controls, and the progress bar and buttons sit closer to the bottom.</string>
-    <string name="changelog_cast_mp4_notice_title">MP4 warning when casting</string>
-    <string name="changelog_cast_mp4_notice_description">The Cast player shows a warning while an <annotation emphasis="primary">MP4</annotation> video is selected. If you have playback issues, try an <b>MKV, WebM, or AVI</b> version your TV supports.</string>
-    <string name="changelog_subtitle_formats_title">External subtitles</string>
-    <string name="changelog_subtitle_formats_description">The picker accepts <annotation emphasis="primary">SRT, WebVTT, ASS, and SSA</annotation> and uses the font size set in the file when available. We fixed <b>SRT spacing</b> and preserved ASS and SSA styles.</string>
+    <string name="changelog_local_screen_on_title">Screen stays on during playback</string>
+    <string name="changelog_local_screen_on_description">Fixed an issue that made <b>the screen turn off during local video playback</b>. Pausing, including with the sleep timer, lets the screen time out.</string>
+    <string name="changelog_cast_controls_shading_title">Cast controls</string>
+    <string name="changelog_cast_controls_shading_description">Visible Cast controls <b>dim the picture evenly</b> by <annotation emphasis="primary">25%</annotation>, just like the local player.</string>
+    <string name="changelog_video_thumbnails_title">Video thumbnails</string>
+    <string name="changelog_video_thumbnails_description">Fixed thumbnail generation for <annotation emphasis="primary">WMV, AVI, and FLV</annotation> videos that had no preview.</string>
 </resources>

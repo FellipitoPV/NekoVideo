@@ -580,14 +580,12 @@
     <string name="organize_folders_description">जिन फ़ोल्डर को यहाँ देखना चाहते हैं, उन्हें चुनें।</string>
     <string name="organize_folders_empty">कोई सबफ़ोल्डर उपलब्ध नहीं है।</string>
     <string name="organize_folders_apply">लागू करें</string>
-    <string name="changelog_mpv_formats_title">नया mpv प्लेयर और WMV सपोर्ट</string>
-    <string name="changelog_mpv_formats_description">अब वीडियो चलाने के लिए <b>mpv</b> इस्तेमाल होता है और प्लेयर <annotation emphasis="primary">WMV</annotation> वीडियो भी चला सकता है।</string>
-    <string name="changelog_player_display_title">वीडियो का आकार और प्लेयर कंट्रोल</string>
-    <string name="changelog_player_display_description">खड़े और आड़े वीडियो <b>अपने मूल अनुपात में स्क्रीन के बीच में</b> दिखते हैं। कंट्रोल वीडियो को समान रूप से <annotation emphasis="primary">25%</annotation> गहरा करते हैं। Android की सिस्टम बार कंट्रोल के साथ दिखाई देती हैं और प्रोग्रेस बार व बटन स्क्रीन के निचले किनारे के करीब हैं।</string>
-    <string name="changelog_cast_mp4_notice_title">कास्ट करते समय MP4 की सूचना</string>
-    <string name="changelog_cast_mp4_notice_description">कास्ट के लिए <annotation emphasis="primary">MP4</annotation> वीडियो चुने जाने पर एक सूचना दिखती है। वीडियो चलाने में दिक्कत हो तो अपने टीवी के साथ संगत <b>MKV, WebM या AVI</b> संस्करण आज़माएँ।</string>
-    <string name="changelog_subtitle_formats_title">बाहरी सबटाइटल</string>
-    <string name="changelog_subtitle_formats_description">फ़ाइल पिकर <annotation emphasis="primary">SRT, WebVTT, ASS और SSA</annotation> फ़ॉर्मैट स्वीकार करता है। फ़ाइल में फ़ॉन्ट का आकार दिया गया हो तो उसी का इस्तेमाल होता है। <b>SRT में स्पेसिंग</b> ठीक की गई है और ASS व SSA की शैलियाँ बनी रहती हैं।</string>
+    <string name="changelog_local_screen_on_title">प्लेबैक के दौरान स्क्रीन चालू</string>
+    <string name="changelog_local_screen_on_description">स्थानीय वीडियो चलने के दौरान <b>स्क्रीन बंद होने की समस्या</b> ठीक की गई। वीडियो रुकने पर, स्लीप टाइमर से रुकने पर भी, स्क्रीन निष्क्रियता के बाद बंद हो सकती है।</string>
+    <string name="changelog_cast_controls_shading_title">कास्ट कंट्रोल</string>
+    <string name="changelog_cast_controls_shading_description">कास्ट कंट्रोल दिखने पर, स्थानीय प्लेयर की तरह तस्वीर की चमक <b>समान रूप से</b> <annotation emphasis="primary">25%</annotation> कम हो जाती है।</string>
+    <string name="changelog_video_thumbnails_title">वीडियो थंबनेल</string>
+    <string name="changelog_video_thumbnails_description">जिन <annotation emphasis="primary">WMV, AVI और FLV</annotation> वीडियो का प्रीव्यू नहीं दिखता था, उनके थंबनेल बनने की समस्या ठीक की गई।</string>
     <string name="private_folders_guide_title">अपने निजी फ़ोल्डर कैसे खोलें</string>
     <string name="private_folders_guide_message">निजी फ़ोल्डर दिखाने के लिए ऊपरी बार में ऐप आइकन पर तेज़ी से 3 बार टैप करें और पासवर्ड या चालू बायोमेट्रिक्स का उपयोग करें।\n\nउन्हें फिर से छिपाने के लिए उसी आइकन पर 3 बार टैप करें।</string>
     <string name="private_folders_guide_confirm">समझ गया</string>
