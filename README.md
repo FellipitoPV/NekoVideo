@@ -188,9 +188,10 @@ Most media processing is done on-device, including thumbnail generation, tag sto
 
 ## Requirements
 
-- Android 11 (API 30) or higher
-- Access to local storage
-- `All files access` may be required for the folder-based browsing model on supported Android versions
+* Android 11 (API 30) or higher
+* 64-bit device (`arm64-v8a`). 32-bit (`armeabi-v7a`) is not supported
+* Access to local storage
+* `All files access` may be required for the folder-based browsing model on supported Android versions
 
 ## Building
 
