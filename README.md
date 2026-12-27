@@ -1,214 +1,96 @@
-# NekoVideo
+<p align="center">
+  <img src="app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.webp" width="88" alt="">
+</p>
 
-[![Kotlin](https://img.shields.io/badge/Kotlin-2.0+-blueviolet?logo=kotlin)](https://kotlinlang.org/)
-[![Android](https://img.shields.io/badge/Android-11%2B-green?logo=android)](https://developer.android.com)
-[![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-latest-blue?logo=android)](https://developer.android.com/jetpack/compose)
-[![mpv + Media3](https://img.shields.io/badge/Playback-mpv%20%2B%20Media3-orange?logo=android)](https://mpv.io/)
-[![License](https://img.shields.io/badge/License-GPL%20v3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
+<h1 align="center">NekoVideo</h1>
 
-NekoVideo is an open-source local video player for Android built with Kotlin and Jetpack Compose.
+<p align="center">
+  <a href="https://kotlinlang.org/"><img src="https://img.shields.io/badge/Kotlin-2.2.10-7F52FF?logo=kotlin&amp;logoColor=white" alt="Kotlin 2.2.10"></a>
+  <a href="https://developer.android.com/"><img src="https://img.shields.io/badge/Android-11%2B-27864B?logo=android&amp;logoColor=white" alt="Android 11+"></a>
+  <a href="https://developer.android.com/jetpack/compose"><img src="https://img.shields.io/badge/UI-Jetpack%20Compose-3367D6?logo=jetpackcompose&amp;logoColor=white" alt="Jetpack Compose"></a>
+  <a href="https://mpv.io/"><img src="https://img.shields.io/badge/Playback-mpv%20%2B%20Media3-C45112" alt="Playback with mpv and Media3"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL%20v3-0075B8" alt="GPL v3 license"></a>
+</p>
 
-The app focuses on local playback, folder-based organization, private folders, tag-based organization, and DLNA casting without depending on proprietary cast SDKs.
+<p align="center">
+  A local video player for Android. Browse your folders, pick up where you left off, and cast to your TV.
+</p>
 
-## Highlights
+<p align="center">
+  <a href="https://github.com/FellipitoPV/NekoVideo/releases/latest"><strong>Download the latest APK</strong></a>
+  · <a href="https://github.com/FellipitoPV/NekoVideo/releases">Release notes</a>
+</p>
 
-- Folder-based local video library
-- Video playback powered by mpv with a Media3 media session
-- Picture-in-Picture, mini player, and background playback
-- Continue Watching with reliable progress sync across sessions
-- Pinned folders for quick access from the home screen
-- DLNA / UPnP casting to TVs and renderers on the local network
-- Private folders with password protection, hidden folders, and biometric unlock support
-- Video tags with separate normal/private scopes and automatic backups
-- Optional NekoTrim connection for quick trimming and MKV conversion of selected videos
-- No ads, no analytics, no cloud dependency
+> **Before you install**
+>
+> The release APK requires **Android 11 (API 30) or later** and **64-bit ARM** (`arm64-v8a`). **32-bit Android is unsupported.** [Having trouble installing?](#faq)
 
-## What The App Does
+<p align="center">
+  <a href="docs/images/player-controls.png"><img src="docs/images/player-controls.png" width="94%" alt="Player showing elapsed time and duration together (00:10 / 00:12), playlist position, and playback controls"></a>
+</p>
 
-### Library and File Management
+<p align="center">
+  <a href="docs/images/home.png"><img src="docs/images/home.png" width="23%" alt="Home screen with storage folders"></a>
+  <a href="docs/images/library.png"><img src="docs/images/library.png" width="23%" alt="Video library with thumbnails and durations"></a>
+  <a href="docs/images/actions.png"><img src="docs/images/actions.png" width="23%" alt="Batch actions for two selected videos"></a>
+  <a href="docs/images/settings.png"><img src="docs/images/settings.png" width="23%" alt="Main settings screen"></a>
+</p>
 
-- Browses your storage as real folders instead of forcing a media-library-only view
-- Detects mounted SD cards and USB storage automatically for direct folder browsing
-- Scans and caches folders that contain videos for faster navigation
-- Keeps the last folder list available while the startup scan runs in the background, prioritizing the root and first folders when an index is already saved; manual refresh searches all accessible storage
-- Silently checks for external additions when you enter a folder or return to the app
-- Supports common formats such as `mp4`, `mkv`, `webm`, `avi`, `mov`, `wmv`, `m4v`, `3gp`, and `flv`
-- Uses embedded video covers when available, otherwise generates thumbnails, with memory and disk caching
-- Folder cards preview up to four videos in the current sort order, including private previews during authenticated sessions; small top-right icons identify normal, pinned and locked folders
-- Can show ordinary folders without videos at every level, including empty dot-prefixed folders when private folders are visible
-- Discovers folders containing `.nomedia` independently of showing all folders, with optional private-folder authentication enabled by default
-- Lets you search items inside the current folder
-- Supports alphabetical sorting by name (numbers are treated as text), date, and file size, and remembers the selected order
-- Can show video duration and file size in the grid/list, with hours shown for videos of one hour or longer
-- Allows pinning up to 10 folders for quick access from the home screen
-- Allows creating folders, renaming items, moving items, deleting items, and sharing videos
-- Offers a choice between hiding items in NekoVideo and permanently deleting them, with hidden items restorable from Display settings
-- Folder visibility selects which subfolders appear in the grid, including empty folders; long folder names scroll horizontally to stay readable
-- Uses a compact four-column action menu with Shuffle and New Folder first; New Folder appears without a selection, and Pin/Unpin are offered only for selections containing folders exclusively
-- Reuses loaded lists after file operations instead of rechecking unchanged videos; privacy changes update the view as each operation completes
-- Opens supported video files and direct video links from other apps and accepts individual videos or playlists through Android sharing
+## Features
 
-### Playback
+- **Organize your library.** Browse your phone, SD card, or USB drive. Pin folders, move files in batches, and tag videos. NekoVideo backs up tags automatically on your device.
+- **Open videos from other apps.** Open a file or direct video link in NekoVideo, or share several videos at once to play them as a playlist.
+- **Pick up where you left off.** Choose audio and subtitle tracks during playback. Continue Watching remembers your choices and playback position.
+- **Control playback.** Swipe to adjust brightness or volume, pinch to zoom, and change speed from 0.25× to 2×. Set a sleep timer to pause automatically.
+- **Customize playlists.** Repeat one video or the entire playlist. Shuffle a folder or long-press Shuffle to filter by tag.
+- **Playback control bar.** Pause, resume, or skip to the previous or next video while browsing folders.
+- **Multitasking.** Watch in a floating Picture-in-Picture window or keep listening in the background while using other apps.
+- **Cast to a TV.** Send a video or playlist to a DLNA/UPnP device on your local network and control playback from your phone.
+- **Trim or convert videos.** Connect from NekoTrim to trim clips or convert selected videos to MKV.
 
-- Uses [libmpv for Android](https://github.com/jarnedemeulemeester/libmpv-android) for playback and Media3 for the playback controls and media session
-- Folder playback with playlist navigation and a loading indicator until the selected video's first frame appears
-- The video dims evenly while player controls are visible, and the Android status and navigation bars appear alongside them
-- Shuffle playback for the current folder tree, respecting private-folder visibility and confirming before replacing an active playlist; preparation shows its current stage and percentage
-- Double-tap seek with configurable skip duration
-- Gesture-based seeking in the player, including stacked double-tap skips
-- Vertical swipe gestures for volume and brightness control
-- Playback speed control (0.25x to 2x)
-- Playlist modes: normal, repeat playlist, repeat one, and shuffle; the selected mode is saved and confirmed with a brief message
-- Shuffle keeps the current video and preserves its shuffled order across mode changes; selecting Shuffle again reshuffles the current playlist
-- Sleep timer that pauses playback after a chosen duration
-- Keeps the screen on while video is playing in the local player and lets it time out when paused
-- Pinch-to-zoom during playback, with panning while zoomed and a quick reset to 100%
-- Audio and subtitle track selection in a dialog that adapts to landscape and long track lists
-- External subtitle files in SRT, WebVTT (`.vtt`), ASS, and SSA. mpv renders ASS and SSA styles through libass. WebVTT CSS style blocks are unsupported.
-- Player orientation can follow the video or device rotation, or stay fixed in portrait or landscape; the selected mode is remembered
-- Background playback through `MediaSessionService`, configurable in settings
-- Media notification and lock-screen controls
-- Persistent mini player while browsing the app
-- Continue Watching: resumes where you left off on both the home card and inside folders, showing saved progress and preserving selected audio/subtitle tracks and external subtitles
+## Formats and languages
 
-### Continue Watching
-
-- Shows a resume card on the home screen for the last video in progress
-- Saves progress on pause, on player close, and periodically while playing
-- Clears the card automatically when a video reaches ~95% completion
-- Remembers the selected audio track, subtitle track, and external subtitle file
-- Configurable minimum video duration (1-30 minutes) before progress is tracked
-- Option to include or exclude private videos from progress tracking
-- Option to clear all continue-watching history from settings
-
-### Picture-in-Picture
-
-- Supports automatic Android PiP when leaving active local playback, with an option to disable it in settings
-- Keeps manual PiP available when automatic PiP is disabled
-- Includes previous, play/pause, and next PiP actions
-
-### DLNA Casting
-
-- Discovers DLNA / UPnP renderers on regular Wi-Fi and Wi-Fi Direct networks using SSDP
-- Streams local files through an embedded HTTP server
-- Supports playlist casting, next/previous navigation, and playback state polling
-- Controls Cast playback from the player overlay, with timeline seeking and thumbnail previews
-- Shows an MP4 compatibility notice while casting, with other formats to try if playback has issues
-- Transfers the active video, playlist, and position when connecting; playback remains paused locally after disconnect
-- Continue Watching resumes at the saved position when starting a video on a connected renderer
-- Detects unavailable receivers and returns to paused local playback at the last known position
-- Works without Google Cast SDK or closed-source casting dependencies
-
-### Tags
-
-- Create, rename, and delete tags
-- Assign tags to one or many videos
-- Use No tags in the sort menu to see untagged videos and counts of matching videos and subfolders. The shortcut on a video lets you add tags directly from the folder
-- Preview a single selected video directly from the tags dialog with play/pause, timeline seeking, and a remembered mute setting, without interrupting other audio
-- In portrait mode, the preview adapts to both video orientations, stays open at the end, and places its name and close control near the tags
-- Keep separate tag scopes for normal content and private content
-- Shuffle videos using tag include/exclude filters
-- Preserves tag references when files or folders are renamed or moved
-- Automatic on-device tag backups after each change, with smaller writes for video associations and retries after failed saves
-- Backup import with integrity checks and a recovery copy of the previous tag state, plus manual export and cleanup of stale video associations
-
-### NekoTrim Connection
-
-- Start the connection from NekoTrim; the Connections section appears in NekoVideo settings once an app is connected
-- Select one or more video files to open Quick Trim or Quick MKV Conversion in NekoTrim, including protected videos
-- Saves linked results in a `NekoTrim` subfolder beside the source videos; protected sources keep their results protected
-- Shows queued, processing, completed and failed indicators on videos, following the connected app history and its cleanup
-
-### Private Folders and Protected Content
-
-- Provides a main private folder and lets you protect other folders with a password
-- Supports hidden app-managed folders; the old custom secure-folder setting has been removed
-- Supports biometric unlock after password setup
-- After first password setup and the biometric offer, explains how to show private folders with three quick taps on the top-bar app icon followed by password or biometric authentication; three taps hide them again
-- Keeps protected folders hidden by default when the app starts
-- Treats ordinary `.nomedia` folders separately from protected folders; disabling authentication for `.nomedia` discovery does not unlock protected content
-- Plays locked content without creating decrypted temporary copies on disk
-- Stores recovery information inside new or updated private videos as well as in the folder index, so the app can recognize them after external moves or renames
-- Offers an in-app update for older private videos after password entry and confirmation; conversion includes subfolders, preserves paths and tags, and can resume after interruption
-- Restores recognized protected videos moved into ordinary folders only while private-folder visibility is enabled, without making the destination folder private
-
-Prefer moving protected videos through NekoVideo. Recovery information helps restore recognized files, but external file managers can still disrupt folder organization or tag associations. This recovery format does not replace a separate backup of your videos.
-
-Important: the current protection model is not full-file encryption for every byte of the video. It uses password-derived data, obfuscated file and folder names, protected folder indexes and per-file recovery information, and on-the-fly header deobfuscation during playback.
-
-### Settings
-
-- Playback settings for background playback, auto-hide controls, seek gestures, volume/brightness gestures, continue watching, and sleep timer
-- Interface settings for theme (light, dark, or system; dark mode uses pure black / AMOLED styling) and app language
-- Display settings for durations, file sizes, folders without videos, and `.nomedia` discovery with optional authentication
-- Connections settings are visible only while at least one app is connected
-- Storage settings for clearing the thumbnail cache and continue-watching history, plus Sharp (default), Medium, and Low thumbnail quality; visible thumbnails update as they appear
-- Security settings for password changes and biometric unlock
-- Tag management screens with backup and restore for normal and private tags
-- In-app changelog with individual cards, highlighted text and inline control icons to explain the latest changes
-
-## Supported Languages
-
-The app currently includes support for:
-
-- Portuguese
-- English
-- Spanish
-- French
-- German
-- Russian
-- Hindi
-- Chinese (Simplified)
-- Chinese (Traditional)
-- System default mode
-
-## Tech Stack
-
-| Layer | Technology |
+| | Supported options |
 |---|---|
-| Language | Kotlin + Coroutines |
-| UI | Jetpack Compose + Material 3 |
-| Playback | libmpv and AndroidX Media3 |
-| Background media | MediaSessionService |
-| Navigation | Navigation Compose |
-| Thumbnails | Coil, Glide, MediaMetadataRetriever |
-| Local database | Room |
-| Serialization | Gson |
-| Casting | DLNA / UPnP via SSDP + SOAP |
-| Local streaming | NanoHTTPD |
-| Build | Gradle Kotlin DSL |
+| Video files | MP4, MKV, WebM, AVI, MOV, WMV, M4V, 3GP, FLV |
+| External subtitles | SRT, WebVTT (.vtt), ASS, SSA |
+| Interface | System default, Portuguese, English, Spanish, French, German, Russian, Hindi, Simplified Chinese, Traditional Chinese |
 
-## Privacy
+## Storage and privacy
 
-NekoVideo does not include analytics, ads, or third-party tracking.
+NekoVideo has no ads, analytics, or third-party tracking. It needs local storage access to play your files and may request **All files access** to browse and manage folders.
 
-The app uses the network to play direct video links you open and to discover and control DLNA devices on your local network.
+After setting a password, tap the app icon in the top bar three times to unlock private folders with your password or biometrics. Tap three times again to hide them.
 
-Most media processing is done on-device, including thumbnail generation, tag storage, remux operations, and private-folder handling.
+**Private videos are not fully encrypted.** Move protected files through NekoVideo to preserve their organization and tags, and keep a separate backup.
 
-## Requirements
+## FAQ
 
-* Android 11 (API 30) or higher
-* 64-bit device (`arm64-v8a`). 32-bit (`armeabi-v7a`) is not supported
-* Access to local storage
-* `All files access` may be required for the folder-based browsing model on supported Android versions
+<details>
+<summary>Why won't the APK install on my 64-bit phone?</summary>
 
-## Building
+Some phones have a 64-bit processor but run 32-bit Android. Check whether Android lists `arm64-v8a` as a supported architecture. If it only lists `armeabi-v7a`, the release APK is incompatible.
 
-```bash
-./gradlew assembleDebug
-```
+</details>
 
-Project info:
+<details>
+<summary>Do I need an internet connection?</summary>
 
-- `minSdk = 30`
-- `targetSdk = 36`
-- Current app version in the project: `1.14.1` (`versionCode = 51`)
+Local videos play offline. Direct links need access to the server hosting the video. DLNA casting uses your local network to find and control the receiving device.
 
-## License
+</details>
 
-This project is licensed under the GNU General Public License v3.0.
+<details>
+<summary>How do I change audio or subtitles while casting?</summary>
 
-See [LICENSE](LICENSE) for the full text.
+Check the playback menu on your TV or receiver. The receiving device determines which tracks you can select during DLNA playback.
 
-Copyright © 2025-2026 NKL's
+</details>
+
+## Build from source
+
+NekoVideo uses Kotlin, Jetpack Compose, [libmpv](https://github.com/jarnedemeulemeester/libmpv-android), and AndroidX Media3.
+
+Run `./gradlew assembleDebug` from the project root, or `.\gradlew.bat assembleDebug` in PowerShell. The APK is written to `app/build/outputs/apk/debug/`.
+
+[GNU General Public License v3.0](LICENSE) · Copyright © 2025–2026 NKL's
