@@ -120,7 +120,7 @@ dependencies {
     implementation(libs.coil.compose)
     implementation(libs.androidx.foundation.android)
     implementation(libs.androidx.media3.common.ktx)
-    implementation(libs.androidx.media3.datasource)
+    androidTestImplementation(libs.androidx.media3.datasource)
     implementation(libs.androidx.media3.ui)
     implementation(libs.androidx.media3.session)
     implementation(libs.libmpv)

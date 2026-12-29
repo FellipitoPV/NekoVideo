@@ -83,7 +83,7 @@ object LockedPlaybackSession {
 
     /**
      * Get the XOR key for a specific file based on its parent folder.
-     * Used by HybridDataSource for multi-folder playlist playback.
+     * Used for multi-folder playlist playback.
      */
     fun getXorKeyForFile(filePath: String): ByteArray? {
         val file = File(filePath)

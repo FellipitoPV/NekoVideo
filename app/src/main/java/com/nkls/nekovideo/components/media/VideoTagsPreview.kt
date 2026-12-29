@@ -58,7 +58,6 @@ import androidx.media3.common.MediaItem
 import com.nkls.nekovideo.components.player.playback.MpvPlayer
 import androidx.media3.ui.PlayerView
 import com.nkls.nekovideo.R
-import com.nkls.nekovideo.components.helpers.HybridDataSourceFactory
 import com.nkls.nekovideo.components.helpers.LockedPlaybackSession
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
@@ -106,7 +105,7 @@ internal fun VideoTagsPreview(
     val previewHeight = previewWidth / aspectRatio
 
     val player = remember(videoUri, lifecycle) {
-        MpvPlayer(context, HybridDataSourceFactory(context), handleAudioFocus = false).apply {
+        MpvPlayer(context, handleAudioFocus = false).apply {
             volume = if (isMuted) 0f else 1f
         }
     }

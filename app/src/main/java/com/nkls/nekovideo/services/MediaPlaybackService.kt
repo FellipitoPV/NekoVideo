@@ -27,7 +27,6 @@ import android.net.Uri
 import androidx.media3.session.SessionCommand
 import androidx.media3.session.SessionError
 import androidx.media3.session.SessionResult
-import com.nkls.nekovideo.components.helpers.HybridDataSourceFactory
 import com.nkls.nekovideo.components.helpers.LockedPlaybackSession
 import com.nkls.nekovideo.components.helpers.PlaylistManager
 import com.nkls.nekovideo.components.helpers.PlaylistPlaybackOrder
@@ -116,11 +115,10 @@ class MediaPlaybackService : MediaSessionService() {
             context.startService(intent)
         }
 
-        fun removePlaylistItem(context: Context, removeIndex: Int, nextIndex: Int) {
+        fun removePlaylistItem(context: Context, removeIndex: Int) {
             val intent = Intent(context, MediaPlaybackService::class.java).apply {
                 action = "REMOVE_PLAYLIST_ITEM"
                 putExtra("REMOVE_INDEX", removeIndex)
-                putExtra("NEXT_INDEX", nextIndex)
             }
             context.startService(intent)
         }
@@ -187,7 +185,7 @@ class MediaPlaybackService : MediaSessionService() {
     }
 
     private var mediaSession: MediaSession? = null
-    private var player: Player? = null
+    private var player: MpvPlayer? = null
 
     // AudioFocus
 
@@ -210,8 +208,8 @@ class MediaPlaybackService : MediaSessionService() {
     private var activeSeekIndex: Int? = null
     private var trackedMediaItemUri: String? = null
 
-    private fun createConfiguredPlayer(): Player {
-        return MpvPlayer(this, HybridDataSourceFactory(this)).apply {
+    private fun createConfiguredPlayer(): MpvPlayer {
+        return MpvPlayer(this).apply {
             addListener(playerListener)
         }
     }
@@ -309,7 +307,7 @@ class MediaPlaybackService : MediaSessionService() {
         ): ListenableFuture<SessionResult> {
             when (customCommand.customAction) {
                 COMMAND_SET_VIDEO_SURFACE_SIZE -> {
-                    val output = player as? MpvPlayer
+                    val output = player
                     val width = args.getInt(EXTRA_SURFACE_WIDTH)
                     val height = args.getInt(EXTRA_SURFACE_HEIGHT)
                     if (controller.uid != applicationInfo.uid || output == null || width <= 0 || height <= 0) {
@@ -376,9 +374,7 @@ class MediaPlaybackService : MediaSessionService() {
 
             player?.let { currentPlayer ->
                 val currentPlaylistIndex = currentPlayer.currentMediaItemIndex
-                if (currentPlaylistIndex != PlaylistManager.getCurrentIndex()) {
-                    PlaylistManager.confirmCurrentIndex(currentPlaylistIndex)
-                }
+                PlaylistManager.confirmCurrentIndex(currentPlaylistIndex)
 
                 if (activeSeekIndex == currentPlaylistIndex) {
                     activeSeekIndex = null
@@ -489,9 +485,9 @@ class MediaPlaybackService : MediaSessionService() {
             .setDisplayTitle(title)
             .setArtist("NekoVideo")
 
-        // Keep locked:// URI so HybridDataSource can detect and handle it
         return MediaItem.Builder()
             .setUri(playbackUri)
+            .setTag(uri) // Original path for navigation and casting, including raw # and ? characters.
             .setMediaMetadata(metadataBuilder.build())
             .build()
     }
@@ -504,7 +500,6 @@ class MediaPlaybackService : MediaSessionService() {
 
         val format = ExternalSubtitleFormat.fromFile(subtitleUri, displayName) ?: return false
 
-        val currentPosition = currentPlayer.currentPosition
         val playWhenReady = currentPlayer.playWhenReady
         val updatedItem = currentItem.buildUpon()
             .setSubtitleConfigurations(
@@ -520,11 +515,7 @@ class MediaPlaybackService : MediaSessionService() {
             )
             .build()
 
-        val updatedItems = List(currentPlayer.mediaItemCount) { index ->
-            if (index == currentIndex) updatedItem else currentPlayer.getMediaItemAt(index)
-        }
-
-        currentPlayer.setMediaItems(updatedItems, currentIndex, currentPosition)
+        currentPlayer.replaceMediaItem(currentIndex, updatedItem)
         currentPlayer.prepare()
         currentPlayer.trackSelectionParameters = currentPlayer.trackSelectionParameters
             .buildUpon()
@@ -541,17 +532,12 @@ class MediaPlaybackService : MediaSessionService() {
         val currentItem = currentPlayer.currentMediaItem ?: return false
         if (currentIndex == -1) return false
 
-        val currentPosition = currentPlayer.currentPosition
         val playWhenReady = currentPlayer.playWhenReady
         val updatedItem = currentItem.buildUpon()
             .setSubtitleConfigurations(emptyList())
             .build()
 
-        val updatedItems = List(currentPlayer.mediaItemCount) { index ->
-            if (index == currentIndex) updatedItem else currentPlayer.getMediaItemAt(index)
-        }
-
-        currentPlayer.setMediaItems(updatedItems, currentIndex, currentPosition)
+        currentPlayer.replaceMediaItem(currentIndex, updatedItem)
         currentPlayer.prepare()
         currentPlayer.trackSelectionParameters = currentPlayer.trackSelectionParameters
             .buildUpon()
@@ -589,8 +575,7 @@ class MediaPlaybackService : MediaSessionService() {
             }
             "REMOVE_PLAYLIST_ITEM" -> {
                 val removeIndex = intent.getIntExtra("REMOVE_INDEX", -1)
-                val nextIndex = intent.getIntExtra("NEXT_INDEX", 0)
-                removePlaylistItem(removeIndex, nextIndex)
+                removePlaylistItem(removeIndex)
             }
             "REFRESH_PLAYER" -> {
                 refreshPlayerWithCurrentState()
@@ -716,7 +701,6 @@ class MediaPlaybackService : MediaSessionService() {
         isUpdatingMetadata = true // ✅ Evita processamento de onMediaItemTransition
         pendingSeekIndex = null
         activeSeekIndex = null
-        PlaylistManager.setPlaylist(playlist, initialIndex)
         ContinueWatchingStore.setPlaybackActive(playlist.isNotEmpty())
         pendingContinueWatchingRestore = buildPendingContinueWatchingRestore(
             playlist = playlist,
@@ -737,7 +721,6 @@ class MediaPlaybackService : MediaSessionService() {
             this.playWhenReady = playWhenReady
         }
 
-        PlaylistManager.syncLoadedWindow(player?.currentMediaItemIndex ?: initialIndex)
 
         isUpdatingMetadata = false
 
@@ -784,7 +767,7 @@ class MediaPlaybackService : MediaSessionService() {
             playWhenReady = true
         }
 
-        PlaylistManager.syncLoadedWindow(nextIndex)
+        player?.let { PlaylistManager.attach(it.playlist) }
 
         isUpdatingMetadata = false
 
@@ -983,7 +966,7 @@ class MediaPlaybackService : MediaSessionService() {
         PlaylistManager.confirmCurrentIndex(currentIndex)
     }
 
-    private fun removePlaylistItem(removeIndex: Int, nextIndex: Int) {
+    private fun removePlaylistItem(removeIndex: Int) {
         player?.let { currentPlayer ->
             if (removeIndex !in 0 until currentPlayer.mediaItemCount) {
                 Log.w("MediaPlaybackService", "removePlaylistItem ignorado: índice inválido $removeIndex/${currentPlayer.mediaItemCount}")
@@ -1001,8 +984,7 @@ class MediaPlaybackService : MediaSessionService() {
                 return
             }
 
-            val targetIndex = nextIndex.coerceIn(0, currentPlayer.mediaItemCount - 1)
-            PlaylistManager.syncLoadedWindow(targetIndex)
+            PlaylistManager.confirmCurrentIndex(currentPlayer.currentMediaItemIndex)
         }
     }
 
@@ -1013,20 +995,9 @@ class MediaPlaybackService : MediaSessionService() {
         pendingSeekIndex = null
         activeSeekIndex = null
 
-        val currentPosition = currentPlayer.currentPosition
-        val currentMediaIndex = currentPlayer.currentMediaItemIndex
-        val shouldPlayWhenReady = currentPlayer.playWhenReady
-        val currentPlaylist = List(currentPlayer.mediaItemCount, currentPlayer::getMediaItemAt)
-
-        // Reopen the source while keeping the session and its video surface attached.
-        currentPlayer.run {
-            stop()
-            if (currentPlaylist.isNotEmpty()) {
-                setMediaItems(currentPlaylist, currentMediaIndex, currentPosition)
-                playWhenReady = shouldPlayWhenReady
-                prepare()
-            }
-        }
+        // The controller retains position, order, selected item, output and play intent on stop.
+        currentPlayer.stop()
+        if (currentPlayer.mediaItemCount > 0) currentPlayer.prepare()
 
         isUpdatingMetadata = false
 

@@ -12,7 +12,6 @@ import androidx.annotation.OptIn
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
-import androidx.media3.datasource.DefaultDataSource
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.nkls.nekovideo.components.player.playback.MpvPlayer
@@ -43,7 +42,7 @@ class MpvLoopDeviceTest {
             var previousFrame = 0L
             var maxGap = 0L
             instrumentation.runOnMainSync {
-                val active = MpvPlayer(context, DefaultDataSource.Factory(context), handleAudioFocus = false)
+                val active = MpvPlayer(context, handleAudioFocus = false)
                 player = active
                 reader.setOnImageAvailableListener({ source ->
                     source.acquireLatestImage()?.use {
@@ -83,6 +82,58 @@ class MpvLoopDeviceTest {
         }
     }
 
+    @Test fun nextVideoFirstFrameWhilePaused() = checkNextFrame(playing = false)
+    @Test fun nextVideoFirstFrameWhilePlaying() = checkNextFrame(playing = true)
+
+    private fun checkNextFrame(playing: Boolean) {
+        val files = List(2) { copyAsset("playback-formats/h264-aac.mp4") }
+        val reader = ImageReader.newInstance(320, 180, ImageFormat.PRIVATE, 3, HardwareBuffer.USAGE_GPU_SAMPLED_IMAGE)
+        val frames = java.util.concurrent.LinkedBlockingQueue<Pair<Int, Long>>()
+        var player: MpvPlayer? = null
+        try {
+            instrumentation.runOnMainSync {
+                val active = MpvPlayer(context, handleAudioFocus = false)
+                player = active
+                reader.setOnImageAvailableListener({ it.acquireLatestImage()?.close() }, Handler(Looper.getMainLooper()))
+                active.addListener(object : Player.Listener {
+                    override fun onRenderedFirstFrame() {
+                        frames.offer(active.currentMediaItemIndex to SystemClock.elapsedRealtime())
+                    }
+                })
+                active.setVideoSurface(reader.surface)
+                active.setMediaItems(List(7) { MediaItem.fromUri(Uri.fromFile(files[it % 2])) })
+                active.volume = 0f
+                active.prepare()
+                if (playing) active.play()
+            }
+            val samples = mutableListOf<Long>()
+            for (index in 0..6) {
+                var start = 0L
+                if (index > 0) {
+                    SystemClock.sleep(if (playing) 1000 else 500)
+                    instrumentation.runOnMainSync {
+                        start = SystemClock.elapsedRealtime()
+                        player!!.seekToNextMediaItem()
+                    }
+                }
+                val frame = checkNotNull(frames.poll(10, java.util.concurrent.TimeUnit.SECONDS)) {
+                    "No first frame for item $index"
+                }
+                assertEquals(index, frame.first)
+                if (index > 0) samples.add(frame.second - start)
+            }
+            Log.i("NekoLoopTest", "manual playing=$playing firstFrameMs=$samples")
+            instrumentation.runOnMainSync { assertEquals(playing, player!!.playWhenReady) }
+        } finally {
+            instrumentation.runOnMainSync {
+                reader.setOnImageAvailableListener(null, null)
+                player?.release()
+                reader.close()
+            }
+            files.forEach { it.delete() }
+        }
+    }
+
     @Test fun manualNavigationKeepsPauseAndResetsPosition() {
         val files = listOf("playback-formats/h264-aac.mp4", "loop.gif").map { copyAsset(it) }
         val reader = ImageReader.newInstance(320, 180, ImageFormat.PRIVATE, 3, HardwareBuffer.USAGE_GPU_SAMPLED_IMAGE)
@@ -103,13 +154,35 @@ class MpvLoopDeviceTest {
         try {
             instrumentation.runOnMainSync {
                 reader.setOnImageAvailableListener({ it.acquireLatestImage()?.close() }, Handler(Looper.getMainLooper()))
-                player = MpvPlayer(context, DefaultDataSource.Factory(context), handleAudioFocus = false)
+                player = MpvPlayer(context, handleAudioFocus = false)
                 player.setVideoSurface(reader.surface)
                 player.setMediaItems(files.map { MediaItem.fromUri(Uri.fromFile(it)) })
                 player.prepare()
             }
             awaitReady(0, 0)
-            instrumentation.runOnMainSync { player.seekTo(1, 400L) }
+            // Insert a copy of the current MP4 before the GIF and wrap to item zero.
+            instrumentation.runOnMainSync {
+                player.addMediaItem(1, MediaItem.fromUri(Uri.fromFile(files[0])))
+                player.seekToDefaultPosition(1)
+            }
+            awaitReady(1, 0)
+            instrumentation.runOnMainSync {
+                check(player.duration > 1500) { "Stale GIF opened after queue insertion" }
+                player.removeMediaItem(0)
+                player.repeatMode = Player.REPEAT_MODE_ONE
+                player.repeatMode = Player.REPEAT_MODE_ALL
+                player.seekToDefaultPosition(1)
+            }
+            awaitReady(1, 0)
+            instrumentation.runOnMainSync {
+                check(player.duration in 500L..1500L) { "Expected GIF after queue edit" }
+                player.seekToNextMediaItem()
+            }
+            awaitReady(0, 0)
+            instrumentation.runOnMainSync {
+                player.repeatMode = Player.REPEAT_MODE_OFF
+                player.seekTo(1, 400L)
+            }
             awaitReady(1, 400)
             instrumentation.runOnMainSync { player.seekToDefaultPosition(0) }
             awaitReady(0, 0)
@@ -144,7 +217,7 @@ class MpvLoopDeviceTest {
             val gaps = mutableListOf<Long>()
             var longestGap = 0L
             instrumentation.runOnMainSync {
-                val active = MpvPlayer(context, DefaultDataSource.Factory(context), handleAudioFocus = false)
+                val active = MpvPlayer(context, handleAudioFocus = false)
                 player = active
                 reader.setOnImageAvailableListener({ source ->
                     source.acquireLatestImage()?.use {

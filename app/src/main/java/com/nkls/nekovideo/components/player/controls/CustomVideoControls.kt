@@ -1424,28 +1424,14 @@ suspend fun deleteCurrentVideo(
         }
 
         if (success) {
-            val removedPlaylistIndex = PlaylistManager.getCurrentIndex()
-
             withContext(kotlinx.coroutines.Dispatchers.Main) {
+                val removedIndex = PlaylistManager.getCurrentIndex()
                 onVideoDeleted(videoPath)
-            }
-
-            when (val result = PlaylistManager.removeCurrent()) {
-                is PlaylistManager.RemovalResult.Success -> {
-                    // SEMPRE atualizar o player após exclusão usando a função correta
-                    MediaPlaybackService.removePlaylistItem(
-                        context,
-                        removeIndex = removedPlaylistIndex,
-                        nextIndex = PlaylistManager.getCurrentIndex()
-                    )
-                }
-                PlaylistManager.RemovalResult.PlaylistEmpty -> {
+                if (PlaylistManager.getTotalSize() <= 1) {
                     MediaPlaybackService.stopService(context)
+                } else {
+                    MediaPlaybackService.removePlaylistItem(context, removedIndex)
                 }
-                else -> {}
-            }
-
-            withContext(kotlinx.coroutines.Dispatchers.Main) {
                 android.widget.Toast.makeText(
                     context,
                     context.getString(R.string.video_delete_success),

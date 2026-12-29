@@ -29,6 +29,7 @@ import com.nkls.nekovideo.components.helpers.FolderLockManager
 import com.nkls.nekovideo.components.helpers.LockedPlaybackSession
 import com.nkls.nekovideo.components.helpers.PlaylistManager
 import com.nkls.nekovideo.components.helpers.supportedVideoExtensions
+import com.nkls.nekovideo.components.player.playback.openPrivateVideoDescriptor
 import com.nkls.nekovideo.components.player.playback.reportVideoSurfaceSize
 import java.io.File
 import java.util.concurrent.TimeUnit
@@ -153,8 +154,21 @@ class AdvertisedFormatsDeviceTest {
             val salt = checkNotNull(FolderLockManager.getSalt(path))
             LockedPlaybackSession.start(FolderLockManager.deriveXorKey(password, salt), manifest, path, password)
             val file = File(path, manifest.files.single().obfuscatedName)
-            val failure = checkPlayback(scenario, controller, Uri.parse("locked://${file.absolutePath}"))
+            val uri = Uri.parse("locked://${file.absolutePath}")
+            val sample = instrumentation.context.assets.open("playback-formats/wmv2-wma2.wmv").use { it.readBytes() }
+            openPrivateVideoDescriptor(context, uri).use { descriptor ->
+                check(descriptor.statSize == sample.size.toLong())
+                val buffer = ByteArray(64)
+                for (offset in listOf(0, sample.size - buffer.size, 8176)) {
+                    val count = android.system.Os.pread(descriptor.fileDescriptor, buffer, 0, buffer.size, offset.toLong())
+                    check(count == buffer.size && buffer.contentEquals(sample.copyOfRange(offset, offset + count)))
+                }
+            }
+            val failure = checkPlayback(scenario, controller, uri)
             assertTrue(failure, failure == null)
+            LockedPlaybackSession.removeSession(path)
+            val denied = runCatching { openPrivateVideoDescriptor(context, uri).close() }.exceptionOrNull()
+            assertTrue("A closed session must reject new descriptors", denied is java.io.IOException)
         } finally {
             LockedPlaybackSession.removeSession(path)
             if (path.startsWith(root.absolutePath + File.separator)) {

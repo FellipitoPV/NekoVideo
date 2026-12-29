@@ -14,7 +14,7 @@ import java.io.File
 import java.io.RandomAccessFile
 
 /**
- * Custom DataSource for ExoPlayer that reverses XOR on the first 8KB of locked video files.
+ * Compatibility data source for the ExoPlayer interoperability tests.
  * Allows seamless playback of locked content without creating temporary decrypted files.
  */
 @OptIn(UnstableApi::class)

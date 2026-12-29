@@ -1,161 +1,80 @@
 package com.nkls.nekovideo.components.helpers
 
-import android.util.Log
+import com.nkls.nekovideo.components.player.playback.PlaybackQueue
+import com.nkls.nekovideo.components.player.playback.PlaylistView
 
+/** Navigation facade. Only a pending launch or a cast handoff needs a separate list of paths.
+ * Once the service attaches, every read goes to its queue, including the confirmed index.
+ */
 object PlaylistManager {
-    private var fullPlaylist: MutableList<String> = mutableListOf()
-    private var currentIndex = 0
-    private var requestedIndex = 0
+    private val pending = PlaybackQueue<String> { it }
+    private var playlist: PlaylistView = pending
+    private var requested: Int? = null
+    val isShuffleEnabled get() = playlist.shuffled
 
-    // Estado
-    var isShuffleEnabled = false
-        private set
+    internal fun attach(active: PlaylistView) {
+        playlist = active
+        pending.set(emptyList(), 0)
+        requested = null
+    }
 
     fun setPlaylist(playlist: List<String>, startIndex: Int = 0, shuffle: Boolean = false) {
-        if (playlist.isEmpty()) {
-            clear()
-            return
-        }
-
-        fullPlaylist = playlist.toMutableList()
-        isShuffleEnabled = shuffle
-
-        if (shuffle) {
-            isShuffleEnabled = true
-            fullPlaylist.shuffle()
-            currentIndex = 0
-            requestedIndex = 0
-        } else {
-            currentIndex = startIndex.coerceIn(0, fullPlaylist.size - 1)
-            requestedIndex = currentIndex
-        }
-
+        val shuffled = shuffle && playlist.isNotEmpty()
+        pending.set(if (shuffled) playlist.shuffled() else playlist, if (shuffled) 0 else startIndex, shuffled)
+        this.playlist = pending
+        requested = null
     }
 
-    /** Returns the new queue as indices into the previous queue, preserving the playing item. */
+    fun clear() = setPlaylist(emptyList())
+
+    // Standalone queues (including the recovery lab) have no attached playback service.
     fun setShuffleEnabled(enabled: Boolean): List<Int> {
-        if (isShuffleEnabled == enabled) return fullPlaylist.indices.toList()
-        isShuffleEnabled = enabled
-        // Leaving shuffle changes playback behavior; the shuffled queue remains the playlist.
-        if (!enabled || fullPlaylist.isEmpty()) return fullPlaylist.indices.toList()
-        val playingIndex = currentIndex
-        val order = listOf(playingIndex) + fullPlaylist.indices.filter { it != playingIndex }.shuffled()
-        fullPlaylist = order.map { fullPlaylist[it] }.toMutableList()
-        currentIndex = order.indexOf(playingIndex).coerceAtLeast(0)
-        requestedIndex = currentIndex
-        isShuffleEnabled = enabled
-        return order
-    }
-
-    fun clear() {
-        fullPlaylist.clear()
-        currentIndex = 0
-        requestedIndex = 0
-        isShuffleEnabled = false
-    }
-
-    fun getCurrentWindow(): List<String> {
-        return fullPlaylist.toList()
-    }
-
-    fun getWindowStartIndex(): Int {
-        return 0
-    }
-
-    fun getCurrentIndexInWindow(): Int {
-        return currentIndex
-    }
-
-    fun next(): NavigationResult {
-        if (fullPlaylist.isEmpty()) return NavigationResult.Empty
-
-        val targetIndex = requestedIndex + 1
-
-        if (targetIndex >= fullPlaylist.size) {
-            requestedIndex = fullPlaylist.size - 1
-            return NavigationResult.EndOfPlaylist
-        }
-
-        requestedIndex = targetIndex
-        Log.d("PlaylistManager", "Next requested: index $requestedIndex/${fullPlaylist.size} (confirmed=$currentIndex)")
-        return NavigationResult.Success(fullPlaylist[requestedIndex], needsWindowUpdate())
-    }
-
-    fun previous(): NavigationResult {
-        if (fullPlaylist.isEmpty()) return NavigationResult.Empty
-
-        val targetIndex = requestedIndex - 1
-
-        if (targetIndex < 0) {
-            requestedIndex = 0
-            return NavigationResult.StartOfPlaylist
-        }
-
-        requestedIndex = targetIndex
-        Log.d("PlaylistManager", "Previous requested: index $requestedIndex/${fullPlaylist.size} (confirmed=$currentIndex)")
-        return NavigationResult.Success(fullPlaylist[requestedIndex], needsWindowUpdate())
-    }
-
-    fun jumpTo(index: Int): NavigationResult {
-        if (fullPlaylist.isEmpty()) return NavigationResult.Empty
-        if (index !in fullPlaylist.indices) return NavigationResult.InvalidIndex
-
-        requestedIndex = index
-        Log.d("PlaylistManager", "Jump requested: index $requestedIndex/${fullPlaylist.size} (confirmed=$currentIndex)")
-        return NavigationResult.Success(fullPlaylist[requestedIndex], true)
-    }
-
-    private fun needsWindowUpdate(): Boolean {
-        return false
-    }
-
-    fun syncLoadedWindow(currentIndexInWindow: Int) {
-        currentIndex = currentIndexInWindow.coerceIn(0, (fullPlaylist.size - 1).coerceAtLeast(0))
-        requestedIndex = currentIndex
+        check(playlist === pending)
+        requested = null
+        return pending.setShuffleEnabled(enabled)
     }
 
     fun confirmCurrentIndex(index: Int) {
-        currentIndex = index.coerceIn(0, (fullPlaylist.size - 1).coerceAtLeast(0))
-        requestedIndex = currentIndex
+        if (playlist === pending) pending.select(index)
+        requested = null
+    }
+
+    fun next(): NavigationResult = when {
+        playlist.size == 0 -> NavigationResult.Empty
+        !hasNext() -> NavigationResult.EndOfPlaylist
+        else -> request(getRequestedIndex() + 1, false)
+    }
+
+    fun previous(): NavigationResult = when {
+        playlist.size == 0 -> NavigationResult.Empty
+        !hasPrevious() -> NavigationResult.StartOfPlaylist
+        else -> request(getRequestedIndex() - 1, false)
+    }
+
+    fun jumpTo(index: Int) = request(index, true)
+
+    private fun request(index: Int, jump: Boolean): NavigationResult {
+        if (playlist.size == 0) return NavigationResult.Empty
+        if (index !in 0 until playlist.size) return NavigationResult.InvalidIndex
+        requested = index
+        return NavigationResult.Success(playlist.pathAt(index), jump)
     }
 
     fun removeCurrent(): RemovalResult {
-        if (fullPlaylist.isEmpty()) return RemovalResult.Empty
-
-        fullPlaylist.removeAt(currentIndex)
-
-        if (fullPlaylist.isEmpty()) {
-            currentIndex = 0
-            requestedIndex = 0
-            return RemovalResult.PlaylistEmpty
-        }
-
-        if (currentIndex >= fullPlaylist.size) {
-            currentIndex = fullPlaylist.size - 1
-        }
-
-        requestedIndex = currentIndex
-
-        val nextVideo = fullPlaylist.getOrNull(currentIndex)
-
-        return if (nextVideo != null) {
-            RemovalResult.Success(nextVideo, true)
-        } else {
-            RemovalResult.PlaylistEmpty
-        }
+        if (playlist.size == 0) return RemovalResult.Empty
+        val index = playlist.index
+        requested = null
+        check(playlist === pending) { "The service owns the attached queue" }
+        pending.replace(index, index + 1, emptyList()) { a, b -> a == b }
+        return pending.current?.let { RemovalResult.Success(it.item, true) } ?: RemovalResult.PlaylistEmpty
     }
 
-    fun getTotalSize(): Int = fullPlaylist.size
-
-    fun getCurrentIndex(): Int = currentIndex
-
-    fun getRequestedIndex(): Int = requestedIndex
-
-    fun hasNext(): Boolean = requestedIndex < fullPlaylist.size - 1
-
-    fun hasPrevious(): Boolean = requestedIndex > 0
-
-    fun getFullPlaylist(): List<String> = fullPlaylist.toList()
+    fun getTotalSize() = playlist.size
+    fun getCurrentIndex() = playlist.index
+    fun getRequestedIndex() = requested ?: playlist.index
+    fun hasNext() = getRequestedIndex() < playlist.size - 1
+    fun hasPrevious() = getRequestedIndex() > 0
+    fun getFullPlaylist(): List<String> = List(playlist.size, playlist::pathAt)
 
     sealed class NavigationResult {
         data class Success(val videoPath: String, val needsWindowUpdate: Boolean) : NavigationResult()
@@ -170,5 +89,4 @@ object PlaylistManager {
         object PlaylistEmpty : RemovalResult()
         object Empty : RemovalResult()
     }
-
 }

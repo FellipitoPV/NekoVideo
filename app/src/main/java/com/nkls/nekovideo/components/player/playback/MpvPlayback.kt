@@ -14,19 +14,6 @@ import android.view.Surface
 import android.view.SurfaceHolder
 import android.view.SurfaceView
 import android.view.TextureView
-import androidx.annotation.OptIn
-import androidx.media3.common.C
-import androidx.media3.common.Format
-import androidx.media3.common.MediaItem
-import androidx.media3.common.MimeTypes
-import androidx.media3.common.PlaybackException
-import androidx.media3.common.Player
-import androidx.media3.common.TrackGroup
-import androidx.media3.common.TrackSelectionParameters
-import androidx.media3.common.Tracks
-import androidx.media3.common.VideoSize
-import androidx.media3.common.util.UnstableApi
-import androidx.media3.datasource.DataSource
 import dev.jdtech.mpv.MPVLib
 import dev.jdtech.mpv.MPVLib.MpvEvent
 import dev.jdtech.mpv.MPVLib.MpvFormat
@@ -45,10 +32,10 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-@OptIn(UnstableApi::class)
 internal class MpvPlayback(
     private val context: Context,
     private val handler: Handler,
+    private val normalizeLanguage: (String?) -> String?,
     initialPlayWhenReady: Boolean,
     private val handleAudioFocus: Boolean,
     initiallyAllowBackgroundPlayback: Boolean,
@@ -77,14 +64,16 @@ internal class MpvPlayback(
     private var replacingFile = false
     private var closed = false
     private var playbackRestarted = false
+    private var loopRequested = false
     private var looping = false
     private var firstFramePending = false
     private var firstFrameReported = false
     private var seekBeforeLoaded: Long? = null
     private var seekTarget: Long? = null
     private var bufferingForCache = false
-    private var trackSelectionParameters = TrackSelectionParameters.DEFAULT
-    private var availableTracks = Tracks.EMPTY
+    private var trackSelectionParameters = TrackPreferences()
+    var availableTracks: List<PlaybackTrack> = emptyList()
+        private set
     private val fallBackToSoftwareDecoding = Runnable {
         if (!closed && error == null && !playbackRestarted) {
             onDecoderStalled()
@@ -100,9 +89,9 @@ internal class MpvPlayback(
         .setOnAudioFocusChangeListener(::onAudioFocusChanged, handler)
         .build()
 
-    var playbackState = Player.STATE_BUFFERING
+    var playbackState = PlaybackState.BUFFERING
         private set
-    var error: PlaybackException? = null
+    var error: Throwable? = null
         private set
     var playWhenReady = initialPlayWhenReady
         private set
@@ -110,16 +99,16 @@ internal class MpvPlayback(
         private set
     private val canPlay: Boolean
         get() = playWhenReady && !suppressed
-    var durationMs = C.TIME_UNSET
+    var durationMs: Long? = null
         private set
     var positionMs = 0L
         private set
     var seekable = false
         private set
-    var videoSize = VideoSize.UNKNOWN
+    var videoSize: Size? = null
         private set
     val canRestoreOnNewOutput: Boolean
-        get() = loadRequested && playbackState != Player.STATE_ENDED && error == null
+        get() = loadRequested && playbackState != PlaybackState.ENDED && error == null
 
     private val holderCallback = object : SurfaceHolder.Callback {
         override fun surfaceCreated(holder: SurfaceHolder) = setSurface(holder.surface)
@@ -165,7 +154,7 @@ internal class MpvPlayback(
                     for (subtitle in subtitleSources) mpv.command(arrayOf("sub-add", subtitle, "auto"))
                     refreshTracks()
                     applyTrackSelection()
-                    if (hardwareDecoding && surface != null && availableTracks.isTypeSupported(C.TRACK_TYPE_VIDEO)) {
+                    if (hardwareDecoding && surface != null && availableTracks.any { it.type == "video" }) {
                         // Some MediaCodec implementations can stall before returning their first frame.
                         handler.postDelayed(fallBackToSoftwareDecoding, FIRST_FRAME_FALLBACK_MS)
                     }
@@ -175,6 +164,7 @@ internal class MpvPlayback(
                     handler.removeCallbacks(fallBackToSoftwareDecoding)
                     playbackRestarted = true
                     seekTarget = null
+                    syncLoopFile()
                     if (canPlay) {
                         mpv.getPropertyDouble("time-pos")?.let { positionMs = (it * 1_000).roundToLong().coerceAtLeast(0) }
                     }
@@ -198,7 +188,7 @@ internal class MpvPlayback(
                 }
                 else -> return@postEvent
             }
-            if (playbackRestarted && !firstFrameReported && surface != null && videoSize != VideoSize.UNKNOWN) {
+            if (playbackRestarted && !firstFrameReported && surface != null && videoSize != null) {
                 firstFrameReported = true
                 firstFramePending = true
             }
@@ -229,7 +219,7 @@ internal class MpvPlayback(
             when (property) {
                 "seekable" -> seekable = value
                 "eof-reached" -> if (value && loaded) {
-                    playbackState = Player.STATE_ENDED
+                    playbackState = PlaybackState.ENDED
                     onEnded()
                     return@postEvent
                 }
@@ -248,13 +238,12 @@ internal class MpvPlayback(
     private fun postEvent(startFile: Boolean = false, action: () -> Unit) {
         handler.post {
             // loadfile replace emits END_FILE for the old item before START_FILE for the new one.
-            if (!closed && error == null && playbackState != Player.STATE_ENDED &&
+            if (!closed && error == null && playbackState != PlaybackState.ENDED &&
                 (!replacingFile || startFile)) action()
         }
     }
 
-    fun open(item: MediaItem, factory: DataSource.Factory, position: Long) {
-        val config = checkNotNull(item.localConfiguration)
+    fun open(config: PlaybackSource, position: Long) {
         positionMs = position
         for ((option, value) in mapOf(
             "config" to "no",
@@ -263,6 +252,7 @@ internal class MpvPlayback(
             "vo" to "null",
             "gpu-context" to "android",
             "opengl-es" to "yes",
+            "video-latency-hacks" to "yes",
             "hwdec" to if (hardwareDecoding) "mediacodec" else "no",
             "ao" to "opensles,aaudio,audiotrack",
             "pause" to "yes",
@@ -276,6 +266,9 @@ internal class MpvPlayback(
         )) {
             check(mpv.setOptionString(option, value) >= 0) { "Could not configure libmpv option $option" }
         }
+        // OpenSL ES defaults to 250 ms of device audio. A shorter queue reduces the
+        // wait for outstanding samples when looping or switching local files.
+        if (config.uri.scheme == "file") mpv.setOptionString("opensles-buffer-size-in-ms", "80")
         mpv.addObserver(events)
         mpv.init()
         mpv.observeProperty("time-pos", MpvFormat.MPV_FORMAT_DOUBLE)
@@ -285,10 +278,10 @@ internal class MpvPlayback(
         mpv.observeProperty("paused-for-cache", MpvFormat.MPV_FORMAT_FLAG)
         mpv.observeProperty("track-list", MpvFormat.MPV_FORMAT_NONE)
         val uri = config.uri
-        localFile = uri.scheme == "file" && config.subtitleConfigurations.isEmpty()
+        localFile = uri.scheme == "file" && config.subtitles.isEmpty()
         val mediaSource = when (uri.scheme) {
             "locked" -> {
-                val descriptor = openPrivateVideoDescriptor(context, factory, uri)
+                val descriptor = openPrivateVideoDescriptor(context, uri)
                 input = descriptor
                 "fd://${descriptor.fd}"
             }
@@ -319,7 +312,7 @@ internal class MpvPlayback(
                     return@launch
                 }
             }
-            for (subtitle in config.subtitleConfigurations) {
+            for (subtitle in config.subtitles) {
                 try {
                     subtitleSources.add(openSubtitleSource(subtitle))
                 } catch (error: IOException) {
@@ -348,7 +341,7 @@ internal class MpvPlayback(
         }
     }
 
-    private suspend fun openSubtitleSource(subtitle: MediaItem.SubtitleConfiguration): String {
+    private suspend fun openSubtitleSource(subtitle: PlaybackSource.Subtitle): String {
         val uri = subtitle.uri
         if (uri.scheme == "file") return uri.path ?: throw IOException("Missing subtitle path")
         if (uri.scheme != "content") return uri.toString()
@@ -376,24 +369,24 @@ internal class MpvPlayback(
 
     /** Keep the renderer, surface and audio focus for ordinary local playlist transitions.
      * Descriptor-backed sources and external subtitles need their own resource lifetime. */
-    fun replaceLocalFile(item: MediaItem, position: Long): Boolean {
-        val config = item.localConfiguration ?: return false
+    fun replaceLocalFile(config: PlaybackSource, position: Long): Boolean {
         val path = config.uri.path ?: return false
         if (!localFile || !loaded || closed || error != null || !hardwareDecoding ||
-            config.uri.scheme != "file" || config.subtitleConfigurations.isNotEmpty()) return false
+            config.uri.scheme != "file" || config.subtitles.isNotEmpty()) return false
 
         handler.removeCallbacks(fallBackToSoftwareDecoding)
         replacingFile = true
         loaded = false
         playbackRestarted = false
+        syncLoopFile()
         bufferingForCache = false
         firstFrameReported = false
         firstFramePending = false
-        videoSize = VideoSize.UNKNOWN
-        availableTracks = Tracks.EMPTY
-        durationMs = C.TIME_UNSET
+        videoSize = null
+        availableTracks = emptyList()
+        durationMs = null
         seekable = false
-        playbackState = Player.STATE_BUFFERING
+        playbackState = PlaybackState.BUFFERING
         source = path
         positionMs = position
         seekBeforeLoaded = null
@@ -490,13 +483,20 @@ internal class MpvPlayback(
         val height = mpv.getPropertyInt("dheight") ?: return
         val rotation = mpv.getPropertyInt("video-out-params/rotate") ?: 0
         if (width > 0 && height > 0) {
-            videoSize = if (rotation % 180 == 0) VideoSize(width, height) else VideoSize(height, width)
+            videoSize = if (rotation % 180 == 0) Size(width, height) else Size(height, width)
         }
     }
 
     fun consumeFirstFrame(): Boolean = firstFramePending.also { firstFramePending = false }
 
     fun setLoopFile(enabled: Boolean) {
+        loopRequested = enabled
+        syncLoopFile()
+    }
+
+    private fun syncLoopFile() {
+        // Wait for playback to start on each file, then keep the loop across pauses and seeks.
+        val enabled = loopRequested && loaded && (looping || (playbackRestarted && canPlay))
         if (looping == enabled) return
         looping = enabled
         mpv.setPropertyString("loop-file", if (enabled) "inf" else "no")
@@ -526,81 +526,49 @@ internal class MpvPlayback(
 
     fun setPlaybackSpeed(speed: Float) = mpv.setPropertyDouble("speed", speed.toDouble())
 
-    fun setTrackSelection(parameters: TrackSelectionParameters) {
+    fun setTrackSelection(parameters: TrackPreferences) {
         trackSelectionParameters = parameters
         if (loaded) applyTrackSelection()
     }
 
-    fun tracks(): Tracks = availableTracks
-
     private fun refreshTracks() {
         val count = mpv.getPropertyInt("track-list/count") ?: return
-        availableTracks = Tracks(buildList {
+        availableTracks = buildList {
             for (index in 0 until count) {
                 val path = "track-list/$index"
                 val id = mpv.getPropertyInt("$path/id") ?: continue
                 val type = mpv.getPropertyString("$path/type") ?: continue
-                val mime = when (type) {
-                    "audio" -> MimeTypes.AUDIO_UNKNOWN
-                    "video" -> MimeTypes.VIDEO_UNKNOWN
-                    "sub" -> MimeTypes.TEXT_UNKNOWN
-                    else -> continue
-                }
+                if (type != "audio" && type != "video" && type != "sub") continue
                 val language = mpv.getPropertyString("$path/lang")
-                val codec = mpv.getPropertyString("$path/codec")
-                val format = Format.Builder().setId(id.toString()).setSampleMimeType(mime)
-                    .setLabel(mpv.getPropertyString("$path/title") ?: language ?: codec)
-                    .setLanguage(language).setCodecs(codec)
-                val selected = mpv.getPropertyBoolean("$path/selected") == true
-                if (type == "audio") {
-                    mpv.getPropertyInt("$path/demux-channel-count")?.let(format::setChannelCount)
-                    mpv.getPropertyInt("$path/demux-samplerate")?.let(format::setSampleRate)
-                }
-                if (type == "video") {
-                    mpv.getPropertyInt("$path/demux-w")?.let(format::setWidth)
-                    mpv.getPropertyInt("$path/demux-h")?.let(format::setHeight)
-                }
-                val group = TrackGroup("mpv-$type-$id", format.build())
-                add(Tracks.Group(group, false, intArrayOf(C.FORMAT_HANDLED), booleanArrayOf(selected)))
+                add(PlaybackTrack(
+                    id, type, normalizeLanguage(language), mpv.getPropertyString("$path/codec"),
+                    mpv.getPropertyString("$path/title") ?: language,
+                    mpv.getPropertyBoolean("$path/selected") == true,
+                    if (type == "audio") mpv.getPropertyInt("$path/demux-channel-count") else null,
+                    if (type == "audio") mpv.getPropertyInt("$path/demux-samplerate") else null,
+                    if (type == "video") mpv.getPropertyInt("$path/demux-w") else null,
+                    if (type == "video") mpv.getPropertyInt("$path/demux-h") else null
+                ))
             }
-        })
+        }
     }
 
     private fun applyTrackSelection() {
-        selectTrack(C.TRACK_TYPE_AUDIO, "aid", trackSelectionParameters.preferredAudioLanguages)
-        selectTrack(C.TRACK_TYPE_TEXT, "sid", trackSelectionParameters.preferredTextLanguages)
-    }
-
-    private fun selectTrack(type: Int, property: String, languages: List<String>) {
-        val groups = availableTracks.groups.filter { it.type == type }
-        val selected = groups.firstOrNull { it.isSelected }
-        val override = trackSelectionParameters.overrides.values.firstOrNull { it.type == type }
-        val matching = groups.firstOrNull { it.mediaTrackGroup.id == override?.mediaTrackGroup?.id }
-        if (type in trackSelectionParameters.disabledTrackTypes ||
-            (matching != null && override?.trackIndices?.isEmpty() == true)
-        ) {
-            if (selected != null) mpv.setPropertyString(property, "no")
-            return
+        trackSelectionParameters.audio.selection(availableTracks, "audio", false)?.let {
+            mpv.setPropertyString("aid", it)
         }
-        val preferred = languages.firstNotNullOfOrNull { language ->
-            groups.firstOrNull { it.getTrackFormat(0).language.equals(language, ignoreCase = true) }
-        }
-        val next = matching ?: preferred ?: if (selected == null) {
-            if (type == C.TRACK_TYPE_AUDIO) groups.firstOrNull()
-            else if (subtitleSources.isNotEmpty()) groups.lastOrNull()
-            else null
-        } else null
-        if (next != null && next != selected) {
-            next.getTrackFormat(0).id?.let { mpv.setPropertyString(property, it) }
+        trackSelectionParameters.subtitles.selection(availableTracks, "sub", subtitleSources.isNotEmpty())?.let {
+            mpv.setPropertyString("sid", it)
         }
     }
 
     private fun updatePlaybackState() {
-        playbackState = if (loaded && playbackRestarted && !bufferingForCache) Player.STATE_READY else Player.STATE_BUFFERING
+        playbackState = if (loaded && playbackRestarted && !bufferingForCache) PlaybackState.READY else PlaybackState.BUFFERING
     }
 
     private fun updatePause() {
         mpv.setPropertyBoolean("pause", !canPlay)
+        syncLoopFile()
     }
 
     private fun requestAudioFocus() {
@@ -628,8 +596,8 @@ internal class MpvPlayback(
 
     private fun fail(cause: Throwable) {
         handler.removeCallbacks(fallBackToSoftwareDecoding)
-        playbackState = Player.STATE_IDLE
-        error = PlaybackException("libmpv playback failed", cause, PlaybackException.ERROR_CODE_UNSPECIFIED)
+        playbackState = PlaybackState.IDLE
+        error = cause
         abandonAudioFocus()
         onChanged()
     }

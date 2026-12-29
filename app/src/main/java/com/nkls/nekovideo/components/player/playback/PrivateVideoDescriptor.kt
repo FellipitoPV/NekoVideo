@@ -9,50 +9,30 @@ import android.os.ProxyFileDescriptorCallback
 import android.os.storage.StorageManager
 import android.system.ErrnoException
 import android.system.OsConstants
-import androidx.annotation.OptIn
-import androidx.media3.common.C
-import androidx.media3.common.util.UnstableApi
-import androidx.media3.datasource.DataSource
-import androidx.media3.datasource.DataSpec
+import com.nkls.nekovideo.components.helpers.LockedPlaybackSession
+import com.nkls.nekovideo.components.helpers.XorMediaDataSource
+import java.io.File
 import java.io.IOException
 
-/** Gives the player seekable access to private videos without creating a decrypted file. */
-@OptIn(UnstableApi::class)
-internal fun openPrivateVideoDescriptor(
-    context: Context,
-    factory: DataSource.Factory,
-    uri: Uri
-): ParcelFileDescriptor {
-    val source = factory.createDataSource()
-    val spec = DataSpec(uri)
-    val size = try {
-        source.open(spec).also { if (it < 0) throw IOException("Unknown private video length") }
-    } catch (error: Exception) {
-        runCatching { source.close() }
-        throw error
-    }
+/** Seekable access to the private payload without a temporary file or a Media3 data source. */
+internal fun openPrivateVideoDescriptor(context: Context, uri: Uri): ParcelFileDescriptor {
+    require(uri.scheme == "locked")
+    val path = uri.toString().removePrefix("locked://")
+    val key = LockedPlaybackSession.getXorKeyForFile(path) ?: throw IOException("Private session unavailable")
+    val source = XorMediaDataSource(File(path), key)
     val thread = HandlerThread("Private video reader").apply { start() }
     val callback = object : ProxyFileDescriptorCallback() {
-        private var position = 0L
+        override fun onGetSize(): Long = source.size
 
-        override fun onGetSize(): Long = size
-
-        override fun onRead(offset: Long, size: Int, data: ByteArray): Int = try {
-            if (offset != position) {
-                source.close()
-                source.open(spec.subrange(offset))
-                position = offset
+        override fun onRead(offset: Long, size: Int, data: ByteArray): Int {
+            if (LockedPlaybackSession.getXorKeyForFile(path) == null) {
+                throw ErrnoException("read private video", OsConstants.EACCES)
             }
-            var count = 0
-            while (count < size) {
-                val read = source.read(data, count, size - count)
-                if (read == C.RESULT_END_OF_INPUT) break
-                count += read
-                position += read
+            return try {
+                source.readAt(offset, data, 0, size).coerceAtLeast(0)
+            } catch (error: IOException) {
+                throw ErrnoException("read private video", OsConstants.EIO, error)
             }
-            count
-        } catch (error: IOException) {
-            throw ErrnoException("read private video", OsConstants.EIO, error)
         }
 
         override fun onRelease() {

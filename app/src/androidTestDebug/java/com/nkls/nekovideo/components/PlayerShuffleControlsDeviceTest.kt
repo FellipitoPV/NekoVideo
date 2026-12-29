@@ -1,6 +1,9 @@
 package com.nkls.nekovideo.components
 
+import android.app.Notification
+import android.app.NotificationManager
 import android.content.ComponentName
+import android.media.session.MediaSession
 import android.content.Intent
 import android.content.res.Configuration
 import android.os.Bundle
@@ -111,6 +114,37 @@ class PlayerShuffleControlsDeviceTest {
             assertEquals(0, player.currentMediaItemIndex)
             assertEquals(queue.toSet(), PlaylistManager.getFullPlaylist().toSet())
             assertEquals(queue.size, PlaylistManager.getFullPlaylist().distinct().size)
+            assertFalse(player.playWhenReady)
+        }
+    }
+
+    @Test fun notificationControlsAndRemovalFollowTheActiveQueue() = withPlayer { _, player, queue ->
+        val notifications = context.getSystemService(NotificationManager::class.java)
+        @Suppress("DEPRECATION")
+        fun sessionToken() = notifications.activeNotifications.firstNotNullOfOrNull {
+            it.notification.extras.getParcelable<MediaSession.Token>(Notification.EXTRA_MEDIA_SESSION)
+        }
+        main { player.play() }
+        await { player.isPlaying && sessionToken() != null }
+        val transport = android.media.session.MediaController(context, checkNotNull(sessionToken())).transportControls
+        transport.pause()
+        await { !player.playWhenReady }
+        transport.skipToPrevious()
+        await { player.currentMediaItemIndex == 1 && PlaylistManager.getCurrentIndex() == 1 }
+        // The controls debounce rapid taps.
+        SystemClock.sleep(350)
+        transport.skipToNext()
+        await { player.currentMediaItemIndex == 2 && PlaylistManager.getCurrentIndex() == 2 }
+        transport.play()
+        await { player.isPlaying }
+        transport.pause()
+        await { !player.playWhenReady }
+        main { MediaPlaybackService.removePlaylistItem(context, 2) }
+        await { player.mediaItemCount == 3 && player.playbackState == Player.STATE_READY }
+        main {
+            assertEquals(queue[3], player.currentMediaItem?.localConfiguration?.uri.toString())
+            assertEquals(queue.take(2) + queue[3], PlaylistManager.getFullPlaylist())
+            assertEquals(2, PlaylistManager.getCurrentIndex())
             assertFalse(player.playWhenReady)
         }
     }
