@@ -1,9 +1,26 @@
 package com.nkls.nekovideo.components.player.playback
 
 import android.net.Uri
+import android.provider.MediaStore
 
 internal data class PlaybackSource(val uri: Uri, val subtitles: List<Subtitle>) {
     data class Subtitle(val uri: Uri, val label: String?)
+}
+
+// A content URI can also be a network stream. Only shorten the audio queue
+// for known local providers, excluding MediaStore's cloud-capable photo picker.
+internal fun Uri.useLocalAudioBuffer(packageName: String): Boolean = when (scheme) {
+    "file", "locked" -> true
+    "content" -> when (authority) {
+        MediaStore.AUTHORITY -> pathSegments.getOrNull(1) in setOf("video", "file", "downloads")
+        "com.android.providers.media.documents",
+        "com.android.externalstorage.documents",
+        "com.android.providers.downloads.documents",
+        "downloads",
+        "$packageName.provider" -> true
+        else -> false
+    }
+    else -> false
 }
 
 internal enum class PlaybackState { IDLE, BUFFERING, READY, ENDED }

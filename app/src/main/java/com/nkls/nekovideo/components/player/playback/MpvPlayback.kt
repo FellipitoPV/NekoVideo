@@ -268,7 +268,9 @@ internal class MpvPlayback(
         }
         // OpenSL ES defaults to 250 ms of device audio. A shorter queue reduces the
         // wait for outstanding samples when looping or switching local files.
-        if (config.uri.scheme == "file") mpv.setOptionString("opensles-buffer-size-in-ms", "80")
+        if (config.uri.useLocalAudioBuffer(context.packageName)) {
+            mpv.setOptionString("opensles-buffer-size-in-ms", "80")
+        }
         mpv.addObserver(events)
         mpv.init()
         mpv.observeProperty("time-pos", MpvFormat.MPV_FORMAT_DOUBLE)

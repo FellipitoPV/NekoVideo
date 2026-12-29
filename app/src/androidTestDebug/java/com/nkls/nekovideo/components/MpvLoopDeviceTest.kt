@@ -9,12 +9,14 @@ import android.os.Looper
 import android.os.SystemClock
 import android.util.Log
 import androidx.annotation.OptIn
+import androidx.core.content.FileProvider
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.nkls.nekovideo.components.player.playback.MpvPlayer
+import com.nkls.nekovideo.components.player.playback.useLocalAudioBuffer
 import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -29,6 +31,26 @@ class MpvLoopDeviceTest {
     @Test fun gifRepeatOne() = checkLoop("loop.gif", Player.REPEAT_MODE_ONE)
     @Test fun videoRepeatOne() = checkLoop("playback-formats/h264-aac.mp4", Player.REPEAT_MODE_ONE)
     @Test fun singleVideoRepeatAll() = checkLoop("playback-formats/h264-aac.mp4", Player.REPEAT_MODE_ALL)
+
+    @Test fun localAudioBufferSelection() {
+        val pkg = context.packageName
+        for (uri in listOf(
+            "file:///sdcard/Movies/test.mp4", "locked:///private/test",
+            "content://media/external_primary/video/media/12", "content://media/external/file/12",
+            "content://media/external/downloads/12", "content://downloads/public_downloads/12",
+            "content://com.android.providers.media.documents/document/video%3A12",
+            "content://com.android.externalstorage.documents/document/primary%3AMovies%2Ftest.mp4",
+            "content://com.android.providers.downloads.documents/document/12",
+            "content://$pkg.provider/external/test.mp4"
+        )) assertEquals(uri, true, Uri.parse(uri).useLocalAudioBuffer(pkg))
+        for (uri in listOf(
+            "https://example.org/test.mp4", "content://example.org/external/video/media/12",
+            "content://media/picker/0/cloud.provider/media/12", "content://media"
+        )) assertEquals(uri, false, Uri.parse(uri).useLocalAudioBuffer(pkg))
+    }
+
+    @Test fun sharedLocalVideoRepeatOne() =
+        checkLoop("playback-formats/h264-aac.mp4", Player.REPEAT_MODE_ONE, shared = true)
 
     @Test fun mixedQueueAdvancesAndStops() {
         val files = listOf("playback-formats/h264-aac.mp4", "loop.gif", "playback-formats/h264-aac.mkv",
@@ -201,13 +223,13 @@ class MpvLoopDeviceTest {
         }
     }
 
-    private fun copyAsset(asset: String): File =
-        File.createTempFile("loop", "." + asset.substringAfterLast('.'), context.cacheDir).also { file ->
+    private fun copyAsset(asset: String, directory: File = context.cacheDir): File =
+        File.createTempFile("loop", "." + asset.substringAfterLast('.'), directory).also { file ->
             instrumentation.context.assets.open(asset).use { input -> file.outputStream().use { input.copyTo(it) } }
         }
 
-    private fun checkLoop(asset: String, mode: Int) {
-        val file = copyAsset(asset)
+    private fun checkLoop(asset: String, mode: Int, shared: Boolean = false) {
+        val file = copyAsset(asset, if (shared) checkNotNull(context.externalCacheDir) else context.cacheDir)
         val reader = ImageReader.newInstance(320, 180, ImageFormat.PRIVATE, 3, HardwareBuffer.USAGE_GPU_SAMPLED_IMAGE)
         var player: MpvPlayer? = null
         try {
@@ -237,7 +259,9 @@ class MpvLoopDeviceTest {
                 })
                 active.volume = 0f
                 active.setVideoSurface(reader.surface)
-                active.setMediaItem(MediaItem.fromUri(Uri.fromFile(file)))
+                val uri = if (shared) FileProvider.getUriForFile(context, "${context.packageName}.provider", file)
+                    else Uri.fromFile(file)
+                active.setMediaItem(MediaItem.fromUri(uri))
                 active.repeatMode = mode
                 active.prepare()
                 active.play()
