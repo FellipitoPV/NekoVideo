@@ -5,7 +5,7 @@ Features:
 * Browse videos by folders and subfolders
 * Support for common formats like MP4, MKV, AVI, MOV, WMV, M4V, 3GP and FLV
 * Private folders with password protection and biometric unlock support
-* Background playback, media notification and mini player
+* Background playback, media notification and a playback control bar while browsing
 * Double-tap seek, subtitle selection and audio track selection
 * Folder shuffle playback and "Open with" support
 * Picture-in-Picture (PiP)

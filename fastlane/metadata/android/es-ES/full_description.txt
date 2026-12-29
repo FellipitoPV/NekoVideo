@@ -5,7 +5,7 @@ Funciones:
 * Navegacion por carpetas y subcarpetas
 * Compatibilidad con formatos comunes como MP4, MKV, AVI, MOV, WMV, M4V, 3GP y FLV
 * Carpetas privadas con proteccion por contrasena y soporte de desbloqueo biometrico
-* Reproduccion en segundo plano, notificacion multimedia y mini reproductor
+* Reproducción en segundo plano, notificación multimedia y barra de controles de reproducción al explorar carpetas
 * Doble toque para avanzar, seleccion de subtitulos y seleccion de pista de audio
 * Reproduccion aleatoria por carpeta y compatibilidad con "Abrir con"
 * Picture-in-Picture (PiP)

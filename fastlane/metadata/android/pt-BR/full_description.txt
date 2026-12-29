@@ -5,7 +5,7 @@ Recursos:
 * Navegação por pastas e subpastas
 * Suporte a formatos comuns como MP4, MKV, AVI, MOV, WMV, M4V, 3GP e FLV
 * Pastas privadas com proteção por senha e suporte a biometria
-* Reprodução em segundo plano, notificação de mídia e mini player
+* Reprodução em segundo plano, notificação de mídia e barra de controle da reprodução ao navegar pelas pastas
 * Toque duplo para avançar, seleção de legendas e seleção de faixa de áudio
 * Reprodução aleatória por pasta e suporte a "Abrir com"
 * Suporte a Picture-in-Picture (PiP)
