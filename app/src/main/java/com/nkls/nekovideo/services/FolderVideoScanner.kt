@@ -1,5 +1,6 @@
 package com.nkls.nekovideo.services
 
+import com.nkls.nekovideo.components.helpers.AnimatedImages
 import android.content.ContentUris
 import android.content.Context
 import android.net.Uri
@@ -22,7 +23,7 @@ import com.nkls.nekovideo.components.helpers.PrivateVideoMigration
 import com.nkls.nekovideo.components.helpers.PrivateMigrationHistory
 import com.nkls.nekovideo.components.helpers.LocalFolderUpdates
 import com.nkls.nekovideo.BuildConfig
-import com.nkls.nekovideo.components.helpers.supportedVideoExtensions
+import com.nkls.nekovideo.components.helpers.isLibraryVideo
 import java.io.File
 import java.util.concurrent.ConcurrentHashMap
 
@@ -143,6 +144,14 @@ object FolderVideoScanner {
 
     private val gson = Gson()
 
+    @Synchronized internal fun setAnimatedImages(context: Context, enabled: Boolean) {
+        if (AnimatedImages.enabled == enabled) return
+        AnimatedImages.enabled = enabled
+        com.nkls.nekovideo.components.FolderContentCache.clear()
+        clearPersistentCache(context)
+        startScan(context, forceRefresh = true)
+    }
+
     fun loadCacheFromDisk(context: Context) {
         _cache.value = readDiskCache(context)
     }
@@ -151,6 +160,7 @@ object FolderVideoScanner {
         try {
             val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             val cacheJson = prefs.getString(CACHE_KEY, null)
+                ?.takeIf { prefs.getBoolean(AnimatedImages.KEY, false) == AnimatedImages.enabled }
 
             if (cacheJson == null) emptyMap() else {
                 val type = object : TypeToken<Map<String, SerializableFolderInfo>>() {}.type
@@ -174,6 +184,7 @@ object FolderVideoScanner {
             val cacheJson = gson.toJson(serializableCache)
 
             prefs.edit()
+                .putBoolean(AnimatedImages.KEY, AnimatedImages.enabled)
                 .putString(CACHE_KEY, cacheJson)
                 .apply()
         } catch (e: Exception) {
@@ -515,7 +526,7 @@ object FolderVideoScanner {
                             scanSecureFoldersRecursive(context, child, updated, profile,
                                 PortablePrivateFolders.hasPrivateAncestorForScan(context, child))
                             touched += child.path
-                        } else if (!locked && child.extension.lowercase() in supportedVideoExtensions &&
+                        } else if (!locked && child.isLibraryVideo() &&
                             child.isFile && !PortableVideoStore.hasRecoveryRecord(child)) {
                             videos += VideoInfo(child.path, Uri.fromFile(child), child.lastModified(), child.length())
                         }
@@ -741,7 +752,7 @@ object FolderVideoScanner {
         try {
             PortablePrivateFolders.restoreExternalArrivals(context, directory.absolutePath)
             val videoFiles = directory.listFiles()?.filter { file ->
-                file.isFile && file.extension.lowercase() in supportedVideoExtensions && !PortableVideoStore.hasRecoveryRecord(file)
+                file.isFile && file.isLibraryVideo() && !PortableVideoStore.hasRecoveryRecord(file)
             } ?: emptyList()
 
             videoFiles.forEach { videoFile ->
@@ -789,15 +800,17 @@ object FolderVideoScanner {
             while (cursor.moveToNext()) {
                 yield()
 
-                val videoPath = cursor.getString(dataColumn)
-                if (PortableVideoStore.hasRecoveryRecord(File(videoPath))) {
-                    File(videoPath).parent?.let { externalRecoveryPaths += it }
+                val videoPath = cursor.getString(dataColumn) ?: continue
+                val file = File(videoPath)
+                if (AnimatedImages.isCandidate(file.extension.lowercase()) && !file.isLibraryVideo()) continue
+                if (PortableVideoStore.hasRecoveryRecord(file)) {
+                    file.parent?.let { externalRecoveryPaths += it }
                     continue
                 }
                 val videoId = cursor.getLong(idColumn)
                 val lastModified = cursor.getLong(dateColumn) * 1000L
                 val size = cursor.getLong(sizeColumn)
-                val parentDir = File(videoPath).parent ?: continue
+                val parentDir = file.parent ?: continue
 
                 val videoUri = ContentUris.withAppendedId(
                     MediaStore.Video.Media.EXTERNAL_CONTENT_URI,
@@ -899,7 +912,7 @@ object FolderVideoScanner {
             propagateToParents(folderMap, directory.absolutePath, directory.lastModified())
         } else if (isSecure) {
             val videoFiles = listedEntries?.filter { file ->
-                file.isFile && file.extension.lowercase() in supportedVideoExtensions && !PortableVideoStore.hasRecoveryRecord(file)
+                file.isFile && file.isLibraryVideo() && !PortableVideoStore.hasRecoveryRecord(file)
             } ?: emptyList()
 
             val videos = videoFiles.map { file ->
@@ -920,11 +933,23 @@ object FolderVideoScanner {
                 videos = videos
             )
             if (videos.isNotEmpty()) propagateToParents(folderMap, directory.absolutePath, directory.lastModified())
+        } else if (AnimatedImages.enabled && folderMap.containsKey(directory.absolutePath)) {
+            // MediaStore.Video misses images even when the folder already contains indexed videos.
+            val animations = listedEntries.orEmpty().mapNotNull { file ->
+                if (!AnimatedImages.matches(file, file.extension.lowercase()) ||
+                    PortableVideoStore.hasRecoveryRecord(file)) return@mapNotNull null
+                VideoInfo(file.absolutePath, Uri.fromFile(file), file.lastModified(), file.length())
+            }
+            if (animations.isNotEmpty()) {
+                folderMap.computeIfPresent(directory.absolutePath) { _, indexed ->
+                    val videos = (indexed.videos + animations).distinctBy { it.path }
+                    indexed.copy(hasVideos = true, videoCount = videos.size, videos = videos)
+                }
+                propagateToParents(folderMap, directory.absolutePath, directory.lastModified())
+            }
         } else if (!folderMap.containsKey(directory.absolutePath)) {
-            // Pasta normal não coberta pelo MediaStore ainda (ex: recém destravada).
-            // Só age se o MediaStore não a indexou — evita duplicatas.
             val videoFiles = listedEntries?.filter { file ->
-                file.isFile && file.extension.lowercase() in supportedVideoExtensions && !PortableVideoStore.hasRecoveryRecord(file)
+                file.isFile && file.isLibraryVideo() && !PortableVideoStore.hasRecoveryRecord(file)
             } ?: emptyList()
 
             if (videoFiles.isNotEmpty()) {
@@ -1093,7 +1118,7 @@ object FolderVideoScanner {
         }
 
         val directVideos = directory.listFiles()?.filter { file ->
-            file.isFile && file.extension.lowercase() in supportedVideoExtensions && !PortableVideoStore.hasRecoveryRecord(file)
+            file.isFile && file.isLibraryVideo() && !PortableVideoStore.hasRecoveryRecord(file)
         } ?: emptyList()
 
         val videoInfos = directVideos.map { file ->

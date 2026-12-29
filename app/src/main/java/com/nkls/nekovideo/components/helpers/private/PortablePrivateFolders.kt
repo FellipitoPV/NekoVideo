@@ -406,7 +406,7 @@ internal object PortablePrivateFolders {
             require(folder.isDirectory && !FolderLockManager.isLocked(folderPath)) { "Folder is already private or unavailable" }
             val base = Snapshot(emptyList(), emptyList(), nameFromParent(folder, password), PortableVideoStore(folder).newSalt())
             protectFiles(context, folder, password, base,
-                candidates(folder).filter { it.extension.lowercase() in supportedVideoExtensions }, true, onProgress)
+                candidates(folder).filter { it.isLibraryVideo() }, true, onProgress)
             onResolvedPath(FolderLockManager.obfuscateLockedFolderNameIfNeeded(context, folderPath))
             onSuccess()
         } catch (failure: Exception) { onError(failure.message ?: "Could not protect folder") }
@@ -441,7 +441,7 @@ internal object PortablePrivateFolders {
             val base = checkNotNull(read(folder, password, false)) { "Invalid password or unavailable recovery metadata" }
             protectFiles(context, folder, password, base, files.filter {
                 it.isFile && it.parentFile?.absolutePath == folder.absolutePath &&
-                    it.extension.lowercase() in supportedVideoExtensions && !PortableVideoStore.hasRecoveryRecord(it)
+                    it.isLibraryVideo() && !PortableVideoStore.hasRecoveryRecord(it)
             }, false, onProgress)
             onSuccess()
         } catch (failure: Exception) { onError(failure.message ?: "Could not protect files") }

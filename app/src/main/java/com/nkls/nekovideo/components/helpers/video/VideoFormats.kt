@@ -12,6 +12,9 @@ fun mimeTypeForVideoFileName(fileName: String): String {
         "wmv" -> "video/x-ms-wmv"
         "3gp" -> "video/3gpp"
         "flv" -> "video/x-flv"
+        "gif" -> "image/gif"
+        "png", "apng" -> "image/apng"
+        "avif", "avifs" -> "image/avif"
         else -> "video/mp4"
     }
 }

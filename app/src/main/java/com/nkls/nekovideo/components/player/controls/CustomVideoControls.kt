@@ -33,6 +33,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -409,7 +410,7 @@ internal fun AnimatedVisibilityScope.CustomVideoControls(
         label = "sleepTimerPulseAlpha"
     )
 
-    val controlsScrim = if (showSleepTimerDialog) Modifier else Modifier.background(Color.Black.copy(alpha = 0.25f))
+    val controlsScrim = if (showSleepTimerDialog) Modifier else Modifier.background(Color.Black.copy(alpha = 0.35f))
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -767,41 +768,39 @@ internal fun AnimatedVisibilityScope.CustomVideoControls(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        // Tempo atual
-                        Text(
-                            text = formatVideoTime(if (isDragging) tempPosition else currentPosition),
-                            color = Color.White.copy(alpha = 0.75f),
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.Light
-                        )
-
-                        if (totalPlaylistSize > 1) {
+                        val position = if (isDragging) tempPosition else currentPosition
+                        FlowRow(
+                            modifier = Modifier.weight(1f).padding(end = 8.dp),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(2.dp)
+                        ) {
                             Text(
-                                text = "${currentGlobalIndex + 1} / $totalPlaylistSize",
-                                color = Color.White.copy(alpha = 0.5f),
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Normal,
-                                modifier = Modifier
-                                    .background(
-                                        Color.White.copy(alpha = 0.08f),
-                                        androidx.compose.foundation.shape.RoundedCornerShape(6.dp)
-                                    )
-                                    .padding(horizontal = 8.dp, vertical = 3.dp)
+                                text = "${formatVideoTime(position)} / ${formatVideoTime(duration)}",
+                                color = Color.White.copy(alpha = 0.75f),
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.Light
                             )
+
+                            if (totalPlaylistSize > 1) {
+                                Text(
+                                    text = "${currentGlobalIndex + 1} / $totalPlaylistSize",
+                                    color = Color.White.copy(alpha = 0.5f),
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.Normal,
+                                    modifier = Modifier
+                                        .background(
+                                            Color.White.copy(alpha = 0.08f),
+                                            androidx.compose.foundation.shape.RoundedCornerShape(6.dp)
+                                        )
+                                        .padding(horizontal = 8.dp, vertical = 3.dp)
+                                )
+                            }
                         }
 
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
-                            // Duração total
-                            Text(
-                                text = formatVideoTime(duration),
-                                color = Color.White.copy(alpha = 0.75f),
-                                fontSize = 13.sp,
-                                fontWeight = FontWeight.Light
-                            )
-
                             // Legendas
                             val subtitleBg = if (subtitlesEnabled) CtrlBtnBgActive else CtrlBtnBg
                             IconButton(

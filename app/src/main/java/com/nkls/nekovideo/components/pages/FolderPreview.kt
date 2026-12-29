@@ -41,7 +41,7 @@ import com.nkls.nekovideo.components.helpers.LockedPlaybackSession
 import com.nkls.nekovideo.components.helpers.NomediaVisibilitySettings
 import com.nkls.nekovideo.components.helpers.PortableVideoStore
 import com.nkls.nekovideo.components.helpers.hides
-import com.nkls.nekovideo.components.helpers.supportedVideoExtensions
+import com.nkls.nekovideo.components.helpers.isLibraryVideo
 import com.nkls.nekovideo.services.FolderInfo
 import java.io.File
 import kotlinx.coroutines.Dispatchers
@@ -76,7 +76,7 @@ internal fun folderPreviewVideoPaths(
     } else {
         folder.listFiles().orEmpty().mapNotNull { file ->
             val locked = lockedFiles?.get(file.name)
-            if (locked == null && file.extension.lowercase() !in supportedVideoExtensions) return@mapNotNull null
+            if (locked == null && !file.isLibraryVideo()) return@mapNotNull null
             if (!file.isFile) return@mapNotNull null
             val name = locked?.originalName ?: file.name
             MediaItem(file.path, null, isFolder = false, name = name, displayName = name.removePrefix("."),

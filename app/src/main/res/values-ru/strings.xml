@@ -331,6 +331,8 @@
     <!-- Display Settings Screen -->
     <string name="display_video_info">Информация о видео</string>
     <string name="display_folders">Папки</string>
+    <string name="display_animated_images">Показывать анимации</string>
+    <string name="display_animated_images_desc">Поддерживаемые форматы: GIF, APNG и AVIF</string>
     <string name="display_show_all_folders">Показывать все папки</string>
     <string name="display_show_all_folders_desc">Включает папки без видео. Скрытые папки также видны, когда включён показ приватных папок.</string>
     <string name="display_show_thumbnails">Показывать миниатюры</string>

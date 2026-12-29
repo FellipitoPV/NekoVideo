@@ -4,10 +4,13 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.media.MediaMetadataRetriever
+import android.media.ThumbnailUtils
+import android.util.Size
 import android.util.LruCache
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import com.nkls.nekovideo.components.helpers.FolderLockManager
+import com.nkls.nekovideo.components.helpers.AnimatedImages
 import com.nkls.nekovideo.components.helpers.LockedPlaybackSession
 import com.nkls.nekovideo.components.helpers.LockedFileEntry
 import com.nkls.nekovideo.components.helpers.formatStoredVideoDuration
@@ -230,9 +233,14 @@ object OptimizedThumbnailManager {
         if (!video.isFile) return null
 
         return try {
-            val bitmap = EmbeddedVideoArtwork.fromMatroska(video, thumbnailSize)
-                ?: extractAndroidThumbnail(video, thumbnailSize)
-                ?: MpvThumbnailFrame.extract(context, video, thumbnailSize)
+            val bitmap = if (AnimatedImages.isCandidate(video.extension.lowercase())) {
+                runCatching {
+                    ThumbnailUtils.createImageThumbnail(video, Size(thumbnailSize, thumbnailSize), null)
+                }.getOrNull()
+            } else {
+                EmbeddedVideoArtwork.fromMatroska(video, thumbnailSize)
+                    ?: extractAndroidThumbnail(video, thumbnailSize)
+            } ?: MpvThumbnailFrame.extract(context, video, thumbnailSize)
 
             if (bitmap != null) {
                 // Redimensiona para tamanho otimizado COM CENTER CROP

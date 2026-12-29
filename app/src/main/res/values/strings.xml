@@ -339,6 +339,8 @@
     <!-- Display Settings Screen -->
     <string name="display_video_info">Informações dos Vídeos</string>
     <string name="display_folders">Pastas</string>
+    <string name="display_animated_images">Mostrar imagens animadas</string>
+    <string name="display_animated_images_desc">Formatos suportados: GIF, APNG e AVIF</string>
     <string name="display_show_all_folders">Mostrar todas as pastas</string>
     <string name="display_show_all_folders_desc">Inclui pastas sem vídeos e mostra as ocultas quando as pastas privadas estão visíveis.</string>
     <string name="display_show_thumbnails">Mostrar Miniaturas</string>

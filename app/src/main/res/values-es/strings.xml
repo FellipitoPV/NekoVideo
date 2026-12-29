@@ -333,6 +333,8 @@
     <!-- Display Settings Screen -->
     <string name="display_video_info">Información del Video</string>
     <string name="display_folders">Carpetas</string>
+    <string name="display_animated_images">Mostrar imágenes animadas</string>
+    <string name="display_animated_images_desc">Formatos compatibles: GIF, APNG y AVIF</string>
     <string name="display_show_all_folders">Mostrar todas las carpetas</string>
     <string name="display_show_all_folders_desc">Incluye carpetas sin vídeos. Las carpetas ocultas también aparecen al mostrar las privadas.</string>
     <string name="display_show_thumbnails">Mostrar Miniaturas</string>

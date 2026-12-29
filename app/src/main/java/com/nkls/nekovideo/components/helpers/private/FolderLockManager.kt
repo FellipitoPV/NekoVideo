@@ -345,7 +345,7 @@ object FolderLockManager {
 
         // Find all video files
         val videoFiles = folder.listFiles()?.filter { file ->
-            file.isFile && file.extension.lowercase() in supportedVideoExtensions
+            file.isFile && file.isLibraryVideo()
         } ?: emptyList()
 
         // Create in-progress marker for crash safety
@@ -875,7 +875,7 @@ object FolderLockManager {
         thumbsDir.mkdirs()
 
         val videoFiles = newFiles.filter { file ->
-            file.isFile && file.extension.lowercase() in supportedVideoExtensions && file.parentFile?.absolutePath == folderPath
+            file.isFile && file.isLibraryVideo() && file.parentFile?.absolutePath == folderPath
         }
 
         if (videoFiles.isEmpty()) {

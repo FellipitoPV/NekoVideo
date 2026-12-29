@@ -629,9 +629,7 @@ object FilesManager {
                 val directories = children.subfolders.mapTo(HashSet()) { it.path }
                 children.entries.forEach { file ->
                     when {
-                        file.path !in directories && file.isFile && file.extension.lowercase() in listOf(
-                            "mp4", "mkv", "webm", "avi", "mov", "wmv", "m4v", "3gp", "flv"
-                        ) && accepts(file.absolutePath) && !PortableVideoStore.hasRecoveryRecord(file) -> {
+                        file.path !in directories && file.isFile && file.isLibraryVideo() && accepts(file.absolutePath) && !PortableVideoStore.hasRecoveryRecord(file) -> {
                             videos.add("file://${file.absolutePath}")
                         }
                         file.path in directories && file.name != ".neko_thumbs" -> {
@@ -721,7 +719,7 @@ object FilesManager {
                 if (file.name == ".nomedia") return@forEach
                 if (file.isDirectory) {
                     videoPaths.addAll(getSecureVideosRecursively(context, file.absolutePath))
-                } else if (file.isFile && file.extension.lowercase() in supportedVideoExtensions) {
+                } else if (file.isFile && file.isLibraryVideo()) {
                     videoPaths.add(file.absolutePath)
                 }
             }

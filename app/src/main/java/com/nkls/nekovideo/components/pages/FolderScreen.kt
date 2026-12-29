@@ -95,7 +95,7 @@ import com.nkls.nekovideo.components.helpers.VideoProgressStore
 import com.nkls.nekovideo.components.helpers.PinnedFoldersStore
 import com.nkls.nekovideo.components.helpers.formatStoredVideoDuration
 import com.nkls.nekovideo.components.helpers.formatVideoTime
-import com.nkls.nekovideo.components.helpers.supportedVideoExtensions
+import com.nkls.nekovideo.components.helpers.isLibraryVideo
 import com.nkls.nekovideo.components.helpers.VideoTagStore
 import com.nkls.nekovideo.components.helpers.VideoTagCountCache
 import com.nkls.nekovideo.components.helpers.PrivateFolderSummaryCache
@@ -372,7 +372,7 @@ private fun loadSecureContent(
         // External plaintext arrivals stay ordinary files and receive no private playback key.
         val indexedNames = manifest.files.mapTo(HashSet()) { it.obfuscatedName }
         directoryEntries.filter {
-            it.name !in indexedNames && it.extension.lowercase() in supportedVideoExtensions && it.isFile &&
+            it.name !in indexedNames && it.isLibraryVideo() && it.isFile &&
                 !com.nkls.nekovideo.components.helpers.PortableVideoStore.hasRecoveryRecord(it)
         }.forEach { plain ->
             items.add(MediaItem(plain.absolutePath, null, false, lastModified = plain.lastModified(), sizeInBytes = plain.length()))
@@ -425,7 +425,7 @@ private fun loadSecureContent(
                         isPinned = PinnedFoldersStore.isPinned(file.absolutePath)
                     )
                 }
-            file.isFile && file.extension.lowercase() in supportedVideoExtensions -> MediaItem(file.absolutePath, null, false, lastModified = file.lastModified(), sizeInBytes = file.length())
+            file.isFile && file.isLibraryVideo() -> MediaItem(file.absolutePath, null, false, lastModified = file.lastModified(), sizeInBytes = file.length())
             else -> null
         }
     } ?: emptyList()
@@ -591,7 +591,7 @@ private suspend fun loadVideoPathsForFolderCounts(
                 .map { it.path }.toSet()
             info != null && !locked -> info.videos.mapTo(mutableSetOf()) { it.path }
             else -> (privateChildren?.entries ?: folder.listFiles()?.toList().orEmpty()).asSequence().filter { file ->
-                file.path !in manifestPaths && file.extension.lowercase() in supportedVideoExtensions && file.isFile &&
+                file.path !in manifestPaths && file.isLibraryVideo() && file.isFile &&
                     !PortableVideoStore.hasRecoveryRecord(file)
             }.map { it.path }.toCollection(manifestPaths.toMutableSet())
         }
@@ -686,7 +686,7 @@ private fun loadNormalContentFromCache(
                 isFolderLocked -> FolderLockManager.getRegistryEntry(context, subfolder.absolutePath)?.fileCount ?: 0
                 isSecure -> try {
                     subfolderChildren?.count {
-                        it.isFile && it.extension.lowercase() in supportedVideoExtensions
+                        it.isFile && it.isLibraryVideo()
                     } ?: 0
                 } catch (e: Exception) { folderInfo?.videoCount ?: 0 }
                 else -> folderInfo?.videoCount ?: 0
@@ -713,7 +713,7 @@ private fun loadNormalContentFromCache(
                     subfolderChildren?.filter { it.isFile && !it.name.startsWith(".") }?.sumOf { it.length() } ?: 0L
                 } catch (e: Exception) { 0L }
                 isSecure -> try {
-                    subfolderChildren?.filter { it.isFile && it.extension.lowercase() in supportedVideoExtensions }?.sumOf { it.length() } ?: 0L
+                    subfolderChildren?.filter { it.isFile && it.isLibraryVideo() }?.sumOf { it.length() } ?: 0L
                 } catch (e: Exception) { folderInfo?.videos?.sumOf { it.sizeInBytes } ?: 0L }
                 else -> folderInfo?.videos?.sumOf { it.sizeInBytes } ?: 0L
             }
@@ -754,7 +754,7 @@ private fun loadNormalContentFromCache(
             val cached = previous[videoFile.path]?.takeIf { !it.isFolder }
             if (videoFile.path !in addedVideos && cached != null) {
                 items += cached
-            } else if (videoFile.path !in addedVideos && videoFile.extension.lowercase() in supportedVideoExtensions &&
+            } else if (videoFile.path !in addedVideos && videoFile.isLibraryVideo() &&
                 videoFile.isFile && !PortableVideoStore.hasRecoveryRecord(videoFile)) {
                 items.add(
                     MediaItem(
@@ -837,7 +837,7 @@ private fun buildPinnedFolderItem(
     val lockedRegistryEntry = if (isLocked) FolderLockManager.getRegistryEntry(context, path) else null
     val children = runCatching { folder.listFiles() }.getOrNull().orEmpty()
     val hasVideos = folderInfo?.hasVideos ?: children.any { child ->
-        child.isFile && child.extension.lowercase() in supportedVideoExtensions
+        child.isFile && child.isLibraryVideo()
     }
     val hasSecureSubfolders = hasSecureSubfolderInCache(path, folderCache)
 
@@ -860,7 +860,7 @@ private fun buildPinnedFolderItem(
         lockedRegistryEntry?.fileCount ?: 0
     } else {
         folderInfo?.videoCount ?: children.count { child ->
-            child.isFile && child.extension.lowercase() in supportedVideoExtensions
+            child.isFile && child.isLibraryVideo()
         }
     }
     val subfolderCount = children.count { child ->
@@ -2852,7 +2852,7 @@ private fun loadSecureContentRecursive(folderPath: String, allItems: MutableList
             file.isDirectory -> {
                 loadSecureContentRecursive(file.absolutePath, allItems)
             }
-            file.isFile && file.extension.lowercase() in supportedVideoExtensions -> {
+            file.isFile && file.isLibraryVideo() -> {
                 allItems.add(MediaItem(file.absolutePath, null, false))
             }
         }

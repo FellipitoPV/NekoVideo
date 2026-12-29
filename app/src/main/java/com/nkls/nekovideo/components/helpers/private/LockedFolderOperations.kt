@@ -220,7 +220,7 @@ object LockedFolderOperations {
                     val untracked = movedItems.filter { path ->
                         val file = File(path)
                         file.name !in fileObfNames && file.name !in subfolderObfNames &&
-                            (file.isDirectory || (file.isFile && file.extension.lowercase() in supportedVideoExtensions &&
+                            (file.isDirectory || (file.isFile && file.isLibraryVideo() &&
                                 !PortableVideoStore.hasRecoveryRecord(file)))
                     }.map { path ->
                         var restoredPath = path

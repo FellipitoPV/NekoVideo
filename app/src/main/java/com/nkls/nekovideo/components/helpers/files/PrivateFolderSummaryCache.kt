@@ -55,7 +55,7 @@ internal class PrivateFolderSummaryCache(private val capacity: Int = 128) {
             } else if (attributes.isRegularFile) {
                 if (locked) {
                     if (child.name !in lockedMetadataFiles && !child.name.startsWith(".neko_") && !child.name.endsWith(".part")) videos++
-                } else if (child.extension.lowercase() in supportedVideoExtensions) {
+                } else if (child.isLibraryVideo()) {
                     videos++
                 }
                 if (!child.name.startsWith(".")) bytes += attributes.size()

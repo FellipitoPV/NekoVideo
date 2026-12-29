@@ -55,7 +55,8 @@ internal class MpvPlayback(
     private val hardwareDecoding: Boolean,
     private val onChanged: () -> Unit,
     private val onEnded: () -> Unit,
-    private val onDecoderStalled: () -> Unit
+    private val onDecoderStalled: () -> Unit,
+    private val onLoop: () -> Unit
 ) : Closeable {
     private val mpv = checkNotNull(MPVLib.create(context)) { "Could not create libmpv" }
     private var input: Closeable? = null
@@ -72,8 +73,11 @@ internal class MpvPlayback(
     private var opening = false
     private var loadRequested = false
     private var loaded = false
+    private var localFile = false
+    private var replacingFile = false
     private var closed = false
     private var playbackRestarted = false
+    private var looping = false
     private var firstFramePending = false
     private var firstFrameReported = false
     private var seekBeforeLoaded: Long? = null
@@ -140,11 +144,22 @@ internal class MpvPlayback(
     }
 
     private val events = object : MPVLib.EventObserver {
-        override fun event(eventId: Int) = postEvent {
+        override fun event(eventId: Int) = postEvent(startFile = eventId == MpvEvent.MPV_EVENT_START_FILE) {
             when (eventId) {
+                MpvEvent.MPV_EVENT_START_FILE -> {
+                    if (replacingFile) {
+                        replacingFile = false
+                        updatePause()
+                    }
+                    return@postEvent
+                }
                 MpvEvent.MPV_EVENT_FILE_LOADED -> {
                     loaded = true
                     seekable = mpv.getPropertyBoolean("seekable") == true
+                    // Consecutive files can have the same duration, without a property change.
+                    mpv.getPropertyDouble("duration")?.takeIf { it.isFinite() && it >= 0 }?.let {
+                        durationMs = (it * 1_000).roundToLong()
+                    }
                     seekBeforeLoaded?.let(::seekTo)
                     seekBeforeLoaded = null
                     for (subtitle in subtitleSources) mpv.command(arrayOf("sub-add", subtitle, "auto"))
@@ -167,8 +182,15 @@ internal class MpvPlayback(
                     updatePlaybackState()
                 }
                 MpvEvent.MPV_EVENT_SEEK -> {
-                    playbackRestarted = false
-                    updatePlaybackState()
+                    // mpv seeks internally at the loop boundary. Keep the surface and ready state
+                    // while notifying Media3 of the position reset. User seeks still buffer normally.
+                    if (looping && playbackRestarted && seekTarget == null && canPlay) {
+                        positionMs = 0L
+                        onLoop()
+                    } else {
+                        playbackRestarted = false
+                        updatePlaybackState()
+                    }
                 }
                 MpvEvent.MPV_EVENT_END_FILE -> {
                     fail(IOException("libmpv ended playback unexpectedly"))
@@ -223,9 +245,11 @@ internal class MpvPlayback(
         override fun eventProperty(property: String, value: String) = Unit
     }
 
-    private fun postEvent(action: () -> Unit) {
+    private fun postEvent(startFile: Boolean = false, action: () -> Unit) {
         handler.post {
-            if (!closed && error == null && playbackState != Player.STATE_ENDED) action()
+            // loadfile replace emits END_FILE for the old item before START_FILE for the new one.
+            if (!closed && error == null && playbackState != Player.STATE_ENDED &&
+                (!replacingFile || startFile)) action()
         }
     }
 
@@ -261,6 +285,7 @@ internal class MpvPlayback(
         mpv.observeProperty("paused-for-cache", MpvFormat.MPV_FORMAT_FLAG)
         mpv.observeProperty("track-list", MpvFormat.MPV_FORMAT_NONE)
         val uri = config.uri
+        localFile = uri.scheme == "file" && config.subtitleConfigurations.isEmpty()
         val mediaSource = when (uri.scheme) {
             "locked" -> {
                 val descriptor = openPrivateVideoDescriptor(context, factory, uri)
@@ -347,6 +372,35 @@ internal class MpvPlayback(
     fun start() {
         opening = true
         startWhenOutputIsReady()
+    }
+
+    /** Keep the renderer, surface and audio focus for ordinary local playlist transitions.
+     * Descriptor-backed sources and external subtitles need their own resource lifetime. */
+    fun replaceLocalFile(item: MediaItem, position: Long): Boolean {
+        val config = item.localConfiguration ?: return false
+        val path = config.uri.path ?: return false
+        if (!localFile || !loaded || closed || error != null || !hardwareDecoding ||
+            config.uri.scheme != "file" || config.subtitleConfigurations.isNotEmpty()) return false
+
+        handler.removeCallbacks(fallBackToSoftwareDecoding)
+        replacingFile = true
+        loaded = false
+        playbackRestarted = false
+        bufferingForCache = false
+        firstFrameReported = false
+        firstFramePending = false
+        videoSize = VideoSize.UNKNOWN
+        availableTracks = Tracks.EMPTY
+        durationMs = C.TIME_UNSET
+        seekable = false
+        playbackState = Player.STATE_BUFFERING
+        source = path
+        positionMs = position
+        seekBeforeLoaded = null
+        seekTarget = position.takeIf { it > 0 }
+        val options = "aid=auto,sid=auto" + (seekTarget?.let { ",start=${it / 1_000.0}" } ?: "")
+        mpv.command(arrayOf("loadfile", path, "replace", "-1", options))
+        return true
     }
 
     private fun startWhenOutputIsReady() {
@@ -441,6 +495,12 @@ internal class MpvPlayback(
     }
 
     fun consumeFirstFrame(): Boolean = firstFramePending.also { firstFramePending = false }
+
+    fun setLoopFile(enabled: Boolean) {
+        if (looping == enabled) return
+        looping = enabled
+        mpv.setPropertyString("loop-file", if (enabled) "inf" else "no")
+    }
 
     fun setPlayWhenReady(value: Boolean) {
         playWhenReady = value

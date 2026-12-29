@@ -1,5 +1,6 @@
 package com.nkls.nekovideo.components.settings
 
+import com.nkls.nekovideo.components.helpers.AnimatedImages
 import android.content.Context
 import android.util.Log
 import android.widget.Toast
@@ -658,6 +659,7 @@ fun DisplaySettingsScreen(onHiddenItemsClick: () -> Unit) {
 
     var showDurations by remember { mutableStateOf(prefs.getBoolean("show_durations", true)) }
     var showFileSizes by remember { mutableStateOf(prefs.getBoolean("show_file_sizes", false)) }
+    var includeAnimations by remember(prefs) { mutableStateOf(prefs.getBoolean(AnimatedImages.KEY, false)) }
     var showAllFolders by remember(prefs) { mutableStateOf(prefs.getBoolean(SHOW_ALL_FOLDERS_KEY, false)) }
     var showNomediaFolders by remember(prefs) { mutableStateOf(prefs.getBoolean(SHOW_NOMEDIA_FOLDERS_KEY, true)) }
     var nomediaRequireAuth by remember(prefs) { mutableStateOf(prefs.getBoolean(NOMEDIA_REQUIRE_AUTH_KEY, true)) }
@@ -684,6 +686,17 @@ fun DisplaySettingsScreen(onHiddenItemsClick: () -> Unit) {
             }
         ),
         DisplaySettingItem.Section(R.string.display_folders),
+        DisplaySettingItem.Switch(
+            icon = Icons.Default.Image,
+            titleRes = R.string.display_animated_images,
+            subtitleRes = R.string.display_animated_images_desc,
+            checked = includeAnimations,
+            onCheckedChange = {
+                includeAnimations = it
+                prefs.edit { putBoolean(AnimatedImages.KEY, it) }
+                FolderVideoScanner.setAnimatedImages(context.applicationContext, it)
+            }
+        ),
         DisplaySettingItem.Switch(
             icon = Icons.Default.Folder,
             titleRes = R.string.display_show_all_folders,

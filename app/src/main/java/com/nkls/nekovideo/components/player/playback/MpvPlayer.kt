@@ -45,6 +45,8 @@ internal class MpvPlayer(
     private var endedPosition: Long? = null
     private var transitionPosition: Long? = null
     private var repeat = Player.REPEAT_MODE_OFF
+    private val loopCurrentFile: Boolean
+        get() = repeat == Player.REPEAT_MODE_ONE || (repeat == Player.REPEAT_MODE_ALL && queue.size == 1)
     private var output: Any? = null
     private var remoteOutputSize: Size? = null
     private var hasHadVideoOutput = false
@@ -101,16 +103,27 @@ internal class MpvPlayer(
             .build()
     }
 
+    private fun switchItem() {
+        val item = queue.getOrNull(index)?.item
+        if (item != null && backend?.replaceLocalFile(item, startPosition) == true) {
+            endedPosition = null
+            return
+        }
+        openCurrentItem()
+    }
+
     private fun openCurrentItem(hardwareDecoding: Boolean = true) {
         closeBackend()
         val item = queue.getOrNull(index)?.item ?: return
         try {
             val playback = MpvPlayback(
                 context, handler, playRequested, handleAudioFocus, hasHadVideoOutput,
-                hardwareDecoding, ::onBackendChanged, ::onItemEnded, ::onDecoderStalled
+                hardwareDecoding, ::onBackendChanged, ::onItemEnded, ::onDecoderStalled,
+                onLoop = { transitionPosition = 0L }
             )
             backend = playback
             playback.open(item, dataSourceFactory, startPosition)
+            playback.setLoopFile(loopCurrentFile)
             playback.setVolume(playerVolume)
             playback.setPlaybackSpeed(parameters.speed)
             playback.setTrackSelection(trackSelection)
@@ -152,9 +165,10 @@ internal class MpvPlayer(
         if (next == null || !playRequested) {
             endedPosition = playback.durationMs.takeIf { it != C.TIME_UNSET } ?: playback.positionMs
         } else {
+            val sameItem = next == index
             index = next
             startPosition = 0L
-            openCurrentItem()
+            if (sameItem) openCurrentItem() else switchItem()
             transitionPosition = 0L
         }
         invalidateState()
@@ -169,6 +183,8 @@ internal class MpvPlayer(
     }
 
     private fun updateQueueTimeline() {
+        // A one-item repeat-all queue can grow or shrink without reopening its current item.
+        backend?.setLoopFile(loopCurrentFile)
         queueTimeline = if (queue.isEmpty()) Timeline.EMPTY else State.Builder().setPlaylist(queue.map { entry ->
             MediaItemData.Builder(entry.uid).setMediaItem(entry.item).setMediaMetadata(entry.item.mediaMetadata).build()
         }).build().timeline
@@ -213,7 +229,7 @@ internal class MpvPlayer(
             active.seekTo(startPosition)
         } else {
             index = mediaItemIndex
-            if (prepared) openCurrentItem()
+            if (prepared) switchItem()
         }
     }
 
@@ -273,10 +289,13 @@ internal class MpvPlayer(
             }
         }
         updateQueueTimeline()
-        if (prepared && (wasEmpty || currentIndex < 0)) openCurrentItem()
+        if (prepared && (wasEmpty || currentIndex < 0)) switchItem()
     }
 
-    override fun handleSetRepeatMode(repeatMode: Int): ListenableFuture<*> = completed { repeat = repeatMode }
+    override fun handleSetRepeatMode(repeatMode: Int): ListenableFuture<*> = completed {
+        repeat = repeatMode
+        backend?.setLoopFile(loopCurrentFile)
+    }
 
     override fun handleSetVideoOutput(output: Any): ListenableFuture<*> = completed {
         if (this.output === output || output is Surface && !output.isValid) return@completed

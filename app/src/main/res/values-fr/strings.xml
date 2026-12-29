@@ -331,6 +331,8 @@
     <!-- Display Settings Screen -->
     <string name="display_video_info">Informations Vidéo</string>
     <string name="display_folders">Dossiers</string>
+    <string name="display_animated_images">Afficher les images animées</string>
+    <string name="display_animated_images_desc">Formats pris en charge : GIF, APNG et AVIF</string>
     <string name="display_show_all_folders">Afficher tous les dossiers</string>
     <string name="display_show_all_folders_desc">Inclut les dossiers sans vidéo. Les dossiers masqués apparaissent aussi lorsque les dossiers privés sont visibles.</string>
     <string name="display_show_thumbnails">Afficher les Vignettes</string>

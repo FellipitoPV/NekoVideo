@@ -36,6 +36,7 @@ import com.nkls.nekovideo.components.helpers.VideoTagStore
 import com.nkls.nekovideo.components.pages.mainscreen.MainScreen
 import com.nkls.nekovideo.components.player.MediaControllerManager
 import com.nkls.nekovideo.language.LanguageManager
+import com.nkls.nekovideo.components.helpers.AnimatedImages
 import com.nkls.nekovideo.services.FolderVideoScanner
 import com.nkls.nekovideo.theme.NekoVideoTheme
 import com.nkls.nekovideo.theme.ThemeManager
@@ -208,6 +209,8 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        AnimatedImages.enabled = getSharedPreferences("nekovideo_settings", MODE_PRIVATE)
+            .getBoolean(AnimatedImages.KEY, false)
 
         themeManager = ThemeManager(this)
         LanguageManager.initialize()
