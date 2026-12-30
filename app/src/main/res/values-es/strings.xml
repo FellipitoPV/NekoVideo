@@ -378,6 +378,12 @@
     <string name="about_source_code_desc">Ver en GitHub</string>
     <string name="about_report_bug">Reportar Error</string>
     <string name="about_report_bug_desc">Reportar problemas o sugerencias en GitHub; puede requerir iniciar sesion</string>
+    <string name="about_support">Apoyar a NekoVideo</string>
+    <string name="about_support_desc">Formas de apoyo voluntario</string>
+    <string name="support_message">NekoVideo seguirá siendo gratuito y de código abierto. Tu apoyo es opcional y ayuda a financiar el desarrollo.</string>
+    <string name="support_stripe_desc">Propina única sin crear una cuenta</string>
+    <string name="support_github_desc">Aporte único o mensual con una cuenta de GitHub</string>
+    <string name="about_link_error">No se pudo abrir el enlace</string>
 
     <!-- Dialogs -->
     <!-- Rename Dialog -->
@@ -582,12 +588,16 @@
     <string name="organize_folders_description">Marca las carpetas que quieres ver aquí.</string>
     <string name="organize_folders_empty">No hay subcarpetas disponibles.</string>
     <string name="organize_folders_apply">Aplicar</string>
-    <string name="changelog_local_screen_on_title">Pantalla encendida durante la reproducción</string>
-    <string name="changelog_local_screen_on_description">Se corrigió un fallo que hacía que <b>la pantalla se apagara durante la reproducción local</b>. Al pausar el vídeo, incluso con el temporizador de sueño, la pantalla puede apagarse por inactividad.</string>
-    <string name="changelog_cast_controls_shading_title">Controles de Cast</string>
-    <string name="changelog_cast_controls_shading_description">Al mostrar los controles de Cast, la imagen <b>se oscurece de manera uniforme</b> un <annotation emphasis="primary">25 %</annotation>, igual que en el reproductor local.</string>
-    <string name="changelog_video_thumbnails_title">Miniaturas de vídeos</string>
-    <string name="changelog_video_thumbnails_description">Se corrigió la generación de miniaturas de vídeos <annotation emphasis="primary">WMV, AVI y FLV</annotation> que aparecían sin vista previa.</string>
+    <string name="changelog_animated_images_title">Imágenes animadas en la biblioteca</string>
+    <string name="changelog_animated_images_description">En Configuración → Pantalla, activa <annotation emphasis="primary">Mostrar imágenes animadas</annotation> para incluir <b>GIF, APNG y AVIF animados</b> en la biblioteca, las listas y la reproducción aleatoria.</string>
+    <string name="changelog_playback_loop_title">Repetición más fluida</string>
+    <string name="changelog_playback_loop_description">La pausa al volver al inicio es <b>más corta</b>, incluso en vídeos de carpetas privadas y archivos locales abiertos desde la galería u otras apps compatibles.</string>
+    <string name="changelog_local_transitions_title">Cambios de vídeo más rápidos</string>
+    <string name="changelog_local_transitions_description">El cambio entre vídeos locales compatibles es <b>más rápido</b> tanto al avanzar automáticamente como al pasar al vídeo siguiente o anterior.</string>
+    <string name="changelog_cast_refresh_title">Volver a buscar dispositivos</string>
+    <string name="changelog_cast_refresh_description">¿No aparece tu TV? Cuando termine la búsqueda, toca <annotation emphasis="primary">Actualizar</annotation> para volver a buscar dispositivos sin cerrar la lista.</string>
+    <string name="changelog_player_controls_title">Controles más legibles</string>
+    <string name="changelog_player_controls_description">El tiempo transcurrido y la duración aparecen juntos, como en <annotation emphasis="primary">00:05 / 00:12</annotation>. La imagen se oscurece un poco más mientras se muestran los controles.</string>
     <string name="private_folders_guide_title">Cómo acceder a tus carpetas privadas</string>
     <string name="private_folders_guide_message">Para mostrar tus carpetas privadas, toca rápidamente 3 veces el icono de la app en la barra superior y usa tu contraseña o biometría, si está activada.\n\nPara ocultarlas de nuevo, toca 3 veces el mismo icono.</string>
     <string name="private_folders_guide_confirm">Entendido</string>

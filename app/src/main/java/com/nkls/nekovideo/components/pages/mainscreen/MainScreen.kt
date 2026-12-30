@@ -142,6 +142,7 @@ import com.nkls.nekovideo.components.loadFolderContent
 import com.nkls.nekovideo.components.player.MiniPlayerImproved
 import com.nkls.nekovideo.components.player.VideoPlayerOverlay
 import com.nkls.nekovideo.components.settings.AboutSettingsScreen
+import com.nkls.nekovideo.components.settings.ChangelogNotice
 import com.nkls.nekovideo.components.settings.ChangelogSettingsScreen
 import com.nkls.nekovideo.components.settings.StorageSettingsScreen
 import com.nkls.nekovideo.components.settings.TagsSettingsScreen
@@ -1782,7 +1783,8 @@ fun MainScreen(
                 composable("settings/about") {
                     AboutSettingsScreen()
                 }
-                composable("settings/changelog") {
+                composable(ChangelogNotice.ROUTE) {
+                    LaunchedEffect(Unit) { ChangelogNotice.markRead(context) }
                     ChangelogSettingsScreen()
                 }
                 composable("settings/display") {

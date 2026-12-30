@@ -378,6 +378,12 @@
     <string name="about_source_code_desc">在 GitHub 上檢視</string>
     <string name="about_report_bug">回報問題</string>
     <string name="about_report_bug_desc">在 GitHub 上回報錯誤或提出建議；可能需要登入</string>
+    <string name="about_support">支持 NekoVideo</string>
+    <string name="about_support_desc">自願支持開發的方式</string>
+    <string name="support_message">NekoVideo 將持續免費並開放原始碼。贊助完全出於自願，有助於專案持續開發。</string>
+    <string name="support_stripe_desc">單次打賞，無須註冊帳號</string>
+    <string name="support_github_desc">使用 GitHub 帳號單次或每月贊助</string>
+    <string name="about_link_error">無法開啟連結</string>
 
     <!-- Dialogs -->
     <string name="rename_files">重新命名檔案</string>
@@ -567,12 +573,16 @@
     <string name="organize_folders_description">勾選要在這裡顯示的資料夾。</string>
     <string name="organize_folders_empty">沒有可用的子資料夾。</string>
     <string name="organize_folders_apply">套用</string>
-    <string name="changelog_local_screen_on_title">播放時保持螢幕常亮</string>
-    <string name="changelog_local_screen_on_description">修正了<b>本機播放影片時螢幕熄滅</b>的問題。暫停後，包括睡眠定時觸發的暫停，螢幕可在閒置時自動熄滅。</string>
-    <string name="changelog_cast_controls_shading_title">投放控制</string>
-    <string name="changelog_cast_controls_shading_description">顯示投放控制按鈕時，畫面會<b>均勻變暗</b> <annotation emphasis="primary">25%</annotation>，與本機播放器一致。</string>
-    <string name="changelog_video_thumbnails_title">影片縮圖</string>
-    <string name="changelog_video_thumbnails_description">修正了部分 <annotation emphasis="primary">WMV、AVI 和 FLV</annotation> 影片無法產生縮圖的問題。</string>
+    <string name="changelog_animated_images_title">媒體庫支援動態圖片</string>
+    <string name="changelog_animated_images_description">在「設定 → 顯示」開啟「<annotation emphasis="primary">顯示動態圖片</annotation>」，即可在媒體庫、播放清單和隨機播放中加入 <b>GIF、APNG 和 AVIF 動態圖片</b>。</string>
+    <string name="changelog_playback_loop_title">重複播放更流暢</string>
+    <string name="changelog_playback_loop_description">影片從頭重播時的<b>停頓更短</b>，包括私人資料夾中的影片，以及從相簿或其他相容應用程式開啟的本機檔案。</string>
+    <string name="changelog_local_transitions_title">切換影片更快</string>
+    <string name="changelog_local_transitions_description">播放清單自動播放下一部影片，或手動切換到上一部或下一部影片時，相容的本機影片<b>開始播放的速度更快</b>。</string>
+    <string name="changelog_cast_refresh_title">重新搜尋投放裝置</string>
+    <string name="changelog_cast_refresh_description">找不到電視嗎？搜尋結束後，輕觸「<annotation emphasis="primary">重新整理</annotation>」即可重新搜尋，無須關閉裝置清單。</string>
+    <string name="changelog_player_controls_title">播放控制項更清晰</string>
+    <string name="changelog_player_controls_description">已播放時間和總長度現在並排顯示，例如 <annotation emphasis="primary">00:05 / 00:12</annotation>。顯示播放控制項時，畫面會再暗一些，讓控制項更清晰。</string>
     <string name="private_folders_guide_title">如何存取私人資料夾</string>
     <string name="private_folders_guide_message">若要顯示私人資料夾，請快速點選頂端列的應用程式圖示 3 次，然後使用密碼或已啟用的生物辨識驗證。\n\n若要再次隱藏，請點選同一個圖示 3 次。</string>
     <string name="private_folders_guide_confirm">瞭解</string>

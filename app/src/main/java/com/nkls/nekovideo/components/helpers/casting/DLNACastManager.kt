@@ -87,7 +87,6 @@ class DLNACastManager(private val context: Context) {
         get() = videoFileNameFor(currentVideoPath).endsWith(".mp4", ignoreCase = true)
 
     var onConnectionStateChanged: ((Boolean) -> Unit)? = null
-    var onDevicesFound: ((List<DLNADevice>, isComplete: Boolean) -> Unit)? = null
     var onStateChanged: (() -> Unit)? = null
     // Separate observer for DLNACastService (avoids overwriting onStateChanged from UI)
     var onServiceStateChanged: (() -> Unit)? = null
@@ -104,43 +103,33 @@ class DLNACastManager(private val context: Context) {
 
     // ── Discovery ────────────────────────────────────────────────────────────
 
-    fun discoverDevices() {
-        scope.launch {
-            val discoveredByBaseUrl = java.util.concurrent.ConcurrentHashMap<String, DLNADevice>()
-            val wifiManager = context.applicationContext
-                .getSystemService(Context.WIFI_SERVICE) as WifiManager
-            val multicastLock = wifiManager.createMulticastLock("nekovideo_ssdp").apply {
-                setReferenceCounted(false)
-                acquire()
-            }
-            try {
-                val targets = activeIpv4Interfaces()
-                coroutineScope {
-                    targets.map { (networkInterface, address) ->
-                        async {
-                            discoverOnInterface(networkInterface, address) { device ->
-                                if (discoveredByBaseUrl.putIfAbsent(device.baseUrl, device) == null) {
-                                    val currentDevices = discoveredByBaseUrl.values.toList()
+    suspend fun discoverDevices(onDeviceFound: (DLNADevice) -> Unit) {
+        try {
+            withContext(Dispatchers.IO) {
+                val wifi = context.applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
+                val lock = wifi.createMulticastLock("nekovideo_ssdp")
+                lock.acquire()
+                try {
+                    val seen = mutableSetOf<String>()
+                    coroutineScope {
+                        activeIpv4Interfaces().forEach { (networkInterface, address) ->
+                            launch {
+                                discoverOnInterface(networkInterface, address) { device ->
                                     withContext(Dispatchers.Main.immediate) {
-                                        onDevicesFound?.invoke(currentDevices, false)
+                                        if (seen.add(device.baseUrl)) onDeviceFound(device)
                                     }
                                 }
                             }
                         }
-                    }.awaitAll()
+                    }
+                } finally {
+                    lock.release()
                 }
-                val found = discoveredByBaseUrl.values.toList()
-
-                withContext(Dispatchers.Main) {
-                    onDevicesFound?.invoke(found, true)
-                }
-            } catch (_: Exception) {
-                withContext(Dispatchers.Main) {
-                    onDevicesFound?.invoke(discoveredByBaseUrl.values.toList(), true)
-                }
-            } finally {
-                multicastLock.release()
             }
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            Log.w("DLNACastManager", "Device discovery failed", error)
         }
     }
 
@@ -160,9 +149,8 @@ class DLNACastManager(private val context: Context) {
         networkInterface: NetworkInterface,
         localAddress: Inet4Address,
         onDeviceFound: suspend (DLNADevice) -> Unit
-    ): List<DLNADevice> {
-        val found = mutableListOf<DLNADevice>()
-        val localIp = localAddress.hostAddress ?: return found
+    ) {
+        val localIp = localAddress.hostAddress ?: return
         val group = InetAddress.getByName("239.255.255.250")
         val search = buildString {
             append("M-SEARCH * HTTP/1.1\r\n")
@@ -186,26 +174,26 @@ class DLNACastManager(private val context: Context) {
 
                 val deadline = System.currentTimeMillis() + 4000L
                 while (System.currentTimeMillis() < deadline) {
+                    currentCoroutineContext().ensureActive()
                     try {
                         val buffer = ByteArray(4096)
                         val packet = DatagramPacket(buffer, buffer.size)
                         socket.receive(packet)
+                        currentCoroutineContext().ensureActive()
                         val location = extractHeader(String(packet.data, 0, packet.length), "LOCATION")
                             ?: continue
                         val device = fetchDeviceDescription(location, localIp)
-                        if (device != null && found.none { it.baseUrl == device.baseUrl }) {
-                            found.add(device)
-                            onDeviceFound(device)
-                        }
+                        if (device != null) onDeviceFound(device)
                     } catch (_: SocketTimeoutException) {
                         // Continue receiving until the shared discovery window ends.
                     }
                 }
             }
+        } catch (cancelled: CancellationException) {
+            throw cancelled
         } catch (_: Exception) {
             // Individual interfaces can reject multicast; keep scanning the others.
         }
-        return found
     }
 
     private fun fetchDeviceDescription(location: String, localAddress: String): DLNADevice? {

@@ -1,0 +1,6 @@
+Aktiviere „Animierte Bilder anzeigen“ unter Einstellungen → Anzeige für animierte GIF-, APNG- und AVIF-Dateien in Mediathek, Wiedergabelisten und Zufallswiedergabe.
+
+Lokale Videos wechseln schneller. Die Pause beim Wiederholen ist auch in privaten Ordnern kürzer.
+
+Abspielzeit und Gesamtdauer stehen nebeneinander. Bei sichtbaren Bedienelementen wird das Bild etwas stärker abgedunkelt.
+Tippe in der Cast-Geräteliste auf „Aktualisieren“, um die Suche zu wiederholen.

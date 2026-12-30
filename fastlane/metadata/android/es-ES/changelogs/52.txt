@@ -1,0 +1,6 @@
+Activa «Mostrar imágenes animadas» en Configuración → Pantalla para incluir GIF, APNG y AVIF animados en la biblioteca, las listas y la reproducción aleatoria.
+
+Los cambios entre vídeos locales son más rápidos y las pausas al repetirlos son más cortas, incluso en carpetas privadas.
+
+El reproductor muestra juntos el tiempo transcurrido y la duración. La imagen se oscurece un poco más al mostrar los controles.
+En Cast, toca «Actualizar» para volver a buscar sin cerrar la lista.

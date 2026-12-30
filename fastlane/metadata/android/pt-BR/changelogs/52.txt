@@ -1,0 +1,6 @@
+Ative “Mostrar imagens animadas” em Configurações → Visualização para incluir GIF, APNG e AVIF animados na biblioteca, nas playlists e na reprodução aleatória.
+
+A troca entre vídeos locais ficou mais rápida. A pausa ao repetir vídeos também diminuiu, inclusive em pastas privadas.
+
+O player mostra o tempo atual e a duração lado a lado e escurece um pouco mais a imagem ao exibir os controles.
+No Cast, toque em “Atualizar” para repetir a busca sem fechar a lista.

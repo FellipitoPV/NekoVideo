@@ -1,0 +1,6 @@
+Activez « Afficher les images animées » dans Paramètres → Affichage pour inclure les GIF, APNG et AVIF animés dans la bibliothèque, les listes de lecture et la lecture aléatoire.
+
+Les transitions entre vidéos locales sont plus rapides et les pauses en boucle plus courtes, même dans les dossiers privés.
+
+Le temps écoulé et la durée s’affichent côte à côte. L’image s’assombrit davantage à l’affichage des commandes.
+Dans Cast, « Actualiser » relance la recherche sans fermer la liste.

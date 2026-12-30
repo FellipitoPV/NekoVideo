@@ -378,6 +378,12 @@
     <string name="about_source_code_desc">在 GitHub 上查看</string>
     <string name="about_report_bug">报告问题</string>
     <string name="about_report_bug_desc">在 GitHub 上报告错误或提出建议；可能需要登录</string>
+    <string name="about_support">支持 NekoVideo</string>
+    <string name="about_support_desc">自愿支持开发的方式</string>
+    <string name="support_message">NekoVideo 将始终免费开源。赞助完全自愿，有助于项目持续开发。</string>
+    <string name="support_stripe_desc">一次性打赏，无需注册账号</string>
+    <string name="support_github_desc">使用 GitHub 账号一次性或按月赞助</string>
+    <string name="about_link_error">无法打开链接</string>
 
     <!-- Dialogs -->
     <string name="rename_files">重命名文件</string>
@@ -567,12 +573,16 @@
     <string name="organize_folders_description">勾选要在此处显示的文件夹。</string>
     <string name="organize_folders_empty">没有可用的子文件夹。</string>
     <string name="organize_folders_apply">应用</string>
-    <string name="changelog_local_screen_on_title">播放时保持屏幕常亮</string>
-    <string name="changelog_local_screen_on_description">修复了<b>本地播放视频时屏幕熄灭</b>的问题。暂停后，包括睡眠定时触发的暂停，屏幕可在无操作时自动熄灭。</string>
-    <string name="changelog_cast_controls_shading_title">投屏控制</string>
-    <string name="changelog_cast_controls_shading_description">显示投屏控制按钮时，画面会<b>均匀变暗</b> <annotation emphasis="primary">25%</annotation>，与本地播放器一致。</string>
-    <string name="changelog_video_thumbnails_title">视频缩略图</string>
-    <string name="changelog_video_thumbnails_description">修复了部分 <annotation emphasis="primary">WMV、AVI 和 FLV</annotation> 视频无法生成缩略图的问题。</string>
+    <string name="changelog_animated_images_title">媒体库支持动态图片</string>
+    <string name="changelog_animated_images_description">在“设置 → 显示”中开启“<annotation emphasis="primary">显示动态图片</annotation>”，即可在媒体库、播放列表和随机播放中加入 <b>GIF、APNG 和 AVIF 动图</b>。</string>
+    <string name="changelog_playback_loop_title">循环播放更流畅</string>
+    <string name="changelog_playback_loop_description">视频从头重播时的<b>停顿更短</b>，包括私密文件夹中的视频，以及从图库或其他兼容应用打开的本地文件。</string>
+    <string name="changelog_local_transitions_title">切换视频更快</string>
+    <string name="changelog_local_transitions_description">播放列表自动播放下一个视频或手动切换到上一个或下一个视频时，兼容的本地视频<b>启动更快</b>。</string>
+    <string name="changelog_cast_refresh_title">重新搜索投屏设备</string>
+    <string name="changelog_cast_refresh_description">找不到电视？搜索结束后，点按“<annotation emphasis="primary">刷新</annotation>”即可重新搜索，无需关闭设备列表。</string>
+    <string name="changelog_player_controls_title">播放控件更清晰</string>
+    <string name="changelog_player_controls_description">已播放时间和总时长现在并排显示，例如 <annotation emphasis="primary">00:05 / 00:12</annotation>。显示播放控件时，画面会比以前稍暗，方便看清控件。</string>
     <string name="private_folders_guide_title">如何访问私密文件夹</string>
     <string name="private_folders_guide_message">要显示私密文件夹，请快速点击顶部栏的应用图标 3 次，然后使用密码或已启用的生物识别进行验证。\n\n要再次隐藏，请点击同一个图标 3 次。</string>
     <string name="private_folders_guide_confirm">知道了</string>

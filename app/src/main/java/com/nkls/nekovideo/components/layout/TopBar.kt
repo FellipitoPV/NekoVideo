@@ -19,9 +19,12 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Cast
 import androidx.compose.material.icons.filled.CastConnected
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.SelectAll
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.StarBorder
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -35,6 +38,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -53,6 +57,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import com.nkls.nekovideo.BuildConfig
 import com.nkls.nekovideo.R
 import com.nkls.nekovideo.MediaPlaybackService
 import com.nkls.nekovideo.components.CastDisconnectDialog
@@ -64,8 +69,11 @@ import com.nkls.nekovideo.components.helpers.LockedPlaybackSession
 import com.nkls.nekovideo.components.helpers.PlaylistManager
 import com.nkls.nekovideo.components.player.DLNADevicePickerDialog
 import com.nkls.nekovideo.components.player.MediaControllerManager
+import com.nkls.nekovideo.components.settings.ChangelogNotice
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)
@@ -116,8 +124,6 @@ fun TopBar(
     var isCasting by remember { mutableStateOf(castManager.isConnected) }
     var showDevicePicker by remember { mutableStateOf(false) }
     var showDisconnectDialog by remember { mutableStateOf(false) }
-    var discoveredDevices by remember { mutableStateOf<List<DLNACastManager.DLNADevice>>(emptyList()) }
-    var isDiscovering by remember { mutableStateOf(false) }
     val mediaController by MediaControllerManager.mediaController.collectAsState()
     var castSessionToMigrate by remember { mutableStateOf<CastPlaybackHandoff.Session?>(null) }
     var resumeLocalAfterCastPicker by remember { mutableStateOf(false) }
@@ -131,8 +137,7 @@ fun TopBar(
 
     if (showDevicePicker) {
         DLNADevicePickerDialog(
-            devices = discoveredDevices,
-            isDiscovering = isDiscovering,
+            discoverDevices = castManager::discoverDevices,
             onDeviceSelected = { device ->
                 showDevicePicker = false
                 castManager.connectToDevice(device)
@@ -273,7 +278,7 @@ fun TopBar(
                         fontWeight = FontWeight.Medium
                     )
                 }
-                currentRoute == "settings/changelog" -> {
+                currentRoute == ChangelogNotice.ROUTE -> {
                     Text(
                         text = stringResource(R.string.changelog_title),
                         style = MaterialTheme.typography.titleMedium,
@@ -474,8 +479,35 @@ fun TopBar(
             }
         },
         actions = {
-            // Botão Cast — visível na tela de pasta, fora do modo seleção
             if (currentRoute == "folder" && selectedItems.isEmpty()) {
+                val showNews by produceState(false, context) {
+                    value = withContext(Dispatchers.IO) { ChangelogNotice.isPending(context) }
+                }
+                if (showNews) {
+                    val pulse = remember { Animatable(1f) }
+                    LaunchedEffect(Unit) {
+                        repeat(3) {
+                            delay(1200)
+                            pulse.animateTo(1.08f, tween(700))
+                            pulse.animateTo(1f, tween(800))
+                        }
+                    }
+                    IconButton(onClick = {
+                        navController.navigate(ChangelogNotice.ROUTE) { launchSingleTop = true }
+                    }) {
+                        BadgedBox(badge = { Badge(containerColor = MaterialTheme.colorScheme.primary) }) {
+                            Icon(
+                                imageVector = Icons.Default.Schedule,
+                                contentDescription = stringResource(R.string.changelog_latest_title, BuildConfig.VERSION_NAME),
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.graphicsLayer {
+                                    scaleX = pulse.value
+                                    scaleY = pulse.value
+                                }
+                            )
+                        }
+                    }
+                }
                 IconButton(onClick = {
                     if (isCasting) {
                         showDisconnectDialog = true
@@ -487,14 +519,7 @@ fun TopBar(
                         )
                         resumeLocalAfterCastPicker = wasPlaying && castSessionToMigrate != null
                         if (resumeLocalAfterCastPicker) mediaController?.pause()
-                        discoveredDevices = emptyList()
-                        isDiscovering = true
                         showDevicePicker = true
-                        castManager.onDevicesFound = { devices, isComplete ->
-                            discoveredDevices = devices
-                            isDiscovering = !isComplete
-                        }
-                        castManager.discoverDevices()
                     }
                 }) {
                     Icon(

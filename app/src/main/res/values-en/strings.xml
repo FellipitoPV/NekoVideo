@@ -381,6 +381,12 @@
     <string name="about_source_code_desc">View on GitHub</string>
     <string name="about_report_bug">Report Bug</string>
     <string name="about_report_bug_desc">Report bugs or suggestions on GitHub; signing in may be required</string>
+    <string name="about_support">Support NekoVideo</string>
+    <string name="about_support_desc">Ways to support development</string>
+    <string name="support_message">NekoVideo will remain free and open source. Your support is optional and helps fund development.</string>
+    <string name="support_stripe_desc">One-time tip, no account required</string>
+    <string name="support_github_desc">One-time or monthly support with a GitHub account</string>
+    <string name="about_link_error">Could not open the link</string>
 
     <!-- Dialogs -->
     <!-- Rename Dialog -->
@@ -586,10 +592,14 @@
     <string name="private_folders_guide_title">How to access your private folders</string>
     <string name="private_folders_guide_message">To show your private folders, quickly tap the app icon in the top bar 3 times and use your password or biometrics, if enabled.\n\nTo hide them again, tap the same icon 3 times.</string>
     <string name="private_folders_guide_confirm">Got it</string>
-    <string name="changelog_local_screen_on_title">Screen stays on during playback</string>
-    <string name="changelog_local_screen_on_description">Fixed an issue that made <b>the screen turn off during local video playback</b>. Pausing, including with the sleep timer, lets the screen time out.</string>
-    <string name="changelog_cast_controls_shading_title">Cast controls</string>
-    <string name="changelog_cast_controls_shading_description">Visible Cast controls <b>dim the picture evenly</b> by <annotation emphasis="primary">25%</annotation>, just like the local player.</string>
-    <string name="changelog_video_thumbnails_title">Video thumbnails</string>
-    <string name="changelog_video_thumbnails_description">Fixed thumbnail generation for <annotation emphasis="primary">WMV, AVI, and FLV</annotation> videos that had no preview.</string>
+    <string name="changelog_animated_images_title">Animated images in your library</string>
+    <string name="changelog_animated_images_description">Turn on <annotation emphasis="primary">Show animated images</annotation> in Settings → Display to include <b>animated GIF, APNG and AVIF files</b> in your library, playlists and shuffle.</string>
+    <string name="changelog_playback_loop_title">Smoother loops</string>
+    <string name="changelog_playback_loop_description">Videos now restart with a <b>shorter pause</b>, including videos in private folders and local files opened from your gallery or other compatible apps.</string>
+    <string name="changelog_local_transitions_title">Faster video transitions</string>
+    <string name="changelog_local_transitions_description">Switching between compatible local videos is <b>faster</b> when the playlist advances automatically or you skip forward or back.</string>
+    <string name="changelog_cast_refresh_title">Search again in Cast</string>
+    <string name="changelog_cast_refresh_description">Can’t find your TV? When the search finishes, tap <annotation emphasis="primary">Refresh</annotation> to scan again without closing the device list.</string>
+    <string name="changelog_player_controls_title">Clearer player controls</string>
+    <string name="changelog_player_controls_description">Elapsed time and total duration now appear together, as in <annotation emphasis="primary">00:05 / 00:12</annotation>. The picture dims a little more while the controls are visible.</string>
 </resources>

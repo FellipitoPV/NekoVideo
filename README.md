@@ -53,8 +53,11 @@
 | | Supported options |
 |---|---|
 | Video files | MP4, MKV, WebM, AVI, MOV, WMV, M4V, 3GP, FLV |
+| Animated images | GIF, APNG, animated AVIF |
 | External subtitles | SRT, WebVTT (.vtt), ASS, SSA |
 | Interface | System default, Portuguese, English, Spanish, French, German, Russian, Hindi, Simplified Chinese, Traditional Chinese |
+
+Turn on **Settings → Display → Show animated images** to include animations in your library, playlists, and shuffle.
 
 ## Storage and privacy
 
@@ -92,5 +95,11 @@ Check the playback menu on your TV or receiver. The receiving device determines 
 NekoVideo uses Kotlin, Jetpack Compose, [libmpv](https://github.com/jarnedemeulemeester/libmpv-android), and AndroidX Media3.
 
 Run `./gradlew assembleDebug` from the project root, or `.\gradlew.bat assembleDebug` in PowerShell. The APK is written to `app/build/outputs/apk/debug/`.
+
+## Support NekoVideo
+
+NekoVideo is free and open source, with all features available to everyone. If you'd like to support its development, you can make a voluntary contribution.
+
+[![Leave a tip via Stripe](https://img.shields.io/badge/Stripe-Leave_a_tip-635BFF?logo=stripe&logoColor=white)](https://donate.stripe.com/8x2dRad4Z7TB7hV5iY3oA00) [![GitHub Sponsors](https://img.shields.io/badge/GitHub-Sponsors-EA4AAA?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/FellipitoPV)
 
 [GNU General Public License v3.0](LICENSE) · Copyright © 2025–2026 NKL's

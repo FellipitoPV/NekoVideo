@@ -386,6 +386,12 @@
     <string name="about_source_code_desc">Ver no GitHub</string>
     <string name="about_report_bug">Relatar Bug</string>
     <string name="about_report_bug_desc">Relatar problemas ou sugestoes no GitHub; pode ser necessario fazer login</string>
+    <string name="about_support">Apoiar o NekoVideo</string>
+    <string name="about_support_desc">Formas de apoio voluntário</string>
+    <string name="support_message">O NekoVideo continuará gratuito e de código aberto. Seu apoio é opcional e ajuda a manter o desenvolvimento.</string>
+    <string name="support_stripe_desc">Gorjeta única, sem criar conta</string>
+    <string name="support_github_desc">Apoio único ou mensal com uma conta do GitHub</string>
+    <string name="about_link_error">Não foi possível abrir o link</string>
 
     <!-- Dialogs -->
     <!-- Rename Dialog -->
@@ -586,10 +592,14 @@
     <string name="private_folders_guide_title">Como acessar suas pastas privadas</string>
     <string name="private_folders_guide_message">Para mostrar suas pastas privadas, toque 3 vezes rapidamente no ícone do app na barra superior e use sua senha ou biometria, se ativada.\n\nPara ocultá-las novamente, toque 3 vezes no mesmo ícone.</string>
     <string name="private_folders_guide_confirm">Entendi</string>
-    <string name="changelog_local_screen_on_title">Tela ligada durante a reprodução</string>
-    <string name="changelog_local_screen_on_description">Corrigimos um problema que fazia <b>a tela apagar durante a reprodução local</b>. Ao pausar o vídeo, inclusive pelo timer de sleep, a tela pode apagar por inatividade.</string>
-    <string name="changelog_cast_controls_shading_title">Controles do Cast</string>
-    <string name="changelog_cast_controls_shading_description">Quando os controles do Cast aparecem, a imagem <b>escurece de forma uniforme</b> em <annotation emphasis="primary">25%</annotation>, como no player local.</string>
-    <string name="changelog_video_thumbnails_title">Miniaturas de vídeos</string>
-    <string name="changelog_video_thumbnails_description">Corrigimos a geração de miniaturas para vídeos <annotation emphasis="primary">WMV, AVI e FLV</annotation> que apareciam sem prévia.</string>
+    <string name="changelog_animated_images_title">Imagens animadas na biblioteca</string>
+    <string name="changelog_animated_images_description">Em Configurações → Visualização, ative <annotation emphasis="primary">Mostrar imagens animadas</annotation> para incluir <b>GIF, APNG e AVIF animados</b> na biblioteca, nas playlists e na reprodução aleatória.</string>
+    <string name="changelog_playback_loop_title">Repetição mais fluida</string>
+    <string name="changelog_playback_loop_description">A pausa ao voltar ao início ficou <b>mais curta</b>, inclusive em vídeos de pastas privadas e arquivos locais abertos pela galeria ou por outros apps compatíveis.</string>
+    <string name="changelog_local_transitions_title">Trocas mais rápidas</string>
+    <string name="changelog_local_transitions_description">Em playlists com vídeos locais compatíveis, a troca ficou <b>mais rápida</b> tanto na reprodução automática quanto ao avançar ou voltar.</string>
+    <string name="changelog_cast_refresh_title">Nova busca no Cast</string>
+    <string name="changelog_cast_refresh_description">Sua TV não apareceu? Quando a busca terminar, toque em <annotation emphasis="primary">Atualizar</annotation> para procurar dispositivos novamente sem fechar a lista.</string>
+    <string name="changelog_player_controls_title">Controles mais legíveis</string>
+    <string name="changelog_player_controls_description">O tempo atual e a duração aparecem lado a lado, como em <annotation emphasis="primary">00:05 / 00:12</annotation>. A imagem escurece um pouco mais enquanto os controles estão visíveis.</string>
 </resources>

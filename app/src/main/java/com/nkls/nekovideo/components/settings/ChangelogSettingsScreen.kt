@@ -25,8 +25,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Cast
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.PlaylistPlay
+import androidx.compose.material.icons.filled.RepeatOne
 import androidx.compose.material.icons.filled.Shuffle
-import androidx.compose.material.icons.filled.StayCurrentPortrait
+import androidx.compose.material.icons.filled.SkipNext
+import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -68,19 +70,29 @@ private val changelogInlineIcons = mapOf(
 
 private val changelogEntries = listOf(
     ChangelogEntry(
-        Icons.Default.StayCurrentPortrait,
-        R.string.changelog_local_screen_on_title,
-        R.string.changelog_local_screen_on_description
+        Icons.Default.Image,
+        R.string.changelog_animated_images_title,
+        R.string.changelog_animated_images_description
+    ),
+    ChangelogEntry(
+        Icons.Default.RepeatOne,
+        R.string.changelog_playback_loop_title,
+        R.string.changelog_playback_loop_description
+    ),
+    ChangelogEntry(
+        Icons.Default.SkipNext,
+        R.string.changelog_local_transitions_title,
+        R.string.changelog_local_transitions_description
     ),
     ChangelogEntry(
         Icons.Default.Cast,
-        R.string.changelog_cast_controls_shading_title,
-        R.string.changelog_cast_controls_shading_description
+        R.string.changelog_cast_refresh_title,
+        R.string.changelog_cast_refresh_description
     ),
     ChangelogEntry(
-        Icons.Default.Image,
-        R.string.changelog_video_thumbnails_title,
-        R.string.changelog_video_thumbnails_description
+        Icons.Default.Tune,
+        R.string.changelog_player_controls_title,
+        R.string.changelog_player_controls_description
     )
 )
 

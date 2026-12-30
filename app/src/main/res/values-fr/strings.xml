@@ -376,6 +376,12 @@
     <string name="about_source_code_desc">Voir sur GitHub</string>
     <string name="about_report_bug">Signaler un Bug</string>
     <string name="about_report_bug_desc">Signaler des problemes ou des suggestions sur GitHub; une connexion peut etre requise</string>
+    <string name="about_support">Soutenir NekoVideo</string>
+    <string name="about_support_desc">Soutenir le développement</string>
+    <string name="support_message">NekoVideo restera gratuit et open source. Votre soutien est facultatif et contribue au développement.</string>
+    <string name="support_stripe_desc">Pourboire ponctuel sans créer de compte</string>
+    <string name="support_github_desc">Soutien ponctuel ou mensuel avec un compte GitHub</string>
+    <string name="about_link_error">Impossible d’ouvrir le lien</string>
 
     <!-- Dialogs -->
     <!-- Rename Dialog -->
@@ -582,12 +588,16 @@
     <string name="organize_folders_description">Cochez les dossiers que vous souhaitez afficher ici.</string>
     <string name="organize_folders_empty">Aucun sous-dossier disponible.</string>
     <string name="organize_folders_apply">Appliquer</string>
-    <string name="changelog_local_screen_on_title">Écran allumé pendant la lecture</string>
-    <string name="changelog_local_screen_on_description">Correction d’un problème qui faisait <b>s’éteindre l’écran pendant la lecture locale</b>. En pause, y compris après le déclenchement du minuteur de sommeil, l’écran peut s’éteindre après le délai d’inactivité.</string>
-    <string name="changelog_cast_controls_shading_title">Commandes Cast</string>
-    <string name="changelog_cast_controls_shading_description">Quand les commandes Cast sont visibles, l’image <b>s’assombrit uniformément</b> de <annotation emphasis="primary">25 %</annotation>, comme dans le lecteur local.</string>
-    <string name="changelog_video_thumbnails_title">Miniatures des vidéos</string>
-    <string name="changelog_video_thumbnails_description">Correction de la génération des miniatures pour les vidéos <annotation emphasis="primary">WMV, AVI et FLV</annotation> qui n’avaient aucun aperçu.</string>
+    <string name="changelog_animated_images_title">Images animées dans la bibliothèque</string>
+    <string name="changelog_animated_images_description">Dans Paramètres → Affichage, activez <annotation emphasis="primary">Afficher les images animées</annotation> pour inclure les <b>GIF, APNG et AVIF animés</b> dans la bibliothèque, les listes de lecture et la lecture aléatoire.</string>
+    <string name="changelog_playback_loop_title">Lecture en boucle plus fluide</string>
+    <string name="changelog_playback_loop_description">La pause au retour au début est <b>plus courte</b>, y compris pour les vidéos des dossiers privés et les fichiers locaux ouverts depuis la galerie ou d’autres applications compatibles.</string>
+    <string name="changelog_local_transitions_title">Transitions plus rapides</string>
+    <string name="changelog_local_transitions_description">Le passage entre vidéos locales compatibles est <b>plus rapide</b>, que la lecture s’enchaîne automatiquement ou que vous passiez à la vidéo suivante ou précédente.</string>
+    <string name="changelog_cast_refresh_title">Relancer la recherche Cast</string>
+    <string name="changelog_cast_refresh_description">Votre téléviseur n’apparaît pas ? Une fois la recherche terminée, appuyez sur <annotation emphasis="primary">Actualiser</annotation> pour la relancer sans fermer la liste des appareils.</string>
+    <string name="changelog_player_controls_title">Commandes plus lisibles</string>
+    <string name="changelog_player_controls_description">Le temps écoulé et la durée totale s’affichent côte à côte, par exemple <annotation emphasis="primary">00:05 / 00:12</annotation>. L’image s’assombrit un peu plus lorsque les commandes sont visibles.</string>
     <string name="private_folders_guide_title">Accéder à vos dossiers privés</string>
     <string name="private_folders_guide_message">Pour afficher vos dossiers privés, touchez rapidement 3 fois l’icône de l’app dans la barre supérieure et utilisez votre mot de passe ou la biométrie, si elle est activée.\n\nPour les masquer à nouveau, touchez 3 fois la même icône.</string>
     <string name="private_folders_guide_confirm">Compris</string>

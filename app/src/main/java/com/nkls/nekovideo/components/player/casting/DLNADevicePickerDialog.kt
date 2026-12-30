@@ -13,6 +13,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Cast
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -22,6 +23,12 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -32,12 +39,20 @@ import com.nkls.nekovideo.components.helpers.DLNACastManager
 
 @Composable
 fun DLNADevicePickerDialog(
-    devices: List<DLNACastManager.DLNADevice>,
-    isDiscovering: Boolean,
+    discoverDevices: suspend (onDeviceFound: (DLNACastManager.DLNADevice) -> Unit) -> Unit,
     onDeviceSelected: (DLNACastManager.DLNADevice) -> Unit,
     onDismiss: () -> Unit
 ) {
     val bottomSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val devices = remember { mutableStateListOf<DLNACastManager.DLNADevice>() }
+    var isDiscovering by remember { mutableStateOf(true) }
+
+    LaunchedEffect(isDiscovering) {
+        if (!isDiscovering) return@LaunchedEffect
+        devices.clear()
+        discoverDevices { devices.add(it) }
+        isDiscovering = false
+    }
 
     HandleDragModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -85,6 +100,7 @@ fun DLNADevicePickerDialog(
                 LazyColumn(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .weight(1f, fill = false)
                         .heightIn(max = 320.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
@@ -122,8 +138,16 @@ fun DLNADevicePickerDialog(
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
+                TextButton(
+                    onClick = { isDiscovering = true },
+                    enabled = !isDiscovering
+                ) {
+                    Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Text(stringResource(R.string.refresh), modifier = Modifier.padding(start = 6.dp))
+                }
                 TextButton(onClick = onDismiss) {
                     Text(stringResource(R.string.cancel))
                 }

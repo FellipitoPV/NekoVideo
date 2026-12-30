@@ -376,6 +376,12 @@
     <string name="about_source_code_desc">Auf GitHub ansehen</string>
     <string name="about_report_bug">Fehler melden</string>
     <string name="about_report_bug_desc">Probleme oder Vorschlage auf GitHub melden; Anmeldung kann erforderlich sein</string>
+    <string name="about_support">NekoVideo unterstützen</string>
+    <string name="about_support_desc">Möglichkeiten zur freiwilligen Unterstützung</string>
+    <string name="support_message">NekoVideo bleibt kostenlos und quelloffen. Deine freiwillige Unterstützung hilft bei der Weiterentwicklung.</string>
+    <string name="support_stripe_desc">Einmaliges Trinkgeld ohne Konto</string>
+    <string name="support_github_desc">Einmalige oder monatliche Unterstützung mit GitHub-Konto</string>
+    <string name="about_link_error">Link konnte nicht geöffnet werden</string>
 
     <!-- Dialogs -->
     <!-- Rename Dialog -->
@@ -582,12 +588,16 @@
     <string name="organize_folders_description">Markiere die Ordner, die hier angezeigt werden sollen.</string>
     <string name="organize_folders_empty">Keine Unterordner verfügbar.</string>
     <string name="organize_folders_apply">Anwenden</string>
-    <string name="changelog_local_screen_on_title">Bildschirm bleibt bei der Wiedergabe an</string>
-    <string name="changelog_local_screen_on_description">Ein Fehler wurde behoben, durch den <b>der Bildschirm bei der lokalen Videowiedergabe ausging</b>. Beim Pausieren, auch durch den Sleep-Timer, kann sich der Bildschirm bei Inaktivität wieder ausschalten.</string>
-    <string name="changelog_cast_controls_shading_title">Cast-Steuerung</string>
-    <string name="changelog_cast_controls_shading_description">Wenn die Cast-Steuerung sichtbar ist, wird das Bild wie im lokalen Player <b>gleichmäßig</b> um <annotation emphasis="primary">25 %</annotation> abgedunkelt.</string>
-    <string name="changelog_video_thumbnails_title">Videovorschaubilder</string>
-    <string name="changelog_video_thumbnails_description">Die Erstellung fehlender Vorschaubilder für <annotation emphasis="primary">WMV-, AVI- und FLV-Videos</annotation> wurde korrigiert.</string>
+    <string name="changelog_animated_images_title">Animierte Bilder in der Mediathek</string>
+    <string name="changelog_animated_images_description">Aktiviere unter Einstellungen → Anzeige die Option <annotation emphasis="primary">Animierte Bilder anzeigen</annotation>, um <b>animierte GIF-, APNG- und AVIF-Dateien</b> in der Mediathek, in Wiedergabelisten und bei der Zufallswiedergabe zu nutzen.</string>
+    <string name="changelog_playback_loop_title">Flüssigere Wiederholung</string>
+    <string name="changelog_playback_loop_description">Die Pause beim Neustart ist <b>kürzer</b>. Das gilt auch für Videos in privaten Ordnern und lokale Dateien, die du über die Galerie oder andere kompatible Apps öffnest.</string>
+    <string name="changelog_local_transitions_title">Schnellerer Videowechsel</string>
+    <string name="changelog_local_transitions_description">Der Wechsel zwischen kompatiblen lokalen Videos ist <b>schneller</b>, sowohl beim automatischen Abspielen als auch beim Wechsel zum nächsten oder vorherigen Video.</string>
+    <string name="changelog_cast_refresh_title">Cast-Geräte erneut suchen</string>
+    <string name="changelog_cast_refresh_description">Dein Fernseher fehlt? Tippe nach der Suche auf <annotation emphasis="primary">Aktualisieren</annotation>, um erneut nach Geräten zu suchen, ohne die Liste zu schließen.</string>
+    <string name="changelog_player_controls_title">Besser lesbare Bedienelemente</string>
+    <string name="changelog_player_controls_description">Abspielzeit und Gesamtdauer stehen jetzt nebeneinander, etwa <annotation emphasis="primary">00:05 / 00:12</annotation>. Das Bild wird bei eingeblendeten Bedienelementen etwas stärker abgedunkelt.</string>
     <string name="private_folders_guide_title">Zugriff auf private Ordner</string>
     <string name="private_folders_guide_message">Tippe dreimal schnell auf das App-Symbol in der oberen Leiste, um private Ordner anzuzeigen. Verwende dein Passwort oder die aktivierte Biometrie.\n\nTippe erneut dreimal auf dasselbe Symbol, um sie auszublenden.</string>
     <string name="private_folders_guide_confirm">Verstanden</string>

@@ -376,6 +376,12 @@
     <string name="about_source_code_desc">GitHub पर देखें</string>
     <string name="about_report_bug">बग रिपोर्ट करें</string>
     <string name="about_report_bug_desc">GitHub पर समस्याओं या सुझावों की रिपोर्ट करें; लॉगिन की आवश्यकता हो सकती है</string>
+    <string name="about_support">NekoVideo का समर्थन करें</string>
+    <string name="about_support_desc">स्वेच्छा से सहयोग करने के तरीके</string>
+    <string name="support_message">NekoVideo मुफ़्त और ओपन सोर्स रहेगा। आपका सहयोग पूरी तरह से वैकल्पिक है और ऐप के विकास में मदद करता है।</string>
+    <string name="support_stripe_desc">बिना खाता बनाए एक बार टिप दें</string>
+    <string name="support_github_desc">GitHub खाते से एक बार या हर महीने सहयोग करें</string>
+    <string name="about_link_error">लिंक नहीं खुल सका</string>
 
     <!-- Dialogs -->
     <!-- Rename Dialog -->
@@ -582,12 +588,16 @@
     <string name="organize_folders_description">जिन फ़ोल्डर को यहाँ देखना चाहते हैं, उन्हें चुनें।</string>
     <string name="organize_folders_empty">कोई सबफ़ोल्डर उपलब्ध नहीं है।</string>
     <string name="organize_folders_apply">लागू करें</string>
-    <string name="changelog_local_screen_on_title">प्लेबैक के दौरान स्क्रीन चालू</string>
-    <string name="changelog_local_screen_on_description">स्थानीय वीडियो चलने के दौरान <b>स्क्रीन बंद होने की समस्या</b> ठीक की गई। वीडियो रुकने पर, स्लीप टाइमर से रुकने पर भी, स्क्रीन निष्क्रियता के बाद बंद हो सकती है।</string>
-    <string name="changelog_cast_controls_shading_title">कास्ट कंट्रोल</string>
-    <string name="changelog_cast_controls_shading_description">कास्ट कंट्रोल दिखने पर, स्थानीय प्लेयर की तरह तस्वीर की चमक <b>समान रूप से</b> <annotation emphasis="primary">25%</annotation> कम हो जाती है।</string>
-    <string name="changelog_video_thumbnails_title">वीडियो थंबनेल</string>
-    <string name="changelog_video_thumbnails_description">जिन <annotation emphasis="primary">WMV, AVI और FLV</annotation> वीडियो का प्रीव्यू नहीं दिखता था, उनके थंबनेल बनने की समस्या ठीक की गई।</string>
+    <string name="changelog_animated_images_title">लाइब्रेरी में ऐनिमेटेड इमेज</string>
+    <string name="changelog_animated_images_description">सेटिंग्स → डिस्प्ले में “<annotation emphasis="primary">ऐनिमेटेड इमेज दिखाएँ</annotation>” चालू करें। अब <b>ऐनिमेटेड GIF, APNG और AVIF</b> फ़ाइलें लाइब्रेरी, प्लेलिस्ट और शफ़ल में भी शामिल होंगी।</string>
+    <string name="changelog_playback_loop_title">वीडियो दोहराने में कम रुकावट</string>
+    <string name="changelog_playback_loop_description">वीडियो दोबारा शुरू होने से पहले का <b>विराम छोटा हुआ है</b>। यह निजी फ़ोल्डर के वीडियो और गैलरी या दूसरे संगत ऐप से खोली गई स्थानीय फ़ाइलों पर भी लागू होता है।</string>
+    <string name="changelog_local_transitions_title">वीडियो जल्दी बदलें</string>
+    <string name="changelog_local_transitions_description">अपने आप वीडियो बदलने पर या अगला या पिछला वीडियो चुनने पर, संगत स्थानीय वीडियो <b>जल्दी शुरू होते हैं</b>।</string>
+    <string name="changelog_cast_refresh_title">कास्ट डिवाइस फिर से खोजें</string>
+    <string name="changelog_cast_refresh_description">टीवी नहीं दिखा? खोज पूरी होने पर सूची बंद किए बिना डिवाइस दोबारा खोजने के लिए “<annotation emphasis="primary">रीफ्रेश</annotation>” पर टैप करें।</string>
+    <string name="changelog_player_controls_title">प्लेयर के कंट्रोल पढ़ना आसान</string>
+    <string name="changelog_player_controls_description">बीता समय और कुल अवधि अब एक साथ दिखते हैं, जैसे <annotation emphasis="primary">00:05 / 00:12</annotation>। कंट्रोल दिखने पर वीडियो थोड़ा और गहरा हो जाता है।</string>
     <string name="private_folders_guide_title">अपने निजी फ़ोल्डर कैसे खोलें</string>
     <string name="private_folders_guide_message">निजी फ़ोल्डर दिखाने के लिए ऊपरी बार में ऐप आइकन पर तेज़ी से 3 बार टैप करें और पासवर्ड या चालू बायोमेट्रिक्स का उपयोग करें।\n\nउन्हें फिर से छिपाने के लिए उसी आइकन पर 3 बार टैप करें।</string>
     <string name="private_folders_guide_confirm">समझ गया</string>

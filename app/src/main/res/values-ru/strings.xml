@@ -376,6 +376,12 @@
     <string name="about_source_code_desc">Посмотреть на GitHub</string>
     <string name="about_report_bug">Сообщить об ошибке</string>
     <string name="about_report_bug_desc">Сообщить о проблемах или предложениях на GitHub; может потребоваться вход</string>
+    <string name="about_support">Поддержать NekoVideo</string>
+    <string name="about_support_desc">Способы поддержки проекта</string>
+    <string name="support_message">NekoVideo останется бесплатным приложением с открытым исходным кодом. Ваша добровольная поддержка помогает развивать проект.</string>
+    <string name="support_stripe_desc">Разовые чаевые без регистрации</string>
+    <string name="support_github_desc">Разовая или ежемесячная поддержка через аккаунт GitHub</string>
+    <string name="about_link_error">Не удалось открыть ссылку</string>
 
     <!-- Dialogs -->
     <!-- Rename Dialog -->
@@ -592,12 +598,16 @@
     <string name="organize_folders_description">Отметьте папки, которые хотите видеть здесь.</string>
     <string name="organize_folders_empty">Нет доступных вложенных папок.</string>
     <string name="organize_folders_apply">Применить</string>
-    <string name="changelog_local_screen_on_title">Экран включён во время воспроизведения</string>
-    <string name="changelog_local_screen_on_description">Исправлена ошибка, из-за которой <b>экран выключался при локальном воспроизведении</b>. На паузе, в том числе после срабатывания таймера сна, экран может выключиться по тайм-ауту.</string>
-    <string name="changelog_cast_controls_shading_title">Управление трансляцией</string>
-    <string name="changelog_cast_controls_shading_description">Когда видны элементы управления трансляцией, изображение <b>равномерно затемняется</b> на <annotation emphasis="primary">25%</annotation>, как в локальном плеере.</string>
-    <string name="changelog_video_thumbnails_title">Миниатюры видео</string>
-    <string name="changelog_video_thumbnails_description">Исправлено создание миниатюр для видео <annotation emphasis="primary">WMV, AVI и FLV</annotation>, которые отображались без предпросмотра.</string>
+    <string name="changelog_animated_images_title">Анимация в медиатеке</string>
+    <string name="changelog_animated_images_description">В разделе «Настройки → Отображение» включите «<annotation emphasis="primary">Показывать анимации</annotation>», чтобы добавить <b>анимированные GIF, APNG и AVIF</b> в медиатеку, плейлисты и воспроизведение в случайном порядке.</string>
+    <string name="changelog_playback_loop_title">Более плавный повтор</string>
+    <string name="changelog_playback_loop_description">Пауза при возврате к началу стала <b>короче</b>. Это касается и видео из приватных папок, и локальных файлов, открытых из галереи или других совместимых приложений.</string>
+    <string name="changelog_local_transitions_title">Быстрая смена видео</string>
+    <string name="changelog_local_transitions_description">Переход между совместимыми локальными видео стал <b>быстрее</b> как при автоматической смене роликов, так и при переходе к следующему или предыдущему видео вручную.</string>
+    <string name="changelog_cast_refresh_title">Повторный поиск устройств</string>
+    <string name="changelog_cast_refresh_description">Телевизора нет в списке? Когда поиск завершится, нажмите «<annotation emphasis="primary">Обновить</annotation>», чтобы повторить поиск, не закрывая список устройств для трансляции.</string>
+    <string name="changelog_player_controls_title">Более чёткие элементы управления</string>
+    <string name="changelog_player_controls_description">Прошедшее время и общая длительность теперь указаны рядом, например <annotation emphasis="primary">00:05 / 00:12</annotation>. Когда видны элементы управления, изображение затемняется чуть сильнее.</string>
     <string name="private_folders_guide_title">Доступ к приватным папкам</string>
     <string name="private_folders_guide_message">Чтобы показать приватные папки, быстро нажмите 3 раза на значок приложения в верхней панели и используйте пароль или биометрию, если она включена.\n\nЧтобы скрыть их снова, нажмите 3 раза на тот же значок.</string>
     <string name="private_folders_guide_confirm">Понятно</string>

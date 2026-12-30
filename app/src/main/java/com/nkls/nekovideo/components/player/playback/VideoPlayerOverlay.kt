@@ -212,8 +212,6 @@ fun VideoPlayerOverlay(
     val rotationControlEnabled = canControlRotation || (isVisible && !isCasting)
     var connectedDeviceName by remember { mutableStateOf(if (castManager.isConnected) castManager.connectedDeviceName else "") }
     var showCastDevicePicker by remember { mutableStateOf(false) }
-    var discoveredDevices by remember { mutableStateOf<List<DLNACastManager.DLNADevice>>(emptyList()) }
-    var isDiscovering by remember { mutableStateOf(false) }
 
     // ✅ Observar estado de PIP da MainActivity (usando State para reatividade)
     val mainActivity = activity as? MainActivity
@@ -1653,8 +1651,7 @@ fun VideoPlayerOverlay(
     // Dialog de seleção de dispositivos DLNA
     if (showCastDevicePicker) {
         DLNADevicePickerDialog(
-            devices = discoveredDevices,
-            isDiscovering = isDiscovering,
+            discoverDevices = castManager::discoverDevices,
             onDeviceSelected = { device ->
                 showCastDevicePicker = false
                 shouldResumeAfterOverlayDialog = false
@@ -2200,14 +2197,7 @@ fun VideoPlayerOverlay(
                             if (shouldResumeAfterOverlayDialog) {
                                 mediaController?.pause()
                             }
-                            discoveredDevices = emptyList()
-                            isDiscovering = true
                             showCastDevicePicker = true
-                            castManager.onDevicesFound = { devices, isComplete ->
-                                discoveredDevices = devices
-                                isDiscovering = !isComplete
-                            }
-                            castManager.discoverDevices()
                             resetUITimer()
                         },
                         rotationMode = rotationMode,

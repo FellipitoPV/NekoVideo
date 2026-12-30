@@ -2,6 +2,8 @@ package com.nkls.nekovideo.components.settings
 
 import com.nkls.nekovideo.components.helpers.AnimatedImages
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import android.util.Log
 import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
@@ -12,6 +14,8 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.background
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.foundation.clickable
@@ -69,6 +73,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.ui.text.style.TextAlign
 import android.content.ContextWrapper
 import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.CreditCard
 import androidx.fragment.app.FragmentActivity
 import com.nkls.nekovideo.components.HandleDragModalBottomSheet
 import com.nkls.nekovideo.components.ChangePasswordDialog
@@ -349,7 +354,7 @@ fun SettingsScreen(navController: NavController) {
                     icon = Icons.Default.Schedule,
                     title = stringResource(R.string.settings_changelog, BuildConfig.VERSION_NAME),
                     subtitle = stringResource(R.string.settings_changelog_desc),
-                    onClick = { navController.navigate("settings/changelog") },
+                    onClick = { navController.navigate(ChangelogNotice.ROUTE) },
                     isCompact = isCompact
                 )
             }
@@ -1363,22 +1368,37 @@ private fun RenderSecuritySettingItem(
     }
 }
 
+private const val GITHUB_SPONSORS_URL = "https://github.com/sponsors/FellipitoPV"
+private const val STRIPE_TIP_URL = "https://donate.stripe.com/8x2dRad4Z7TB7hV5iY3oA00"
+
 @Composable
 fun AboutSettingsScreen() {
     val context = LocalContext.current
     val uriHandler = LocalUriHandler.current
+    var showSupport by remember { mutableStateOf(false) }
 
     fun openBugReport() {
         runCatching {
             uriHandler.openUri("https://github.com/FellipitoPV/NekoVideo/issues/new/choose")
         }.onFailure {
-            SortRowMessageCenter.showError("Nao foi possivel abrir o link")
+            SortRowMessageCenter.showError(context.getString(R.string.about_link_error))
+        }
+    }
+
+    fun openSupportLink(url: String) {
+        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
+            // Keep both contributions in the external browser.
+            selector = Intent(Intent.ACTION_VIEW, Uri.parse("https:")).addCategory(Intent.CATEGORY_BROWSABLE)
+        }
+        runCatching { context.startActivity(intent) }.onFailure {
+            SortRowMessageCenter.showError(context.getString(R.string.about_link_error))
         }
     }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .verticalScroll(rememberScrollState())
             .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -1444,6 +1464,63 @@ fun AboutSettingsScreen() {
             subtitle = stringResource(R.string.about_report_bug_desc),
             onClick = { openBugReport() }
         )
+
+        Spacer(modifier = Modifier.height(12.dp))
+        SettingsClickableItem(
+            icon = Icons.Default.Favorite,
+            title = stringResource(R.string.about_support),
+            subtitle = stringResource(R.string.about_support_desc),
+            onClick = { showSupport = true }
+        )
+    }
+
+    if (showSupport) {
+        SupportBottomSheet(
+            onDismiss = { showSupport = false },
+            onOpen = { url ->
+                showSupport = false
+                openSupportLink(url)
+            }
+        )
+    }
+}
+
+@Composable
+private fun SupportBottomSheet(onDismiss: () -> Unit, onOpen: (String) -> Unit) {
+    HandleDragModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Text(
+                text = stringResource(R.string.about_support),
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Medium
+            )
+            Text(
+                text = stringResource(R.string.support_message),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            SettingsClickableItem(
+                icon = Icons.Default.CreditCard,
+                title = "Stripe",
+                subtitle = stringResource(R.string.support_stripe_desc),
+                onClick = { onOpen(STRIPE_TIP_URL) }
+            )
+            SettingsClickableItem(
+                icon = Icons.Default.Favorite,
+                title = "GitHub Sponsors",
+                subtitle = stringResource(R.string.support_github_desc),
+                onClick = { onOpen(GITHUB_SPONSORS_URL) }
+            )
+        }
     }
 }
 

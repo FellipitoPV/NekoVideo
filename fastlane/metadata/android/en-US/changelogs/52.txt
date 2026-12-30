@@ -1,0 +1,6 @@
+Turn on “Show animated images” in Settings → Display to include animated GIF, APNG and AVIF files in your library, playlists and shuffle.
+
+Switch between local videos faster and enjoy shorter pauses when looping, even in private folders.
+
+The player shows elapsed time and total duration side by side and dims the picture a little more when controls are visible.
+In Cast, tap Refresh to search again without closing the device list.
